@@ -100,8 +100,9 @@ Required project, contract and CI checks retain their specified tools and scope.
 ### Dated tool facts
 
 Model availability, selection options and tool configuration syntax change
-outside this repository. Tool-specific details live in the adapters and the
-[tool-level control snippets](SECURITY.md#tool-level-supporting-controls). Mark
+outside this repository. Tool-specific details live in the adapters, the
+[tool-level control snippets](SECURITY.md#tool-level-supporting-controls) and
+the [context lifecycle tools](#context-lifecycle-tools). Mark
 each such passage with `Last checked: YYYY-MM-DD` and the official source it
 was checked against. Recheck against that source in any of these cases:
 
@@ -204,6 +205,276 @@ reduce concurrency or batch size. Defer a run that still cannot fit. If
 pressure persists during a run you started for this task, pause or stop it at
 a safe point. Start or resume when a fresh reading shows enough memory for
 the adjusted workload.
+
+## Working context
+
+A context is a workspace, not a store. Keep in it what the current step
+needs. Keep what later work needs in its owning records, which outlive any
+agent or session. Delegation follows
+[subagent delegation](COLLABORATION.md#subagent-delegation).
+
+### What a context holds
+
+| Kind | Examples | Where it lives |
+|---|---|---|
+| Shared | Objective, requirements, constraints, decisions in force, contracts, task state, completion criteria | The project entry, overview and owning records. Load the sections the current step needs. |
+| Private | Exploration, hypotheses, debugging, failed attempts, raw tool output | The context that produced it. It does not pass to another agent unless that agent inherits the context. |
+| Lasting | Verified facts, reusable fixes, decisions and their reasons, known pitfalls | Owning records under [current state only](DEVELOPMENT_METHOD.md#current-state-only), and commit messages. A recurring pitfall becomes a constraint or a writer rule. |
+
+- Route information by need. Name the files and sections to read, link the
+  sources, and retrieve more when a step needs it.
+- Do not paste whole documents or earlier conversation into a context.
+- Never drop requirements, security constraints, compatibility conditions or
+  completion criteria to save space.
+- Keep an unverified hypothesis private, or record it as an
+  [open item](WORKFLOW.md#open-item-lifecycle). It never enters an owning
+  record as fact.
+- Before a context ends, move what later work needs to its owner.
+- Resolve conflicting knowledge under
+  [input precedence](DEVELOPMENT_METHOD.md#input-precedence); never overwrite
+  it silently.
+
+### Context health
+
+Watch these signals during long work:
+
+- context usage, where the tool measures it;
+- the same failure, or the same action, repeating without progress;
+- requirements, completion criteria or decisions missing from the working state;
+- conclusions that contradict decisions in force, or work drifting out of scope.
+
+Report usage only from the tool's own measurement. Where the tool measures
+none, say so and rely on the other signals. Never present an estimate as a
+measurement.
+
+| Usage | Band | Response |
+|---|---|---|
+| Below 40% | Healthy | Work normally. |
+| 40% to 60% | Normal | Load only what the current step needs. |
+| 60% to 75% | Warning | Make the checkpoint current. Drop material the remaining work does not need. |
+| 75% to 85% | Critical | Finish the current step. Then compact, or hand remaining independent work to a fresh agent. |
+| 85% and above | Replace | Start no new broad work. Secure the checkpoint, then compact or continue in a fresh context. |
+
+These are starting values. A project adjusts them in the
+[hook configuration](#context-lifecycle-tools) when its models' windows or
+its measured results justify it. Quality signals outrank usage: repeated
+failure or drift calls for a checkpoint and a fresh context even at low usage.
+
+### Checkpoints, compaction and replacement
+
+The checkpoint is the [resumption state](DATA_MODEL.md#resumption-state) with
+the owning records it links. Keep no separate checkpoint file or log. A
+compaction or a replacement ends a context as the end of a session does, so
+work that may outlast its context keeps a resumption state.
+
+Before compacting or replacing a context, make the checkpoint current. A
+fresh agent must be able to continue from it without the conversation:
+
+- the objective, and any requirement changed since it was set;
+- the current item, its state and the next step;
+- changed files and uncommitted work;
+- verified facts, decisions in force and check results;
+- approaches that failed, so they are not retried;
+- open problems and risks.
+
+Decisions in force go to their owners. Check results, failed approaches and
+other findings go in the handoff notes at the resumption state until the
+commit message carries them, under
+[current state only](DEVELOPMENT_METHOD.md#current-state-only). A request that
+may create no files, such as a report-only request, keeps only what compaction
+preserves. Keep such work small enough for one context, or report what remains
+once the warning band is reached.
+
+Compaction rebuilds the working state; it is not a prose summary. Afterwards,
+compare the result with the checkpoint and the owning records. Restore
+anything lost from them, the code or the commit history.
+
+Replace a context with a fresh one when any of these holds:
+
+- the same approach keeps failing;
+- the work keeps drifting from the original requirements;
+- judgments have become inconsistent, or irrelevant material dominates;
+- tool calls repeat without progress;
+- a design change has made most of the context obsolete.
+
+Give the replacement the checkpoint and the references it needs, not the
+conversation. Where continuity matters and the context is still sound,
+compact or continue instead. This applies to the main session as well: a
+fresh session continues from the resumption state.
+
+### Context lifecycle tools
+
+`tools/calm/` holds optional hooks and a usage report for this section and
+[subagent delegation](COLLABORATION.md#subagent-delegation). They need Node
+and no packages. In an adopting project, run them from the
+[harness copy](DATA_MODEL.md#harness-copy), such as `harness/tools/calm/`.
+Neither is a prerequisite for work. After changing them, run
+`node --test tools/calm/calm.test.mjs`.
+
+Each rule is enforced by the tool, injected as text by a hook, or left to the
+agent. A hook injects its text whenever its event fires and its condition
+holds; acting on the text stays with the agent.
+
+| Rule | Claude Code | Codex | Kind |
+|---|---|---|---|
+| At most three concurrent subagents | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `agents.max_concurrent_threads_per_session` | Enforced by the tool |
+| No nested delegation | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 | `agents.max_depth`, 1 by default | Enforced by the tool |
+| A subagent starts with a fresh context | Default; forks inherit, and `CLAUDE_CODE_FORK_SUBAGENT=0` removes them | Default; a fork is requested per spawn | Tool default; when to fork is policy |
+| The subagent's result contract | `SubagentStart` hook | `SubagentStart` hook | Injected |
+| What compaction must preserve | `PreCompact` hook | Not available | Injected |
+| Recovery check after compaction | `SessionStart` hook, source `compact` | `SessionStart` hook, source `compact` | Injected |
+| Usage band advice | `PostToolUse` hook, optional status line | `PostToolUse` hook | Measured, then injected |
+| Repeated-failure advice | `PostToolUseFailure` hook | Not available | Injected |
+| Token, context and agent figures | `calm-usage.mjs` | `calm-usage.mjs` | Report |
+| Brief and result content, retries, independent review | — | — | Agent |
+
+The tool-enforced limits have documented gaps in Claude Code:
+
+- both variables need v2.1.217 or later, and older versions ignore them;
+- resuming a finished subagent takes a slot without checking the limit;
+- sessions with ultracode active are exempt from the concurrency limit;
+- at the depth limit a fork keeps the `Agent` tool, but calling it returns an
+  error.
+
+Claude Code runs `SubagentStart` hooks for its built-in `web-fetch` subagent
+only from managed settings, so that subagent gets no result contract from
+project settings. Codex's `compact_prompt` replaces its whole compaction
+prompt, so no preservation text is added there.
+
+**Measurement.** The hook reads the input tokens of the latest request from
+the tool's session record. It needs a window to turn them into a percentage.
+It takes the first available of these:
+
+1. `context.windowTokens` in the configuration;
+2. the window Codex records in its session;
+3. the window implied by Claude Code's status line, when the status line runs;
+4. `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, which Claude Code accepts from 100000.
+
+Without a window it gives no band advice, and `--check` says so. From Claude
+Code v2.1.336 the status line's percentage is of the auto-compact window, so
+100% means compaction is imminent. Before that version it is of the full
+window. On an older version,
+set `windowTokens` to the auto-compact window to place the bands before
+compaction. The hook cannot see a window set through `/autocompact` or
+settings. Session records are internal to each tool and can change between
+versions; a record the hook cannot read yields no advice, never a guess.
+
+The failure check keeps two counts: one per action, such as the command or
+file, and one per error text, ignoring digits and spacing. An abort, such as a
+timeout, is counted apart from an error the tool reported. Either count
+reaching `repeatLimit` gives the advice. Hooks that run at the same time can
+lose an update to the shared state, so failures in parallel calls may be
+undercounted.
+
+**Configuration.** Put `calm.config.json` at the project root to change the
+defaults. Each key is optional:
+
+```json
+{
+  "context": {
+    "thresholds": { "normal": 40, "warning": 60, "critical": 75, "replace": 85 },
+    "windowTokens": null,
+    "advise": true
+  },
+  "compaction": { "preserve": true, "recoveryCheck": true },
+  "subagents": { "resultContract": true },
+  "failures": { "repeatLimit": 3 }
+}
+```
+
+`repeatLimit` 0 turns the failure check off. An unknown key or invalid value
+makes each hook exit with an error and inject nothing.
+`node harness/tools/calm/calm-hook.mjs --check` prints the effective
+configuration. The delegation limits stay in each tool's own settings below,
+so each value has one owner. Hook state stays in the system temporary
+directory, outside the project. Set `CALM_LOG` to a file path to record one
+line per handled event.
+
+**Usage report.** `node harness/tools/calm/calm-usage.mjs <session file or
+folder>` reports requests, token totals, peak context, compactions, tool
+calls and, for Claude Code, each subagent's type, depth and tokens. To
+compare runs of one workload, name groups:
+`--group before=<paths> --group after=<paths>`. A figure the record does not
+hold, such as cost, is shown as unavailable. Compare only runs of the same
+task, model and starting state; a claimed saving needs that
+[measurement](#accountability-and-tool-limits).
+
+These figures show what the rules cost, not whether they help. Their effect
+appears only after a compaction or a replacement, so measure it on work that
+reaches one:
+
+1. Lower the auto-compact window so a moderate task compacts, such as
+   `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` in Claude Code or
+   `model_auto_compact_token_limit` in Codex. Set `windowTokens` to the same
+   value.
+2. State requirements and a decision early in the task.
+3. Run the same task several times with the hooks and several times without.
+4. Check each result against the early requirements and decision. Check also
+   whether an approach that failed was tried again.
+5. Compare the usage figures of the two groups.
+
+One pair of runs shows mostly noise. Report the number of runs and the spend
+with the result.
+
+Claude Code, in the project's `.claude/settings.json`. Every hook entry runs
+the same command; the status line is optional:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "3",
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
+  },
+  "hooks": {
+    "SessionStart": [{ "matcher": "compact|clear", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
+    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
+    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
+    "PostToolUseFailure": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }]
+  },
+  "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\" --statusline" }
+}
+```
+
+Codex, in the trusted project's `.codex/config.toml`. Codex reviews hooks
+before running them; approve these through `/hooks`. Repeat the hook table for
+`SubagentStart`, `PostToolUse` and `SessionEnd` without the matcher. Codex
+runs hook commands in the session's working directory, so the command
+resolves the script from the Git root, as its documentation recommends:
+
+```toml
+[agents]
+max_concurrent_threads_per_session = 3
+max_depth = 1
+
+[[hooks.SessionStart]]
+matcher = "compact"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'node "$(git rev-parse --show-toplevel)/harness/tools/calm/calm-hook.mjs" --tool codex'
+```
+
+Last checked: 2026-12-07 against the Claude Code
+[hooks](https://code.claude.com/docs/en/hooks),
+[subagents](https://code.claude.com/docs/en/sub-agents),
+[environment variables](https://code.claude.com/docs/en/env-vars) and
+[status line](https://code.claude.com/docs/en/statusline) documentation, and
+the Codex [hooks](https://learn.chatgpt.com/codex/hooks.md),
+[subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) and
+[configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
+Claude Code 2.1.267 on Windows ran the settings above in headless sessions.
+The fourth of four overlapping subagents was refused. Depth 1 removed the
+subagent's `Agent` tool. Every listed hook fired. The status line was not
+exercised. With Opus, compaction kept the stated requirement and decision
+with and without the `PreCompact` text; no effect of that text was measured.
+With Sonnet, headless `/compact` refused to summarize in all three runs,
+with and without the hook. The documented gaps in the limits were not
+exercised. Codex CLI 0.153.4 parsed the `[agents]` keys and the hook handler
+shape, but it also accepts unknown event names. The Codex event names
+therefore rest on its documentation, and its hooks were not run, on Windows
+or elsewhere.
 
 ## Model selection and delegation
 

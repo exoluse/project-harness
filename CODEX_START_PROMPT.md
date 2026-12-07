@@ -42,6 +42,26 @@ With Codex CLI 0.155.0 on a ChatGPT account, a model in the local model list
 was refused with HTTP 400, and a short `codex exec` run accepted another.
 Explicit spawn models were exercised; project-scoped pinning was not.
 
+## Context and subagents
+
+Apply [working context](docs/CONTEXT_EFFICIENCY.md#working-context) and
+[subagent delegation](docs/COLLABORATION.md#subagent-delegation). A spawned
+agent starts from its first message unless the spawn asks to fork the thread's
+history; when to fork is decided under
+[when to delegate](docs/COLLABORATION.md#when-to-delegate).
+A finished agent stays open and counts against
+`agents.max_concurrent_threads_per_session` until it is closed, so close each
+one once its result is extracted. `/status` shows token usage and remaining
+context. The [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools)
+give the settings and hooks.
+
+Last checked: 2026-12-07 against the Codex
+[subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) and
+[slash commands](https://learn.chatgpt.com/docs/developer-commands.md)
+documentation, and the openai/codex source at tag `rust-v0.153.4` for the fork
+and close options of its agent tools. Codex CLI 0.153.4 parsed the `[agents]`
+keys; spawning, forking and closing were not exercised.
+
 ## In an adopting project
 
 Codex loads the project's root `AGENTS.md`, which belongs to the project. It

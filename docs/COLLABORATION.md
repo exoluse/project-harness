@@ -110,6 +110,77 @@ run one writing subagent at a time and use read-only subagents for parallel
 work. User instructions or tool rules that limit or prohibit delegation remain
 binding.
 
+The accountable agent orchestrates. It keeps the request and its requirements,
+the breakdown and its dependencies, decisions, integration, the work state and
+the completion checks. It delegates work whose detail it does not need to keep.
+Its own context follows [working context](CONTEXT_EFFICIENCY.md#working-context).
+
+### When to delegate
+
+Consider a fresh subagent for:
+
+- independent work that can run in parallel;
+- a broad codebase search, or a large log or data analysis;
+- a complex root-cause analysis or a separable implementation;
+- review, security review or a test run;
+- an unanchored second check of a conclusion;
+- work that keeps failing in the current context, or a context that has degraded.
+
+Do the work directly when it is short, continues tightly from the current
+context, or cannot be separated. Do it directly also when briefing would cost
+more than delegation saves. Weigh the context saved, the time gained in
+parallel and the likely quality gain against the extra tokens and coordination.
+
+Start a subagent with a fresh context. Use an inherited context, such as a
+fork, only when the work depends on conversation detail a brief cannot carry.
+Start dependent work after its input has been checked.
+
+### Briefs and results
+
+A brief is the subagent's whole context. It carries:
+
+- the task, by its task path or a short label, and the objective;
+- the scope and exclusions, and the paths it may write, or none;
+- the requirements, constraints, decisions and contracts that apply, by link;
+- the files and sections to start from;
+- dependencies, acceptance criteria and the expected output;
+- a context budget where useful, such as the files to read or the report length.
+
+Never shorten a brief by dropping requirements, security constraints,
+compatibility conditions or acceptance criteria. Pass findings and evidence,
+not the conversation or private reasoning.
+
+The result returns:
+
+- its status and a short summary;
+- changed files and artifacts;
+- verified facts with their evidence;
+- decisions taken within [delegated judgment](APPROVALS.md#decision-requests-and-delegated-judgment);
+- checks run and their results;
+- unresolved issues, risks and the recommended next action.
+
+Leave raw logs and the exploration narrative out of the result. Keep the
+evidence needed to check it. Read the result first, and open raw sources only to
+verify a claim. Delegated output is evidence for what it actually checked,
+under [accountability](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
+A consequential result gets a
+[separate check](WORKFLOW.md#verification-and-completion), not the writer's
+self-assessment.
+
+### Limits and ending
+
+- Run at most three subagents at once, and delegate one level deep. A project
+  changes these limits in its
+  [tool settings](CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
+- Retry a failed delegation once, with a corrected brief. After that, reassess
+  the approach before trying again. A project may record a different retry
+  limit in its [project entry](DATA_MODEL.md#project-instruction-files).
+- End a subagent once its result is extracted and what later work needs is in
+  its owner. Where a tool keeps finished agents open, close them.
+- Give unrelated work to a fresh subagent, not to one that has finished.
+- Replace a subagent whose context has degraded, under
+  [replacement](CONTEXT_EFFICIENCY.md#checkpoints-compaction-and-replacement).
+
 ## Transfer and integration
 
 At transfer, state the following in the commit message:

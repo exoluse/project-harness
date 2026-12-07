@@ -6,9 +6,11 @@ routes each task to its owning detailed rules. Adapters and summaries must not
 weaken those rules. External code is input unless the user explicitly
 authorizes work there.
 
-The harness ships policy, guidance and an optional
-[document checker](tools/check-docs.mjs). It has no workflow runtime, schema or
-record store; neither setup nor a checker run is a prerequisite for work.
+The harness ships policy, guidance and optional tools: a
+[document checker](tools/check-docs.mjs) and
+[context lifecycle hooks](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
+It has no workflow runtime, schema or record store; neither setup nor a tool
+run is a prerequisite for work.
 Judge actual authority, scope, dependencies and evidence from ordinary project
 documents.
 
@@ -39,7 +41,8 @@ documents.
    [resumption state](docs/DATA_MODEL.md#resumption-state), enter from it and
    confirm it against the owning records. Copies already read in the session
    count. No full-tree read, startup command or routine rereading of all
-   guidance is required.
+   guidance is required. Keep the working context to what the current step
+   needs; knowledge lives in the owning records, which outlive any agent.
 5. Report stage, actual blockers and next action as needed. Stop at the
    requested output and report completion without inventing more work.
 
@@ -73,6 +76,7 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Run tests that create temporary resources | Apply [test cleanup](docs/WORKFLOW.md#test-cleanup) as soon as the last test using each resource ends. |
 | Handle a hotfix or incident, or reset project records | [Hotfixes and incidents](docs/WORKFLOW.md#hotfixes-and-incidents) or [starting over](docs/WORKFLOW.md#starting-over), with the applicable Security boundary. |
 | Select a model for reasoning or implementation, keep a project model roster, or delegate work | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation), [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and the relevant adapter's selection instructions. |
+| Run long work, compact or replace a context, or configure context lifecycle hooks | [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) and, for delegation limits, [subagent delegation](docs/COLLABORATION.md#subagent-delegation). |
 | Maintain this harness's guidance | [Policy maintenance](#harness-policy-maintenance) and [guidance maintenance](docs/CONTEXT_EFFICIENCY.md#maintaining-policy-guidance). |
 | Interpret former runtime records | [Former runtime records](docs/WORKFLOW.md#former-runtime-records). |
 

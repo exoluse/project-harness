@@ -372,7 +372,7 @@ code or version history:
 - decisions in force, with any reason that still governs current work;
 - open questions that block work;
 - failures that still stand;
-- the current position of work that spans sessions.
+- the current position of work that spans sessions or may outlast its context.
 
 Requirements, designs, contracts, plans and tasks are decisions.
 State their decided outcome, scope and constraints directly.
@@ -384,7 +384,7 @@ link the commit or version where current work depends on it.
 
 | Content | Handling |
 |---|---|
-| Checks run and their results, the starting state and handoff notes | Put them in the commit message when the work is committed, and report them until then. Where work stays uncommitted past a session, keep the starting state and handoff notes with the [current position](DATA_MODEL.md#resumption-state) until the commit. Without Git, keep all of them there instead. |
+| Checks run and their results, the starting state and handoff notes | Put them in the commit message when the work is committed, and report them until then. Where work stays uncommitted past a session or a context compaction or replacement, keep the starting state and handoff notes with the [current position](DATA_MODEL.md#resumption-state) until the commit. The handoff notes include the check results and failed approaches the next session or context needs. Without Git, keep all of them there instead. |
 | History | Write none: no change notes or dated entries; no reopening, withdrawal or amendment notes; no session diaries, history files or archive snapshots. |
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the owner's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |

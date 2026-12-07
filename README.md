@@ -46,6 +46,7 @@ If the goal is still unclear, start with discovery and requirements. The agent p
 4. **An existing project starts from its actual state.** Record the intake commit, analysis scope, what is already implemented and the known verification and deployment status in the overview. Requirements recovered from code are marked as observed or inferred; only what the customer confirmed counts as a confirmed requirement. Existing documents and IDs stay as they are and are referenced.
 5. **Add tool settings when the project has secrets, deployments or shared branches.** Policy text changes what the agent attempts; it does not stop execution. Configure blocked secret-file reads and prompts for risky commands from the [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls), and keep the actual boundary, such as refusing force pushes, in controls the agent cannot change, like branch protection.
 6. **Write a model roster and pin the main model.** Record in the root entry file which models each tier may use, such as judgment (definition, design, planning, completion), implementation and recording, with the basis and the date checked. Before listing a model, run it briefly in the actual tool and account; a model shown in the tool's list can still be refused for the account. Pin the main session to a judgment-tier model through tool configuration, rather than expecting a model to notice its own gaps. Each tool's adapter gives the setting; the rules are in the [project model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster).
+7. **Optionally add the context lifecycle hooks.** If work often runs until the context is compacted, copy the settings in [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools) into the project's `.claude/settings.json` or `.codex/config.toml`. The tool then enforces at most three concurrent subagents and no nested delegation, with the exceptions that section lists. The hooks give each subagent the result format, tell compaction what to keep and ask for a recovery check after compaction. Once a context window is known, they also warn as measured usage rises; Codex records one, and Claude Code takes it from the status line or `calm.config.json`. Change the defaults in `calm.config.json` at the project root.
 
 Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview and current resumption point. The project's README introduces the product and links its overview, with a separate link to harness usage guidance. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files).
 
@@ -116,7 +117,7 @@ Compact planning is the default for bounded, reversible low-risk work with a cle
 
 **Start with the overview for the whole project, or the task document for work already identified.** Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks and failures that still stand. Passing results go to the commit message. Plans manage order, dependencies and resumption positions. Overviews and parent plans link these owners without repeating task statuses or pass counts.
 
-Work spanning sessions uses a resumption record linking the current item, next item and first owning sections to read. Read execution mode, next action and blockers from the work item, and checkpoint results from the commit message. Check [current instructions](docs/WORKFLOW.md#updating-current-work-state) when switching, resuming or handing off. A task status change alone requires no overview edit. Derive progress reports from the owners when requested; a kept report is a deliverable at its basis version, not a current status record.
+Work spanning sessions, or likely to outlast its context, uses a resumption record linking the current item, next item and first owning sections to read. Read execution mode, next action and blockers from the work item, and checkpoint results from the commit message. Check [current instructions](docs/WORKFLOW.md#updating-current-work-state) when switching, resuming or handing off. A task status change alone requires no overview edit. Derive progress reports from the owners when requested; a kept report is a deliverable at its basis version, not a current status record.
 
 Write documents around the decisions in force. State the decided outcome, scope and constraints directly, with only the rationale needed to apply them. Do not narrate discussions or successive changes. Keep only what later work needs and cannot recover from the code or Git history: the decisions in force (requirements, designs, contracts, plans and tasks), open questions that block work, failures that still stand and the current position of work spanning sessions. See [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only). Checks run and their results, investigation results, the starting state and handoff notes go in the commit message instead. When work stays uncommitted past a session, the starting state and handoff notes stay with the current position; without Git, all of them do. Overturned decisions, finished or cancelled tasks, finished work in a plan, and open questions whose answer is in its owner are deleted. Do not write change notes, dated history entries, session diaries, history files or snapshots; Git or the existing tracker's version history carries the past. Each fact lives in one document, and other places link to it. Keep an anchor that other documents link to, or repair those links in the same change.
 
@@ -263,6 +264,14 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 > Summarize the changes to my assigned items so far and the actual verification results.
 > Include unfinished work, blockers, pending shared-document changes and what the next contributor should do first.
 
+**Check whether the context hooks help**
+
+> Run 〈the same task〉 〈3〉 times with the context lifecycle hooks and 〈3〉 times without.
+> Lower the auto-compact window to 〈100000〉 tokens so each run compacts, and set 〈an output format and one constraint〉 at the start.
+> Check each result against those conditions, compare the usage figures, and keep total spend under 〈$20〉.
+
+The agent reports each run's result and spend, and what so few runs can and cannot show.
+
 ## Implementation decisions and changes
 
 You decide the goals, priorities, constraints and execution scope. Within that scope, the agent investigates technical details and performs detailed planning, implementation and verification.
@@ -282,6 +291,8 @@ When a decision is settled in conversation, replace the instruction it supersede
 Concurrent agents use a separate worktree or clone for each writer, and a single working tree runs one writing agent at a time; see [collaboration](docs/COLLABORATION.md#concurrent-writers). Work that needs an unresolved contract or input waits; independent work with ready prerequisites can continue.
 
 For long-running or memory-intensive work, the agent checks the execution host's available memory before starting and monitors it throughout the run. It reduces concurrency or batch size if memory runs low. [Memory monitoring](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory)
+
+Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks. Where it saves more than briefing costs, it delegates separable work, such as broad searches, log analysis, independent implementation and review, to subagents that start with a fresh context and a brief. A subagent returns its status, changed files, verified facts with evidence, checks, open issues and next action, not its raw logs. As context usage rises, the agent updates the resumption point before compacting or continuing in a fresh context, so a replacement picks up from the documents rather than the conversation. A consequential result is checked by a context that did not produce it. These rules pay off in work long enough for the context to fill up and be compacted or handed over. A short task gains nothing from them and only reads a little more policy text. [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Subagent delegation](docs/COLLABORATION.md#subagent-delegation)
 
 ### When the agent stops and asks
 
@@ -312,6 +323,10 @@ The agent removes each test-only directory, scratch script, container or cache a
 If work is blocked, the report identifies the cause and affected scope. A handoff states in the commit message what was done and which inputs are needed; the next action stays in the work item.
 
 You can check document links and heading anchors yourself with `node tools/check-docs.mjs [document path]`. In an adopting project, run it from the harness copy, such as `node harness/tools/check-docs.mjs project-docs`. It needs only Node and changes no files; its scope is described under [document checker](docs/CONTEXT_EFFICIENCY.md#document-checker).
+
+To see how a session used its context, run `node tools/calm/calm-usage.mjs <session file>` on a Claude Code transcript or Codex rollout. It reports tokens, peak context, compactions, tool calls and subagents; `--group before=<files> --group after=<files>` compares runs of the same task. Figures the record does not hold, such as cost, are shown as unavailable.
+
+These figures show what the context rules cost, not whether they help. Their effect appears after a compaction or a handover: whether the requirements and decisions given early still hold, and whether a failed approach comes back. A very large task is not needed to see it. Lower the auto-compact window so that a moderate task compacts, run it several times with and without the hooks, and check each result against the conditions set at the start. One pair of runs shows mostly noise. See [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
 
 ### States and verification kinds
 
@@ -357,8 +372,8 @@ This README explains the harness for people using it. Agents apply the relevant 
 | Document organization and paths | [Information model](docs/DATA_MODEL.md) |
 | Decisions, permissions and protection | [Approvals](docs/APPROVALS.md) · [Security](docs/SECURITY.md) |
 | Open items, progress and closure | [Workflow](docs/WORKFLOW.md) |
-| Concurrent work and handoff | [Collaboration](docs/COLLABORATION.md) |
-| Reusing content and verification | [Context efficiency](docs/CONTEXT_EFFICIENCY.md) |
+| Concurrent work, subagents and handoff | [Collaboration](docs/COLLABORATION.md) |
+| Working context, reuse and verification | [Context efficiency](docs/CONTEXT_EFFICIENCY.md) |
 | A worked project flow | [Web project example](docs/EXAMPLE_WEB_PROJECT.md) |
 
 ## License

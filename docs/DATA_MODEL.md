@@ -405,8 +405,9 @@ boundaries and shared paths visible to concurrent writers.
 
 ### Resumption state
 
-Work spanning sessions keeps one navigation record naming its current item,
-the next item in the sequence, and the first owning sections to read.
+Work that spans sessions, or may outlast its context, keeps one navigation
+record naming its current item, the next item in the sequence, and the first
+owning sections to read.
 Place it near the start of its owning document or link it from the opening.
 
 The plan owns this position for a single plan. An overview may own navigation

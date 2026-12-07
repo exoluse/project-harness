@@ -46,6 +46,22 @@ Last checked: 2026-10-06 against the Claude Code
 [model configuration](https://code.claude.com/docs/en/model-config) documentation.
 Documentation reviewed; pinning was not exercised.
 
+## Context and subagents
+
+Apply [working context](docs/CONTEXT_EFFICIENCY.md#working-context) and
+[subagent delegation](docs/COLLABORATION.md#subagent-delegation). A subagent
+starts with a fresh context, and a fork inherits the conversation; when to
+fork is decided under [when to delegate](docs/COLLABORATION.md#when-to-delegate).
+`/context` shows what fills the context, and `/compact` accepts instructions
+on what to keep. The
+[context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools)
+give the settings that enforce delegation limits and the hooks to wire.
+
+Last checked: 2026-12-07 against the Claude Code
+[subagents](https://code.claude.com/docs/en/sub-agents) and
+[context window](https://code.claude.com/docs/en/context-window) documentation.
+Documentation reviewed; forks and `/context` were not exercised.
+
 ## In an adopting project
 
 The project's root `CLAUDE.md` belongs to the project. It imports this adapter

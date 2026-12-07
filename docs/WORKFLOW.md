@@ -413,9 +413,14 @@ establishes a pass only against the stated criteria, and only with no
 unresolved item left in its scope.
 
 Where a whole-item or acceptance-level pass carries high consequence, confirm it
-through a check separate from the writer who produced the work. Run that check
+through a check separate from the writer who produced the work. A context that
+did not produce the work, such as a fresh subagent or another session, can run
+it. Give that check the requirements, acceptance criteria, subject and
+evidence, not the writer's conclusion. The writer's self-assessment is not
+that check. Run that check
 against identified artifact versions, and keep the writer's own results as their
-own evidence. The separation and the identified subject are what matter, not a
+own evidence. Return a failed check to the accountable agent with its cause and
+evidence. The separation and the identified subject are what matter, not a
 particular record format; apply
 [baselines](DEVELOPMENT_METHOD.md#baselines-and-review-boundaries).
 
