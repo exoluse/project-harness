@@ -381,7 +381,7 @@ These figures show what the context rules cost, not whether they help. Their eff
 
 The policy requires these to be kept distinct. A report or commit message carries the actual method, environment, subject version, result and limits alongside each label, so the label alone is never the judgment. The definitions are in [task states](docs/WORKFLOW.md#task-states) and [verification and completion](docs/WORKFLOW.md#verification-and-completion).
 
-**Task states.** A task is PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED (changes made, completion checks not all run), DONE (its own completion checks passed) or CANCELLED. DONE does not mean acceptance or closure. A done or cancelled task's document is deleted.
+**Task states.** A task is PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED (changes made, completion checks not all run), DONE (its own completion checks passed, committed or not) or CANCELLED. DONE does not mean acceptance or closure. A done or cancelled task's document is deleted.
 
 **Verification kinds.** These are separate kinds, not steps on one scale. A browser check does not imply an integration check.
 

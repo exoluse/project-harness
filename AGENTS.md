@@ -56,7 +56,8 @@ Call a rule enforced only where one of them enforces it.
 This table routes work to its owning rules. Applicable detail is mandatory,
 even where this policy or a README summarizes it; unrelated detail need not be
 loaded. Open a detailed rule file by section: search for the linked heading and
-read to the next heading of the same level. For
+read to the next heading of the same or a higher level. In a section with
+subsections, read its opening and the subsections the work needs. For
 [DATA_MODEL.md](docs/DATA_MODEL.md), first read only its opening table, which
 ends at the first `## ` heading, to choose the sections for the work.
 
@@ -179,10 +180,12 @@ answer is in its owner. The commit message carries the starting state, checks
 run and their results, investigation results and handoff notes. Version
 history carries the past; link a commit where current work depends on it.
 
-- Keep these distinct: the [task state](docs/WORKFLOW.md#task-states)
-  IMPLEMENTED; the [verification kinds](docs/WORKFLOW.md#verification-kinds)
-  STATIC_VERIFIED, INTEGRATION_VERIFIED, BROWSER_VERIFIED and
-  LIVE_ENV_VERIFIED; CUSTOMER_ACCEPTED; and CLOSED for a named subject.
+- A task whose changes are made is IMPLEMENTED while a completion check has
+  not run, and DONE once all pass, committed or not.
+- Keep those [task states](docs/WORKFLOW.md#task-states) distinct from the
+  [verification kinds](docs/WORKFLOW.md#verification-kinds) STATIC_VERIFIED,
+  INTEGRATION_VERIFIED, BROWSER_VERIFIED and LIVE_ENV_VERIFIED, from
+  CUSTOMER_ACCEPTED and from CLOSED for a named subject.
 - Failed, unrun, partial, ambiguous or stale evidence is not PASS. Documents
   do not prove product success, and a check against a stand-in proves only
   that stand-in.

@@ -93,7 +93,7 @@ stay with their owners and are linked.
 | IN_PROGRESS | Work is underway, including rework after a failed completion check. |
 | BLOCKED | Work cannot start or continue until a named prerequisite, input or decision arrives, including a pause. Link where the blocker is recorded; a parent-specific question may stay in the task under [open items](DATA_MODEL.md#open-items). |
 | IMPLEMENTED | The task's changes are made, but its completion checks have not all run. Link what keeps a check from running. |
-| DONE | The task's declared completion checks passed on an identified version. |
+| DONE | The task's declared completion checks passed on an identified version. Uncommitted work counts once it is [identified](#reproducible-evidence); DONE does not wait for a commit. |
 | CANCELLED | An actual owner decision cancelled the task or excluded it from scope. The plan, or the overview for a standalone task, records that decision. |
 
 DONE covers only the task's own completion checks. It does not establish a
@@ -265,13 +265,20 @@ the current instructions before the next action relies on them.
    next action and evidence. Resolve superseded instructions in their owner under
    [conversation decisions](DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions).
    Keep unresolved discrepancies visible; a navigation pointer cannot settle them.
-2. Record a changed next action once in its owner. A changed result goes to the
-   commit message, unless it is a failure that still stands. If work moves,
-   move the [resumption position](DATA_MODEL.md#resumption-state) and its reading
-   links. Reference blockers instead of copying their current state.
+2. Record each change once:
+   - Put a changed next action in its owner.
+   - Put a changed result in the commit message, unless it is a failure that
+     still stands. Until that commit it stays in the handoff notes at the
+     [resumption position](DATA_MODEL.md#resumption-state).
+   - When work moves, move that position and its reading links.
+   - Delete a finished task with the plan's step and links for it.
+     [Current state only](DEVELOPMENT_METHOD.md#current-state-only) names what
+     stays.
+   - Reference blockers instead of copying their current state.
 3. Change parent or entry documents only when their own scope, dependencies or
-   navigation change. Replace affected duplicate current claims with owner links
-   under [summary ownership](DATA_MODEL.md#summary-ownership-and-updates).
+   navigation change. Where one repeats a child's state, next action or result,
+   replace that text with a link to its owner instead of updating it, under
+   [summary ownership](DATA_MODEL.md#summary-ownership-and-updates).
 
 A task state change alone requires no parent update, separate status report
 or note; version history carries it under
@@ -314,6 +321,9 @@ stands also stays in its owning document under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only). Apply
 [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling) to their
 execution scope, timing and resource use.
+
+The subsections through [verification kinds](#verification-kinds) apply to
+every completion claim. Read each later one when the work meets its subject.
 
 ### Claim-based verification
 

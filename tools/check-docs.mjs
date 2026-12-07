@@ -4,11 +4,10 @@
 // No dependencies. Its output is evidence for what it checked; it grants no
 // authority and replaces no review.
 //
-// Usage: node tools/check-docs.mjs [--max-age <days>] [--allow-bare-ids] [path ...]
-//   path              Files or directories to scan (default: current directory).
-//   --max-age         Warn when a "Last checked: YYYY-MM-DD" date is older (default 90).
-//   --allow-bare-ids  Do not warn about `<ID>.md` files without a description,
-//                     for projects whose established files predate the rule.
+// Usage: node tools/check-docs.mjs [--max-age <days>] [path ...]
+//   path       Files or directories to scan (default: current directory).
+//   --max-age  Warn when a "Last checked: YYYY-MM-DD" date is older (default 90).
+//   --allow-bare-ids is accepted and ignored, so that older commands keep working.
 // Exit code: 1 when a link or anchor does not resolve, a link's path differs in
 // letter case from the name on disk, or two scanned files own the same ID,
 // otherwise 0. Warnings never change the exit code.
@@ -16,7 +15,8 @@
 //
 // ID checks read the ID from the filename, so files with other names, such as
 // harness guidance and required-name files, are not examined. They know nothing
-// of a project's format table, allocation record or retired IDs.
+// of a project's format table, allocation record or retired IDs, and they do
+// not judge how a file is named.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import {
@@ -40,12 +40,11 @@ const EXPLICIT_ID = /<[a-zA-Z][^>]*\s(?:id|name)\s*=\s*["']([^"']+)["']/g;
 const LAST_CHECKED = /Last checked:\s*(\d{4})-(\d{2})-(\d{2})/g;
 // Uppercase/digit segments ending in a serial: REQ-001, TASK-API-001, OD-012-01.
 const ID = '[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\\d+';
-const ID_FILENAME = new RegExp(`^(${ID})(?:-(.+))?\\.md$`);
+const ID_FILENAME = new RegExp(`^(${ID})(?:-.+)?\\.md$`);
 const ID_ONLY = new RegExp(`^${ID}$`);
-const SLUG = /^[a-z]+-[a-z]+$/;
 
 function parseArgs(argv) {
-  const options = { maxAge: 90, allowBareIds: false, paths: [], scannedDirectory: false };
+  const options = { maxAge: 90, paths: [], scannedDirectory: false };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--max-age') {
       options.maxAge = Number(argv[i + 1]);
@@ -54,7 +53,7 @@ function parseArgs(argv) {
         throw new Error('--max-age needs a number of days');
       }
     } else if (argv[i] === '--allow-bare-ids') {
-      options.allowBareIds = true;
+      // Silenced a filename warning that no longer exists.
     } else {
       options.paths.push(argv[i]);
     }
@@ -263,21 +262,7 @@ function checkFile(file, cache, options, report) {
 
   const named = basename(file).match(ID_FILENAME);
   if (!named) return { id: null, linked, definitions };
-  const [, id, slug] = named;
-  if (slug === undefined && !options.allowBareIds) {
-    report.warnings.push([
-      file,
-      1,
-      `filename has no description after its ID: name new files ${id}-<word>-<word>.md`,
-    ]);
-  }
-  if (slug !== undefined && !SLUG.test(slug)) {
-    report.warnings.push([
-      file,
-      1,
-      `filename description "${slug}" is not two lowercase words joined by a hyphen`,
-    ]);
-  }
+  const id = named[1];
   if (!new RegExp(`(?<![A-Za-z0-9-])${id}(?!-?[A-Za-z0-9])`).test(raw)) {
     report.warnings.push([file, 1, `ID ${id} from the filename does not appear in the body`]);
   }

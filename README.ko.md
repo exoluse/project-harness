@@ -381,7 +381,7 @@ flowchart LR
 
 정책은 다음을 서로 구분해 보고하도록 요구합니다. 보고나 커밋 메시지에는 라벨과 함께 실제 방법·환경·대상 버전·결과·한계를 적으므로, 라벨만으로 판단하지 않습니다. 정의는 [작업 상태](docs/WORKFLOW.md#task-states)와 [검증과 완료](docs/WORKFLOW.md#verification-and-completion)에 있습니다.
 
-**작업 상태.** 작업은 PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED(변경은 끝났지만 완료 검사를 다 돌리지 못함), DONE(작업 자체의 완료 검사 통과), CANCELLED 중 하나입니다. DONE이 인수나 종료를 뜻하지는 않습니다. 끝났거나 취소된 작업 문서는 지웁니다.
+**작업 상태.** 작업은 PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED(변경은 끝났지만 완료 검사를 다 돌리지 못함), DONE(작업 자체의 완료 검사 통과, 커밋 여부와 무관), CANCELLED 중 하나입니다. DONE이 인수나 종료를 뜻하지는 않습니다. 끝났거나 취소된 작업 문서는 지웁니다.
 
 **검증 종류.** 한 줄로 이어진 단계가 아니라 서로 다른 종류입니다. 브라우저 검사를 했다고 통합 검사를 한 것은 아닙니다.
 

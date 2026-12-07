@@ -68,14 +68,12 @@ syntax, unique logical ownership or overview coverage for those documents.
 Review these under [document validation](DATA_MODEL.md#document-validation).
 
 Its additional filename-ID diagnostics apply only to legacy `<ID>.md` or
-`<ID>-<slug>.md` names. They detect duplicate filename IDs, missing body IDs,
-missing descriptions, descriptions outside the former two-word syntax,
+`<ID>-<slug>.md` names. They detect duplicate filename IDs, missing body IDs
 and unlinked ID-named files.
 Repeated legacy ID-only headings can be reported in any scanned Markdown file.
-These are legacy heuristics, not naming requirements for new path-based documents.
-Established numbered files remain valid. `--allow-bare-ids` suppresses the
-missing-description warning; the checker cannot distinguish old files from new ones.
-Assess other legacy naming warnings against retained conventions before reporting a violation.
+These diagnostics protect the identity of established numbered files, which
+remain valid. They do not judge how a file is named; the checker cannot
+distinguish old files from new ones.
 
 The legacy unlinked-file heuristic treats the unlinked document linking to the
 most ID-named items as the overview. It exempts a lone scanned file.

@@ -147,7 +147,7 @@ test('a stale Last checked date warns without failing', () => {
   assert.match(out, /tool\.md:3: last checked \d+ days ago \(limit 30\)/);
 });
 
-test('ID-named files: duplicate owners fail; slug and body problems warn', () => {
+test('ID-named files: duplicate owners fail; a missing body ID warns', () => {
   const directory = fixture({
     'overview/DOC-001.md':
       '# DOC-001\n\n[a](../a/REQ-001.md) [b](../b/REQ-001-login-form.md) ' +
@@ -160,28 +160,29 @@ test('ID-named files: duplicate owners fail; slug and body problems warn', () =>
   const { status, out } = check(directory, '.');
   assert.equal(status, 1);
   assert.match(out, /error {3}a\/REQ-001\.md:1: ID REQ-001 has another owning file: b\/REQ-001-login-form\.md/);
-  assert.match(out, /REQ-002-login\.md:1: filename description "login" is not two lowercase words/);
   assert.match(out, /REQ-003\.md:1: ID REQ-003 from the filename does not appear in the body/);
-  assert.match(out, /REQ-003\.md:1: filename has no description after its ID/);
+  assert.match(out, /2 errors, 1 warnings/);
   assert.doesNotMatch(out, /no scanned document links here/);
 });
 
-test('a filename without a description warns unless bare IDs are allowed', () => {
+// New documents take semantic paths and established ID names stay valid, so
+// the checker gives no advice on how an ID-named file is named.
+test('an ID filename is not judged for its description', () => {
   const directory = fixture({
     'overview/DOC-001-project-overview.md':
-      '# DOC-001\n\n[a](../requirements/REQ-001.md) [b](../requirements/REQ-002-user-search.md) ' +
+      '# DOC-001\n\n[a](../requirements/REQ-001.md) [b](../requirements/REQ-002-user-search-export.md) ' +
       '[c](../verifications/CT-API-001-01-search-response.md)\n',
     'requirements/REQ-001.md': '# REQ-001\n',
-    'requirements/REQ-002-user-search.md': '# REQ-002\n',
+    'requirements/REQ-002-user-search-export.md': '# REQ-002\n',
     'verifications/CT-API-001-01-search-response.md': '# CT-API-001-01\n',
   });
-  const strict = check(directory, '.');
-  assert.equal(strict.status, 0);
-  assert.match(strict.out, /requirements\/REQ-001\.md:1: filename has no description after its ID/);
-  assert.match(strict.out, /0 errors, 1 warnings/);
-  const allowed = check(directory, '--allow-bare-ids', '.');
-  assert.equal(allowed.status, 0);
-  assert.match(allowed.out, /0 errors, 0 warnings/);
+  const plain = check(directory, '.');
+  assert.equal(plain.status, 0);
+  assert.match(plain.out, /0 errors, 0 warnings/);
+  // The retired flag is still accepted, so older commands keep working.
+  const flagged = check(directory, '--allow-bare-ids', '.');
+  assert.equal(flagged.status, 0);
+  assert.match(flagged.out, /checked 4 Markdown files: 0 errors, 0 warnings/);
 });
 
 test('an unlinked ID-named file warns, except the overview', () => {
