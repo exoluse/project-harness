@@ -292,7 +292,54 @@ Concurrent agents use a separate worktree or clone for each writer, and a single
 
 For long-running or memory-intensive work, the agent checks the execution host's available memory before starting and monitors it throughout the run. It reduces concurrency or batch size if memory runs low. [Memory monitoring](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory)
 
-Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks. Where it saves more than briefing costs, it delegates separable work, such as broad searches, log analysis, independent implementation and review, to subagents that start with a fresh context and a brief. A subagent returns its status, changed files, verified facts with evidence, checks, open issues and next action, not its raw logs. As context usage rises, the agent updates the resumption point before compacting or continuing in a fresh context, so a replacement picks up from the documents rather than the conversation. A consequential result is checked by a context that did not produce it. These rules pay off in work long enough for the context to fill up and be compacted or handed over. A short task gains nothing from them and only reads a little more policy text. [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Subagent delegation](docs/COLLABORATION.md#subagent-delegation)
+### Context and subagents
+
+Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks.
+
+```mermaid
+flowchart LR
+    D[("Project documents<br/>requirements, decisions,<br/>tasks, resumption point")]
+    M["Main agent context<br/>only what this step needs"]
+    S["Subagent<br/>fresh context"]
+    G[("Commit history<br/>checks and results")]
+    D -->|"read by section"| M
+    M -->|"brief"| S
+    S -->|"result"| M
+    M -->|"decisions, next position"| D
+    M -->|"commit"| G
+```
+
+Where it saves more than briefing costs, the main agent delegates separable work, such as broad searches, log analysis, independent implementation and review, to subagents that start with a fresh context and a brief. A subagent returns its status, changed files, verified facts with evidence, checks, open issues and next action, not its raw logs. A consequential result is checked by a context that did not produce it.
+
+```mermaid
+sequenceDiagram
+    participant M as Main agent
+    participant S as Subagent
+    participant D as Project documents
+    M->>S: Brief: goal, scope, paths it may write, criteria, links
+    Note over S: Starts with a fresh context.<br/>At most three at once, no nesting.
+    S->>D: Reads the linked sections
+    S-->>M: Result: status, changes, evidence, checks, open issues, next step
+    M->>M: Checks the result against the criteria
+    M->>D: Records lasting decisions in their owners
+    Note over S: Ends. Unrelated work goes to a new subagent.
+```
+
+As context usage rises, the agent updates the resumption point before compacting or continuing in a fresh context, so a replacement picks up from the documents rather than the conversation. A failure that keeps repeating, or drift from the requirements, calls for the same step even when usage is low.
+
+```mermaid
+flowchart LR
+    A["Under 40%<br/>work normally"] --> B["40–60%<br/>load only what is needed"]
+    B --> C["60–75%<br/>update the resumption point"]
+    C --> E["75–85%<br/>finish the step,<br/>then compact or hand off"]
+    E --> F["85% and above<br/>no new broad work"]
+    F --> K["Compaction or<br/>fresh context"]
+    R["Repeated failure<br/>or drift"] --> K
+    K --> V["Recovery check:<br/>re-read the resumption point<br/>and the owning records"]
+    V --> A
+```
+
+These rules pay off in work long enough for the context to fill up and be compacted or handed over. A short task gains nothing from them and only reads a little more policy text. [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Subagent delegation](docs/COLLABORATION.md#subagent-delegation)
 
 ### When the agent stops and asks
 
