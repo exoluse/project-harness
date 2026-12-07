@@ -72,9 +72,11 @@ State what the checkout inspection established, and carry it into the commit mes
 - the outcome for any overlap with the declared write scope.
 
 Without these facts, a later session cannot separate this item's diff from work
-it inherited. Where the work stays uncommitted past the session, keep them with
-the [current position](DATA_MODEL.md#resumption-state) until the commit; this
-needs no separate document.
+it inherited. While the work is uncommitted, keep them with its
+[current position](DATA_MODEL.md#resumption-state) until the commit; this
+needs no separate document. Compact work that has no document reports them
+instead, under
+[compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
 
 This establishes the starting state and its limits. It grants no authority and
 does not replace [work-item readiness](#scope-decisions-and-work-item-readiness)
@@ -271,9 +273,11 @@ the current instructions before the next action relies on them.
      still stands. Until that commit it stays in the handoff notes at the
      [resumption position](DATA_MODEL.md#resumption-state).
    - When work moves, move that position and its reading links.
-   - Delete a finished task with the plan's step and links for it.
-     [Current state only](DEVELOPMENT_METHOD.md#current-state-only) names what
-     stays.
+   - Delete a finished task with the plan's step and links for it. Where
+     version history does not hold its scope and completion checks as they
+     stand, name them in the handoff notes first; do not keep the file for
+     that. [Current state only](DEVELOPMENT_METHOD.md#current-state-only)
+     names what stays.
    - Reference blockers instead of copying their current state.
 3. Change parent or entry documents only when their own scope, dependencies or
    navigation change. Where one repeats a child's state, next action or result,

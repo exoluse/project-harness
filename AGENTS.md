@@ -181,7 +181,9 @@ run and their results, investigation results and handoff notes. Version
 history carries the past; link a commit where current work depends on it.
 
 - A task whose changes are made is IMPLEMENTED while a completion check has
-  not run, and DONE once all pass, committed or not.
+  not run, and DONE once all pass, committed or not. A failed check comes
+  first: the task returns to IN_PROGRESS, or to BLOCKED where another item
+  must correct it.
 - Keep those [task states](docs/WORKFLOW.md#task-states) distinct from the
   [verification kinds](docs/WORKFLOW.md#verification-kinds) STATIC_VERIFIED,
   INTEGRATION_VERIFIED, BROWSER_VERIFIED and LIVE_ENV_VERIFIED, from
