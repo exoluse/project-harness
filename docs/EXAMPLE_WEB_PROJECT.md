@@ -70,7 +70,8 @@ affected consumers. A missing/null total outside that contract needs
 investigation; do not invent a zero fallback.
 Fix the findings, and keep only unresolved ones in this note; no eligibility
 report or separate review log is needed. Unchanged requirement, design and
-overview files need no edit. Once the work is done, delete the note.
+overview files need no edit. Once the work is done, delete the note under
+[current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 A requested help-text addition with supplied wording can use the same compact
 path. A new public export contract triggers detailed planning for that scope.
@@ -95,7 +96,9 @@ declaring the implementation plan complete.
 Assume one writer owns this correction, the inspected sources establish its
 expected behavior, and no shared definition or additional independently managed
 output needs introducing. No project or delivery rule requires separate files.
-Prepare one work document that also serves as the overview under
+If one session finishes and commits the correction, state the plan in the
+session and create no file. Suppose instead that the work will outlast the
+session. Then prepare one work document that also serves as the overview under
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
 Its path below is illustrative:
 
@@ -125,8 +128,8 @@ Project entry links lead to this work document. It is the next session's entry p
   checks run. Keep failures that still stand and unrun checks here, separate
   from planned checks.
 
-When the correction is done, delete the work sections; the project context
-stays as the overview. This needs no additional overview, requirement, design,
+When the correction is done and committed, delete the work sections; the
+project context stays as the overview. This needs no additional overview, requirement, design,
 plan or verification file merely to fill those roles. Suppose scope expands to a new export requirement or to work
 assigned to several writers. In that case, establish a separate overview under
 the [expansion rule](DATA_MODEL.md#minimum-documentation-for-a-small-change)
@@ -227,7 +230,7 @@ exists can pass even when an overlay hides it. Inspect the rendered message
 in the required state and use a check that observes visibility and clipping.
 For a displayed total, use the contract's expected value rather than calling
 the formatter under test to calculate the expectation. Both choices follow
-[claim-based verification](WORKFLOW.md#verification-and-completion).
+[claim-based verification](WORKFLOW.md#claim-based-verification).
 
 For feedback, keep the observations that need work, with the candidate version,
 as failures or open questions. Obtain a decision for a material delta when

@@ -14,6 +14,11 @@ run is a prerequisite for work.
 Judge actual authority, scope, dependencies and evidence from ordinary project
 documents.
 
+Policy text binds the agent that reads it but cannot prevent an action. Only
+a tool setting or an external control can, within the limits under
+[tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls).
+Call a rule enforced only where one of them enforces it.
+
 ## Startup and context
 
 1. Read this policy and your tool's adapter once per session:
@@ -68,7 +73,7 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Start/transition work, change a task's state, resolve open items or close a release | Relevant [Workflow](docs/WORKFLOW.md) procedure, including [task states](docs/WORKFLOW.md#task-states) and [closure preparation](docs/WORKFLOW.md#closure-preparation), and owning project records. |
 | Start or supervise long-running or memory-intensive work | [Monitor available memory](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory) on the execution host before and during the run. |
 | Resume work, move its position or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state), [current work state](docs/WORKFLOW.md#updating-current-work-state) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
-| Record a disposition short of PASS, or withdraw an overturned pass | [Verification and completion](docs/WORKFLOW.md#verification-and-completion) and the owning verification records. |
+| Record a disposition short of PASS, or withdraw an overturned pass | [Dispositions](docs/WORKFLOW.md#dispositions-short-of-a-pass) or [pass withdrawal](docs/WORKFLOW.md#pass-withdrawal), and the owning verification records. |
 | Report project progress or requirement trace coverage | [Status and trace reporting](docs/WORKFLOW.md#status-and-trace-reporting) and the owning project records. |
 | Produce a report the project owes on a schedule | [Recurring reports](docs/WORKFLOW.md#recurring-reports) and the source that owns each figure. |
 | Coordinate writers, hand off or integrate Git work | Relevant [Collaboration](docs/COLLABORATION.md) procedure, shared assignments and path ownership. |
@@ -124,7 +129,9 @@ or stage-only requests do not authorize later implementation.
 A clear implementation or fix request supplies its scope decision under
 [Approvals](docs/APPROVALS.md#clear-implementation-requests). State its derived
 scope on the work item under
-[plans and tasks](docs/DATA_MODEL.md#plans-and-tasks). Then perform the covered
+[what the task declares](docs/DATA_MODEL.md#what-the-task-declares).
+[Compact work](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change)
+that needs no document states it in the session. Then perform the covered
 edits and checks without a second proceed response. Execution also needs ready
 prerequisites under
 [coverage and currentness](docs/APPROVALS.md#coverage-and-currentness).
@@ -173,7 +180,7 @@ run and their results, investigation results and handoff notes. Version
 history carries the past; link a commit where current work depends on it.
 
 - Keep these distinct: the [task state](docs/WORKFLOW.md#task-states)
-  IMPLEMENTED; the [verification kinds](docs/WORKFLOW.md#verification-and-completion)
+  IMPLEMENTED; the [verification kinds](docs/WORKFLOW.md#verification-kinds)
   STATIC_VERIFIED, INTEGRATION_VERIFIED, BROWSER_VERIFIED and
   LIVE_ENV_VERIFIED; CUSTOMER_ACCEPTED; and CLOSED for a named subject.
 - Failed, unrun, partial, ambiguous or stale evidence is not PASS. Documents
@@ -182,7 +189,7 @@ history carries the past; link a commit where current work depends on it.
 - A subject examined without a pass, blocked on a missing input or not
   applicable keeps its own disposition and never joins a pass count.
 - Withdraw a pass that a later check overturns explicitly, under
-  [verification](docs/WORKFLOW.md#verification-and-completion).
+  [pass withdrawal](docs/WORKFLOW.md#pass-withdrawal).
 
 These stop affected work and its dependents: missing authority, unsafe actions,
 unresolved required inputs, unreliable decision provenance, contradictory

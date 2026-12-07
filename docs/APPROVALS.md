@@ -55,7 +55,7 @@ Required approval and acceptance evidence still follows
 An explicit proceed response covers the unchanged presented implementation and
 verification. One decision can cover multiple plans/tasks. One item can equally
 carry several decisions taken at different times. Record each against the
-sub-scope it covers under [plans and tasks](DATA_MODEL.md#plans-and-tasks)
+sub-scope it covers under [what the task declares](DATA_MODEL.md#what-the-task-declares)
 rather than restating the item's overall mode. A supplied document,
 issue or exploratory request alone is not approval of an unreviewed change.
 Clarify only what remains ambiguous or materially undecided.
@@ -156,7 +156,7 @@ work only when it remains authorized and outside the requested stop boundary.
    [external controls](SECURITY.md).
 4. Withdrawing a granted verification or acceptance result is a separate act
    from withdrawing a permission. Withdrawing such a result follows
-   [verification and completion](WORKFLOW.md#verification-and-completion).
+   [pass withdrawal](WORKFLOW.md#pass-withdrawal).
    Under that procedure, the overturned result is named, dependent work
    returns to its prior state, and the condition for restoring it is recorded.
    A decision that rested on the withdrawn result loses its basis and is

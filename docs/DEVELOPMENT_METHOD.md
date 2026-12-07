@@ -20,7 +20,7 @@ for bounded work. Sprints are optional.
 | Design | Versioned requirements and constraints | Components, interfaces, data, alternatives, risks and requirement coverage are described. |
 | Planning | Original scope sources, requirements, design and current progress | Source coverage, detailed work, integration order and verification pass the planning completion checks; unresolved prerequisites have an explicit disposition. |
 | Implementation | Concrete scope decision, ready inputs and permissions | Covered work is implemented; the plan shows what remains, and the commit message states what was done. |
-| Verification | Candidate version, criteria and check environment | Actual results, applicability and limits are stated for the declared [verification kinds](WORKFLOW.md#verification-and-completion); failures that still stand stay in their owning documents. |
+| Verification | Candidate version, criteria and check environment | Actual results, applicability and limits are stated for the declared [verification kinds](WORKFLOW.md#verification-kinds); failures that still stand stay in their owning documents. |
 | Acceptance | Candidate and applicable verification | The authorized customer gives attributable acceptance or feedback for the stated candidate. |
 | Delivery | Release scope, operational prerequisites and permits | Delivery is performed within authority; the release inventory records the deployed version and applicable post-delivery checks. |
 | Closure | Contributions from all plans, evidence and obligations | Required work has an honest disposition; acceptance, delivery, handover and maintenance obligations are satisfied as applicable. |
@@ -78,7 +78,7 @@ For compact work, use the existing work document and linked definitions under
    targets and their environment; reference existing details.
 2. Compare that short plan with the governing inputs and affected consumers.
    Confirm that the checks can detect the relevant wrong result under
-   [claim-based verification](WORKFLOW.md#verification-and-completion).
+   [claim-based verification](WORKFLOW.md#claim-based-verification).
    Fix the gaps found; keep unresolved prerequisites in the same work note.
 3. Perform covered work when ready. Report actual results and limits, and put
    them in the commit message; a failure that still stands stays in the work
@@ -140,7 +140,7 @@ a gap. Keep the requested stopping point and actual implementation authority.
    material failure/risk. For each, specify the scenario or input, expected
    observable result, check method, environment/fixtures and responsible work
    item. Include integration and affected regression checks. Apply
-   [claim-based verification](WORKFLOW.md#verification-and-completion) to ensure
+   [claim-based verification](WORKFLOW.md#claim-based-verification) to ensure
    the checks can distinguish a correct result from the relevant failure. Use the
    [recorded check commands](DATA_MODEL.md#suggested-information) or known
    commands/targets where available; otherwise specify the check to create and
@@ -148,7 +148,7 @@ a gap. Keep the requested stopping point and actual implementation authority.
    environment or permission. Apply [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling)
    to separate task, integration and release checks, including resource limits
    for costly runs. For shared UI patterns or repeated assets, schedule the
-   [representative product inspection](WORKFLOW.md#verification-and-completion)
+   [representative product inspection](WORKFLOW.md#visible-and-interactive-results)
    before extending the treatment to the remaining instances.
 7. **Audit from the sources and hand off.** Apply all completion checks below
    against the original inputs, linked definitions and candidate plan. Repair
@@ -388,8 +388,8 @@ link the commit or version where current work depends on it.
 | History | Write none: no change notes or dated entries; no reopening, withdrawal or amendment notes; no session diaries, history files or archive snapshots. |
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the owner's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |
-| A finished or cancelled task | Delete it once its completion checks pass, or once its plan, or the overview for a standalone task, records its cancellation. Before deleting it, move any decision later work still needs to its owner. A work document that also serves as the overview keeps its project context. |
-| Finished work in a plan | Delete finished work steps, and planned checks that passed for the current version, unless a check must run again at a named later point. Once the plan's completion criteria pass or its cancellation is recorded, move lasting decisions to their owner and delete the plan. The overview then links those owners. |
+| A finished or cancelled task | Delete it once its completion checks pass, or once its plan, or the overview for a standalone task, records its cancellation. Before deleting it, move any decision later work still needs to its owner. A standalone item that holds the [position](DATA_MODEL.md#resumption-state) of uncommitted work stays until the commit that carries its results. A work document that also serves as the overview keeps its project context. |
+| Finished work in a plan | Delete finished work steps, and planned checks that passed for the current version, unless a check must run again at a named later point. Once the plan's completion criteria pass or its cancellation is recorded, move lasting decisions to their owner and delete the plan. The overview then links those owners. A plan that holds the [position](DATA_MODEL.md#resumption-state) of uncommitted work stays until the commit that carries its results. |
 | Investigation, survey and review results | Put them in the commit message or the report. Keep only what they produce: a decision, work for a gap, an open question or a failure that still stands. Keep no reading lists. Describe current code only where no design owns that behavior yet, as at [intake](#existing-project-intake-and-reverse-engineering). |
 | An answered open question | Put the answer in its owning definitions, then delete the question under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle). |
 | A failure | Keep it while it still stands or a decision in force rests on it. A failed check stands until a later check of its scope passes, or until an actual owner decision removes its subject from scope. The same holds for a finding that overturned a pass and for an incident not yet repaired. |

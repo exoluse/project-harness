@@ -7,7 +7,7 @@ Follow [AGENTS.md](../AGENTS.md) for the current workflow and authority.
 1. Identify the requested outcome, stage/stopping point, existing decisions and
    relevant project records. Resolve a request stated in plain words to its
    owning items through the overview and plans and state that resolution. Start
-   from the selected item's [current basis](DATA_MODEL.md#plans-and-tasks)
+   from the selected item's [current basis](DATA_MODEL.md#starting-or-resuming-from-the-task)
    when its owning document is already known. Present candidates before
    editing when several items could match. Do not create a new item merely
    because no description matched.
@@ -50,7 +50,7 @@ checkout you are about to write in.
 2. Inspect uncommitted and staged changes and record what was already there,
    so your own diff stays separable from work you did not do.
 3. Compare that existing work against the item's declared write scope under
-   [plans and tasks](DATA_MODEL.md#plans-and-tasks). Where they overlap, do not
+   [what the task declares](DATA_MODEL.md#what-the-task-declares). Where they overlap, do not
    edit the overlapping paths: identify the owner and resolve the overlap, or
    hand the item back with it recorded. Existing work outside the declared
    scope does not block the item.
@@ -103,8 +103,9 @@ correction belongs to [another item](#fixes-across-work-item-boundaries).
 
 Delete a DONE or CANCELLED task under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only), which also
-says where its checks go. A later check that overturns DONE follows
-[pass withdrawal](#verification-and-completion). The task then returns from
+says where its checks go and which document stays while work is uncommitted.
+A later check that overturns DONE follows
+[pass withdrawal](#pass-withdrawal). The task then returns from
 version history in the state the evidence supports.
 
 Where a designated tracker cannot express a state, such as IMPLEMENTED versus
@@ -301,8 +302,8 @@ or an existing [open item](#open-item-lifecycle):
 "Outside this task" identifies a boundary but does not dispose of the defect.
 Keep dependent work blocked where the correction is a prerequisite; independent
 covered work can continue. Report missing assignments under the open-item
-lifecycle. Add scope to finished work under
-[verification and completion](#verification-and-completion).
+lifecycle. Add scope to finished work
+[as new work](#adding-scope-to-finished-work).
 
 ## Verification and completion
 
@@ -313,6 +314,8 @@ stands also stays in its owning document under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only). Apply
 [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling) to their
 execution scope, timing and resource use.
+
+### Claim-based verification
 
 **Start from the claim.** For each material outcome, identify the observable
 result and a plausible failure the check must distinguish. Keep this reasoning
@@ -335,6 +338,8 @@ Reuse checks that already establish the result. Add a check when a missing
 outcome or material regression risk needs coverage; do not add tests merely
 to mirror an implementation or increase counts. Required project/CI checks remain.
 
+### Naming the check
+
 **Name the check concretely.** Give the actual command or check target and the
 environment it runs in. Reference the
 [project entry and conventions](DATA_MODEL.md#suggested-information) where
@@ -344,6 +349,8 @@ Where none is recorded, report the command and environment actually used, and
 state that the project has not decided them. Track that under the
 [open-item lifecycle](#open-item-lifecycle) once a verification claim,
 dependent work or handoff relies on it. Do not invent one.
+
+### Reproducible evidence
 
 **Keep completion evidence reproducible.** Identify the actual tested output,
 including uncommitted changes. Without Git, reference a kept copy of the tested
@@ -362,6 +369,8 @@ work can establish. Report the observation with the missing evidence as its
 limit, and obtain the required check before relying on it for completion or
 reuse.
 
+### Actual subject and stand-ins
+
 **Check the actual subject of the claim.** A stand-in — a synthetic fixture, a
 copied sample, a mock of the component under test, a hand-built approximation —
 is evidence about that stand-in. It says nothing about the route, build, data
@@ -371,6 +380,8 @@ Where the claim is about real behavior, run the check against the real artifact
 and record which one. State what the check covered. Where a subject has
 repeated or multiple instances, name the instances actually examined; a spot
 check is not a whole-subject result.
+
+### Verification kinds
 
 **Record which kind each check establishes.** The kinds are distinct, not steps
 on one scale. A browser check need not establish integration, and an
@@ -391,6 +402,8 @@ closure of a named subject, such as an open item, a release or a project. None
 of these three is a verification kind. Name the subject whenever CLOSED is
 reported.
 
+### Visible and interactive results
+
 **Check visible and interactive results early.** For product changes affecting
 appearance or interaction, inspect the actual product rendering and exercise
 the affected interaction against its requirements.
@@ -406,7 +419,10 @@ does not establish its visual quality. Report the artifact version, states and
 instances examined, findings and limits; a failing finding stays in the owning
 verification record.
 An agent's visual review remains distinct from required human review or customer
-acceptance. Use the dispositions below when a required check cannot run.
+acceptance. Use the [dispositions](#dispositions-short-of-a-pass) when a
+required check cannot run.
+
+### Inspection and separate checks
 
 **Inspection is not a pass.** Reading, rendering or capturing a subject
 establishes a pass only against the stated criteria, and only with no
@@ -425,17 +441,20 @@ pass:
   writer neither starts nor briefs its check. It may name only the subject
   version and the owning records. Another session that the user or another
   participant starts, or a person, runs it. Until then, the subject is not
-  checkable for want of that actor, under the dispositions below. Independent
-  work continues.
+  checkable for want of that actor, under the
+  [dispositions](#dispositions-short-of-a-pass). Independent work continues.
 
 The checker reads the requirements and acceptance criteria from their owning
 records, such as the task's completion checks, not from the writer's summary.
-Give it the subject and evidence, not the writer's conclusion. Run that check
-against identified artifact versions, and keep the writer's own results as their
-own evidence. Return a failed check to the accountable agent with its cause and
-evidence. The separation and the identified subject are what matter, not a
-particular record format; apply
+Neither check is given the writer's conclusion. For a whole-item check, the
+writer gives the checker the subject and evidence. Run either check against
+identified artifact versions, and keep the writer's own results as their own
+evidence. Return a failed check to the
+accountable agent with its cause and evidence. The separation and the
+identified subject are what matter, not a particular record format; apply
 [baselines](DEVELOPMENT_METHOD.md#baselines-and-review-boundaries).
+
+### Dispositions short of a pass
 
 **Give a subject that did not pass its own disposition.** An absent or
 optimistic disposition hides it. Distinguish at least:
@@ -452,6 +471,8 @@ under its own disposition. Raise a missing required input as an open item so it
 is owned rather than carried as a silent gap. A disposition records the
 subject's current standing. It neither grants nor withholds the authority to
 continue.
+
+### Pass withdrawal
 
 **A later check can overturn an earlier pass.** Withdraw it explicitly once an
 independent check, an audit or a discovered defect shows that a granted pass or
@@ -471,11 +492,13 @@ Dependent work waits behind that condition, and the condition is a real blocker
 rather than a preference. Unaffected evidence keeps its standing under
 [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
 
+### Adding scope to finished work
+
 **Add scope to finished work as new work.** A finished task is deleted, so
 additional scope becomes a new task that links the same requirement and
 contracts. Update those owners where their criteria change. Changed subjects or
-criteria need applicable new checks; an overturned result follows pass
-withdrawal above.
+criteria need applicable new checks; an overturned result follows
+[pass withdrawal](#pass-withdrawal).
 
 ### Test cleanup
 
@@ -485,7 +508,7 @@ test using them ends. Run teardown on success, failure, timeout and cancellation
 1. Identify disposable targets by their resolved paths or resource IDs as
    they are created. A dedicated temporary directory can cover its contents.
    Register cleanup during setup so teardown also handles partial setup.
-2. Before teardown, retain the [evidence needed for verification](#verification-and-completion)
+2. Before teardown, retain the [evidence needed for verification](#reproducible-evidence)
    or failure diagnosis, including any one-off script needed to reproduce the
    result. Maintained regression tests and reusable fixtures are project assets.
 3. Delete temporary directories, scratch code and caches dedicated to the run.
@@ -535,8 +558,8 @@ coverage judgments.
 |---|---|
 | Basis | Scope, overview version/commit, date, dirty work, records read and records not read or not resolvable. |
 | Stage summary | Derive the current stage and active work from owning records reached through the overview. Identify stale copied summaries as discrepancies. |
-| Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus the remaining tasks with their [states](#task-states). It also shows each [verification kind](#verification-and-completion) reached and its subject version, from the commit messages. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
-| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning no remaining task and the finished work shown in version history; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#verification-and-completion). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
+| Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus the remaining tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the commit messages. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
+| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning no remaining task and the finished work shown in version history; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
 | Gaps and discrepancies | Requirements without covering design or work. Work, contracts or verification missing their requirement/source trace under the item-boundary rules. Unresolved paths, section links, retained IDs or tracker references. Summaries that contradict owning records. Evidence whose subject version predates later changes to that subject. Open items past their needed-by point. |
 | Blockers and next action | Real blockers under the [open-item lifecycle](#open-item-lifecycle), affected scope, and the next action for each. |
 

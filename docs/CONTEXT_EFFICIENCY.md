@@ -124,7 +124,7 @@ repeating unaffected product checks.
 
 Use a known checked baseline with the recorded scope, criteria and results.
 Confirm that its tested output and check evidence can be identified under
-[verification and completion](WORKFLOW.md#verification-and-completion).
+[reproducible evidence](WORKFLOW.md#reproducible-evidence).
 Inspect changes since that baseline, then check changed deliverables and their
 affected references/dependencies. For Markdown, include modified text/links,
 new owning paths, folder-convention changes and references to moved, renamed or removed targets.
@@ -152,7 +152,7 @@ without reliable coverage of existing paths and definitions.
 
 Assign checks to the point where their evidence is needed, using the plan or
 task that already owns verification. Reuse the baseline under the rules above.
-Select checks under [claim-based verification](WORKFLOW.md#verification-and-completion).
+Select checks under [claim-based verification](WORKFLOW.md#claim-based-verification).
 Run a focused check for the changed outcome and likely or consequential failures
 before costly broad coverage. A high pass count cannot compensate for a check
 that does not observe the claimed behavior.
@@ -343,8 +343,8 @@ holds; acting on the text stays with the agent.
 
 | Rule | Claude Code | Codex | Kind |
 |---|---|---|---|
-| At most three concurrent subagents | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `agents.max_concurrent_threads_per_session` | Enforced by the tool |
-| No nested delegation | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 | `agents.max_depth`, 1 by default | Enforced by the tool |
+| At most three concurrent subagents | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `agents.max_concurrent_threads_per_session` | Enforced by the tool, once set |
+| No nested delegation | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 | `agents.max_depth`, 1 by default | Enforced by the tool; in Claude Code, once set |
 | A subagent starts with a fresh context | Default; forks inherit, and `CLAUDE_CODE_FORK_SUBAGENT=0` removes them | Default; a fork is requested per spawn | Tool default; when to fork is policy |
 | The subagent's result contract | `SubagentStart` hook | `SubagentStart` hook | Injected |
 | What compaction must preserve | `PreCompact` hook | Not available | Injected |

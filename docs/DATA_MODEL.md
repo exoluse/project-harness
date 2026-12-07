@@ -417,16 +417,19 @@ A standalone work item may hold its own position without a separate plan.
 Link the current item's execution mode, immediate next action, prerequisites
 and blockers instead of restating them. Link any release, acceptance or closure
 conditions in their owning records; the commit history holds the last
-checkpoint's evidence. While the current item's work is uncommitted, also keep
-its starting state and handoff notes here until the commit. Without Git, keep
-the latest checks here too.
+checkpoint's evidence. While work is uncommitted, also keep its starting state
+and handoff notes, with their check results, here until the commit. This holds
+for a finished item too, after the position has moved on. The document that
+holds the position, a plan or a standalone item, is their only place, so it
+stays until that commit. Without Git, keep the latest checks here too.
 If this document owns one of those facts, keep it once and link its section.
 A short ordered reading list is enough; no second status table is needed.
 
 Move the position when work actually moves. A changed task state requires an
 update to its owner, not a rewrite of every entry pointer.
 Version history keeps past positions; keep no position log. List no finished
-items here; link a commit only where the next action depends on it.
+items here beyond those uncommitted notes; link a commit only where the next
+action depends on it.
 
 A pointer establishes no permission, readiness or pass. The actual decision
 and evidence govern under [Approvals](APPROVALS.md#preparing-and-recording-one-decision)
@@ -720,6 +723,21 @@ before and during the work. Delete it once the work is done, under
 verification records instead of copying them. Task declarations still apply;
 references to existing instructions satisfy them.
 
+Create no file for compact work that no existing work document covers and
+that one session finishes and commits. State in the session what the work note
+would hold, and report the result; the commit message carries it. Write that
+content into a work document as soon as any of these holds:
+
+- the work will not finish in this session or context, including a pause or
+  cancellation that leaves edits in place;
+- the finished work stays uncommitted past the session or its context;
+- another writer or a separate checker needs it;
+- a prerequisite, open question or failure remains;
+- a project rule or contract requires a recorded plan.
+
+That document is a standalone item that holds its own
+[position](#resumption-state).
+
 Reuse the overview and its folder/path conventions where they exist.
 If no management records exist to reuse, one work document may also serve as
 the overview when all of these hold:
@@ -736,7 +754,8 @@ project has no root instruction file to own them.
 The normal identity, path and validation rules still apply.
 Entry links point to this document;
 its owned sections satisfy overview references without duplicating task state.
-When the work is done, delete its work sections.
+When the work is done, delete its work sections under
+[current state only](DEVELOPMENT_METHOD.md#current-state-only).
 The project context stays as the overview.
 
 When authorized work expands beyond these conditions, establish a separate
@@ -747,8 +766,8 @@ Preserve the work item's path unless the reorganization covers its move.
 Do not combine existing owners or accumulate
 unrelated work to keep a single file. If scope grows, establish only the new
 independent owners or detailed planning that the change requires before the
-affected work starts. Add scope to finished work under
-[verification and completion](WORKFLOW.md#verification-and-completion).
+affected work starts. Add scope to finished work
+[as new work](WORKFLOW.md#adding-scope-to-finished-work).
 
 ## Required-name exceptions
 
@@ -849,7 +868,9 @@ A project that adopts the harness keeps two sets of files apart:
 
 Do not edit the copy inside the project. Put project additions in the entry
 files or the owning project records. Make a harness change in the harness
-repository and bring it in by sync. The
+repository and bring it in by sync. Keep the copy out of the project's own
+test, lint and build discovery; its tests check the harness, not the product.
+The
 [Claude](../CLAUDE.md#in-an-adopting-project) and
 [Codex](../CODEX_START_PROMPT.md#in-an-adopting-project) adapters give each
 tool's route from the entry file into the copy.

@@ -170,13 +170,13 @@ the combined result, including the interfaces between the parts, under
 [check scope](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Delegated output is evidence for what it actually checked,
 under [accountability](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
 A consequential result gets a
-[separate check](WORKFLOW.md#verification-and-completion), not the writer's
+[separate check](WORKFLOW.md#inspection-and-separate-checks), not the writer's
 self-assessment.
 
 ### Limits and ending
 
 - Run at most three subagents at once, and delegate one level deep. A project
-  changes these limits in its
+  enforces or changes these limits in its
   [tool settings](CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
 - Retry a failed delegation once, with a corrected brief. After that, reassess
   the approach before trying again. A project may record a different retry
