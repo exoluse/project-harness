@@ -146,9 +146,11 @@ A brief is the subagent's whole context. It carries:
 - dependencies, acceptance criteria and the expected output;
 - a context budget where useful, such as the files to read or the report length.
 
-Never shorten a brief by dropping requirements, security constraints,
-compatibility conditions or acceptance criteria. Pass findings and evidence,
-not the conversation or private reasoning.
+Scale the brief to the work. A small read-only search needs only a few lines:
+what to find, where to look and what to return. Never shorten a brief by
+dropping requirements, security constraints, compatibility conditions or
+acceptance criteria. Pass findings and evidence, not the conversation or
+private reasoning.
 
 The result returns:
 
@@ -161,7 +163,11 @@ The result returns:
 
 Leave raw logs and the exploration narrative out of the result. Keep the
 evidence needed to check it. Read the result first, and open raw sources only to
-verify a claim. Delegated output is evidence for what it actually checked,
+verify a claim. Check the result against the brief's acceptance criteria before
+relying on it. A result that misses them goes back with the gap, or the work is
+redone; it is never used as if complete. When parallel results come back, check
+the combined result, including the interfaces between the parts, under
+[check scope](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Delegated output is evidence for what it actually checked,
 under [accountability](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
 A consequential result gets a
 [separate check](WORKFLOW.md#verification-and-completion), not the writer's

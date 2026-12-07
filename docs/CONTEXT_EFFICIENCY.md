@@ -213,6 +213,12 @@ needs. Keep what later work needs in its owning records, which outlive any
 agent or session. Delegation follows
 [subagent delegation](COLLABORATION.md#subagent-delegation).
 
+The result's quality comes first; a small context serves it. Load what a step
+needs to be done correctly, even when that is a lot. Compaction, delegation
+and replacement change where work continues. They never change its
+requirements, completion criteria or the checks it must pass under
+[verification](WORKFLOW.md#verification-and-completion).
+
 ### What a context holds
 
 | Kind | Examples | Where it lives |
@@ -252,13 +258,24 @@ measurement.
 | Below 40% | Healthy | Work normally. |
 | 40% to 60% | Normal | Load only what the current step needs. |
 | 60% to 75% | Warning | Make the checkpoint current. Drop material the remaining work does not need. |
-| 75% to 85% | Critical | Finish the current step. Then compact, or hand remaining independent work to a fresh agent. |
+| 75% to 85% | Critical | Finish the current step and its checks, or defer the checks as below. Then compact, or hand remaining independent work to a fresh agent. |
 | 85% and above | Replace | Start no new broad work. Secure the checkpoint, then compact or continue in a fresh context. |
 
 These are starting values. A project adjusts them in the
 [hook configuration](#context-lifecycle-tools) when its models' windows or
 its measured results justify it. Quality signals outrank usage: repeated
 failure or drift calls for a checkpoint and a fresh context even at low usage.
+
+A check may be deferred, never dropped. When too little room remains to read
+and judge a check's results, choose one of these:
+
+- record the remaining checks and their commands at the resumption state, and
+  run them in the next context;
+- hand the run to a fresh subagent, and judge its result against the
+  completion criteria.
+
+The step stays unfinished until its checks pass. A task in that position is
+IMPLEMENTED, not DONE, under [task states](WORKFLOW.md#task-states).
 
 ### Checkpoints, compaction and replacement
 
@@ -280,9 +297,17 @@ fresh agent must be able to continue from it without the conversation:
 Decisions in force go to their owners. Check results, failed approaches and
 other findings go in the handoff notes at the resumption state until the
 commit message carries them, under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only). A request that
-may create no files, such as a report-only request, keeps only what compaction
-preserves. Keep such work small enough for one context, or report what remains
+[current state only](DEVELOPMENT_METHOD.md#current-state-only).
+
+Some work has no place for a checkpoint:
+
+- a request that may create no files, such as a report-only request;
+- [harness policy maintenance](../AGENTS.md#harness-policy-maintenance), which
+  adds no records beyond its edits.
+
+Such work keeps only what compaction preserves, and the working-tree diff
+where it edits files. Committing as a checkpoint still needs a matching
+request. Keep such work small enough for one context, or report what remains
 once the warning band is reached.
 
 Compaction rebuilds the working state; it is not a prose summary. Afterwards,
@@ -302,9 +327,10 @@ conversation. Where continuity matters and the context is still sound,
 compact or continue instead. This applies to the main session as well: a
 fresh session continues from the resumption state.
 
-### Context lifecycle tools
+## Context lifecycle tools
 
-`tools/calm/` holds optional hooks and a usage report for this section and
+`tools/calm/` holds optional hooks and a usage report for
+[working context](#working-context) and
 [subagent delegation](COLLABORATION.md#subagent-delegation). They need Node
 and no packages. In an adopting project, run them from the
 [harness copy](DATA_MODEL.md#harness-copy), such as `harness/tools/calm/`.

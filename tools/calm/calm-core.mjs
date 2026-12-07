@@ -167,8 +167,10 @@ Stay within the brief's scope and write scope. End with a compact result: status
 blocked or failed); a short summary; changed files and artifacts; verified facts, each with its \
 evidence (command and result, or file:line); decisions you made; checks run and their results; \
 unresolved issues and risks; the recommended next action. Leave out raw logs and the exploration \
-narrative, but keep the evidence the caller needs to check your result. Your report is evidence \
-for what you checked, not approval or a pass.`;
+narrative, but keep the evidence the caller needs to check your result. A short result never \
+means less care: meet the brief's acceptance criteria, and report anything you did not finish or \
+could not check as such, never as done. Your report is evidence for what you checked, not \
+approval or a pass.`;
 
 export const COMPACT_INSTRUCTIONS = `Rebuild the working state instead of retelling the conversation. Keep, as current facts:
 - the user's intent, the requested stopping point and any changed requirements;
@@ -188,9 +190,9 @@ missing or contradicted from those records, the code or the commit history; do n
 
 const BAND_ACTIONS = [
   '',
-  'Keep new material to what the current step needs: read by section and delegate broad searches.',
+  'Keep new material to what the current step needs to be done correctly: read by section and delegate broad searches.',
   'Make the checkpoint current now: update the resumption state with the current item, next action, open problems and the handoff notes for uncommitted work.',
-  'Finish the current step and make the checkpoint current. Then compact, or hand the remaining independent work to a fresh agent with a brief built from the checkpoint.',
+  'Finish the current step and make the checkpoint current. A check may be deferred, never dropped: if too little room remains to read and judge its results, record the remaining checks and their commands at the resumption state, or hand the run to a fresh subagent; the step stays unfinished until they pass. Then compact, or hand the remaining independent work to a fresh agent with a brief built from the checkpoint.',
   'Start no new broad work in this context. Secure the checkpoint, then rebuild: compact, or continue in a fresh session or agent from the resumption state.',
 ];
 

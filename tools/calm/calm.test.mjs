@@ -195,7 +195,7 @@ test('band advice is given once per rise, from the measured tokens', () => {
   assert.equal(runHook(post, { cwd: dir, stateDir }).stdout, '');
 
   writeFileSync(transcript, jsonl([assistant({ id: 'm1', input: 10, cacheRead: 100000 }), assistant({ id: 'm2', input: 10, cacheRead: 160000 })]));
-  assert.match(runHook(post, { cwd: dir, stateDir }).context, /band critical/);
+  assert.match(runHook(post, { cwd: dir, stateDir }).context, /band critical\. .*A check may be deferred, never dropped/);
 
   // Inside a subagent the main transcript does not describe its context.
   assert.equal(runHook({ ...post, agent_id: 'a1' }, { cwd: dir, stateDir: join(dir, 'other') }).stdout, '');

@@ -296,6 +296,8 @@ For long-running or memory-intensive work, the agent checks the execution host's
 
 Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks.
 
+Keeping the context small never lowers what a result must meet. The requirements, completion criteria and checks stay the same whether the work stays in one context, is compacted or is split across subagents. A subagent's result is checked against its brief before it is used, and parallel results are checked again once combined. When too little room remains to judge a check, it is recorded and run in the next context or by a fresh subagent, never skipped.
+
 ```mermaid
 flowchart LR
     D[("Project documents<br/>requirements, decisions,<br/>tasks, resumption point")]
