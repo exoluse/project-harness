@@ -413,11 +413,24 @@ establishes a pass only against the stated criteria, and only with no
 unresolved item left in its scope.
 
 Where a whole-item or acceptance-level pass carries high consequence, confirm it
-through a check separate from the writer who produced the work. A context that
-did not produce the work, such as a fresh subagent or another session, can run
-it. Give that check the requirements, acceptance criteria, subject and
-evidence, not the writer's conclusion. The writer's self-assessment is not
-that check. Run that check
+through a check separate from the writer who produced the work. The writer's
+self-assessment is not that check. The separation required depends on the
+pass:
+
+- **Whole-item pass.** A context that did not produce the work can run it,
+  such as a fresh subagent the writer starts.
+- **Acceptance-level pass.** This is a pass that a release or acceptance
+  relies on, at that point in
+  [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). The
+  writer neither starts nor briefs its check. It may name only the subject
+  version and the owning records. Another session that the user or another
+  participant starts, or a person, runs it. Until then, the subject is not
+  checkable for want of that actor, under the dispositions below. Independent
+  work continues.
+
+The checker reads the requirements and acceptance criteria from their owning
+records, such as the task's completion checks, not from the writer's summary.
+Give it the subject and evidence, not the writer's conclusion. Run that check
 against identified artifact versions, and keep the writer's own results as their
 own evidence. Return a failed check to the accountable agent with its cause and
 evidence. The separation and the identified subject are what matter, not a

@@ -311,7 +311,7 @@ flowchart LR
     M -->|"commit"| G
 ```
 
-Where it saves more than briefing costs, the main agent delegates separable work, such as broad searches, log analysis, independent implementation and review, to subagents that start with a fresh context and a brief. A subagent returns its status, changed files, verified facts with evidence, checks, open issues and next action, not its raw logs. A consequential result is checked by a context that did not produce it.
+Where it saves more than briefing costs, the main agent delegates separable work, such as broad searches, log analysis, independent implementation and review, to subagents that start with a fresh context and a brief. A subagent returns its status, changed files, verified facts with evidence, checks, open issues and next action, not its raw logs. A consequential result is checked by a context that did not produce it, and an acceptance-level result by a check the writer neither starts nor briefs.
 
 ```mermaid
 sequenceDiagram
