@@ -2,6 +2,8 @@
 
 **English** | [한국어](README.ko.md)
 
+![Three AI agents design, build, and verify the same screen at a shared workbench.](assets/project-harness-agents.png)
+
 **A working framework for managing software projects with AI agents, connecting customer requirements to detailed plans, implementation and verification.**
 
 The aim is to define behavior and implementation approaches early enough to reduce guesswork and rework during development. Documents keep current decisions and necessary rationale, and commit messages keep the results, so another session or contributor can continue the work.
