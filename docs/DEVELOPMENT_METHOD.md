@@ -485,7 +485,25 @@ Assign required corrections under [fixes across work-item boundaries](WORKFLOW.m
    different record labels.
 5. Implement covered work when its real prerequisites are ready.
 6. Verify changed outputs and affected dependencies. Reuse applicable evidence,
-   and state the applicability assessment in the commit message.
+   and state the applicability assessment in the commit message. Then check
+   the decision rules carried over from the earlier design, such as which
+   fields make two requests the same:
+   - Definitions and handoff notes state the behavior to keep. Mark a shortcut
+     that only the current design makes correct with
+     `holds while <condition>`.
+   - Select each marked shortcut whose condition the change alters. Also
+     select each unmarked rule that reads an input or state the change adds
+     or alters.
+   - Ask whether the current checks would still pass if the implementation
+     kept the earlier rule. Where they would, add a check that tells the two
+     apart, or reuse one that does. Its two cases differ only in the changed
+     condition, and each is otherwise valid.
+   - Derive each expected result from the requirement and its decision basis.
+     Assert the returned result together with every state each case can change.
+   - Report that check and its observed result with the completion claim.
+     Mark verification still due under [task states](WORKFLOW.md#task-states).
+     Compact work can do this with its existing work note and one regression
+     test.
 7. Update remaining obligations and the current position under the
    [summary update rules](DATA_MODEL.md#summary-ownership-and-updates).
    Reassess affected [open items](WORKFLOW.md#open-item-lifecycle), propagate

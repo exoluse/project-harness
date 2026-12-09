@@ -261,7 +261,9 @@ rules and links the commit that closed the earlier item instead of restoring it.
 ## Updating current work state
 
 When advancing to another task or plan, resuming work, or handing it off, align
-the current instructions before the next action relies on them.
+the current instructions before the next action relies on them. Before a
+handoff, mark shortcuts that hold only under the current design, as the
+[change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation) describes.
 
 1. Read the selected work item's actual state, execution mode, prerequisites,
    next action and evidence. Resolve superseded instructions in their owner under
@@ -332,8 +334,11 @@ every completion claim. Read each later one when the work meets its subject.
 ### Claim-based verification
 
 **Start from the claim.** For each material outcome, identify the observable
-result and a plausible failure the check must distinguish. Keep this reasoning
-with the existing planned check; no separate matrix or verification document is required.
+result and a plausible failure the check must distinguish. After a requirement
+change, a rule kept from the earlier design is one such failure; check it under
+the [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation). Keep
+this reasoning with the existing planned check; no separate matrix or
+verification document is required.
 
 - Ground expected results in requirements, contracts or independently derived
   examples. Calling the implementation again to produce its own expected answer
