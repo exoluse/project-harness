@@ -255,9 +255,9 @@ measurement.
 |---|---|---|
 | Below 40% | Healthy | Work normally. |
 | 40% to 60% | Normal | Load only what the current step needs. |
-| 60% to 75% | Warning | Make the checkpoint current. Drop material the remaining work does not need. |
+| 60% to 75% | Warning | Update the resumption state or [report what remains](#checkpoints-compaction-and-replacement) if the work cannot keep a checkpoint. Drop material the remaining work does not need. |
 | 75% to 85% | Critical | Finish the current step and its checks, or defer the checks as below. Then compact, or hand remaining independent work to a fresh agent. |
-| 85% and above | Replace | Start no new broad work. Secure the checkpoint, then compact or continue in a fresh context. |
+| 85% and above | Replace | Start no new broad work. Secure any checkpoint the work permits before compacting or continuing in a fresh context. |
 
 These are starting values. A project adjusts them in the
 [hook configuration](#context-lifecycle-tools) when its models' windows or
@@ -267,8 +267,9 @@ failure or drift calls for a checkpoint and a fresh context even at low usage.
 A check may be deferred, never dropped. When too little room remains to read
 and judge a check's results, choose one of these:
 
-- record the remaining checks and their commands at the resumption state, and
-  run them in the next context;
+- record the remaining checks and their commands at the resumption state. Use
+  the session report for work that cannot keep a checkpoint. Run those checks
+  in the next context.
 - hand the run to a fresh subagent, and judge its result against the
   completion criteria.
 
@@ -306,7 +307,7 @@ Some work has no place for a checkpoint:
 Such work keeps only what compaction preserves, and the working-tree diff
 where it edits files. Committing as a checkpoint still needs a matching
 request. Keep such work small enough for one context, or report what remains
-once the warning band is reached.
+in the session at the first warning or higher reading.
 
 Compaction rebuilds the working state; it is not a prose summary. Afterwards,
 compare the result with the checkpoint and the owning records. Restore
@@ -337,7 +338,8 @@ Neither is a prerequisite for work. After changing them, run
 
 Each rule is enforced by the tool, injected as text by a hook, or left to the
 agent. A hook injects its text whenever its event fires and its condition
-holds; acting on the text stays with the agent.
+holds. The agent acts on that guidance. [Hook verification](#hook-verification)
+records the scope checked in each tool.
 
 | Rule | Claude Code | Codex | Kind |
 |---|---|---|---|
@@ -347,7 +349,7 @@ holds; acting on the text stays with the agent.
 | The subagent's result contract | `SubagentStart` hook | `SubagentStart` hook | Injected |
 | What compaction must preserve | `PreCompact` hook | Not available | Injected |
 | Recovery check after compaction | `SessionStart` hook, source `compact` | `SessionStart` hook, source `compact` | Injected |
-| Usage band advice | `PostToolUse` hook, optional status line | `PostToolUse` hook | Measured, then injected |
+| Main-session usage band advice | `PostToolUse` hook, optional status line | `PostToolUse` hook | Measured, then injected |
 | Repeated-failure advice | `PostToolUseFailure` hook | Not available | Injected |
 | Token, context and agent figures | `calm-usage.mjs` | `calm-usage.mjs` | Report |
 | Brief and result content, retries, independent review | — | — | Agent |
@@ -360,13 +362,17 @@ The tool-enforced limits have documented gaps in Claude Code:
 - at the depth limit a fork keeps the `Agent` tool, but calling it returns an
   error.
 
-Claude Code runs `SubagentStart` hooks for its built-in `web-fetch` subagent
-only from managed settings, so that subagent gets no result contract from
-project settings. Codex's `compact_prompt` replaces its whole compaction
-prompt, so no preservation text is added there.
+**Hook limits**
 
-**Measurement.** The hook reads the input tokens of the latest request from
-the tool's session record. It needs a window to turn them into a percentage.
+- In both tools, `PostToolUse` skips usage advice for events with an `agent_id`.
+  Their transcript path may refer to the parent session.
+- Claude Code runs `SubagentStart` hooks for its built-in `web-fetch` subagent
+  only from managed settings, so that subagent gets no result contract from project settings.
+- Codex's `compact_prompt` replaces its whole compaction prompt, so the harness
+  supplies preservation instructions through Claude Code only.
+
+**Measurement.** For the main session, the hook reads the latest request's
+input tokens from the session record. It needs a window to turn them into a percentage.
 It takes the first available of these:
 
 1. `context.windowTokens` in the configuration;
@@ -480,6 +486,8 @@ type = "command"
 command = 'node "$(git rev-parse --show-toplevel)/harness/tools/calm/calm-hook.mjs" --tool codex'
 ```
 
+### Hook verification
+
 Last checked: 2026-12-07 against the Claude Code
 [hooks](https://code.claude.com/docs/en/hooks),
 [subagents](https://code.claude.com/docs/en/sub-agents),
@@ -496,9 +504,15 @@ with and without the `PreCompact` text; no effect of that text was measured.
 With Sonnet, headless `/compact` refused to summarize in all three runs,
 with and without the hook. The documented gaps in the limits were not
 exercised. Codex CLI 0.153.4 parsed the `[agents]` keys and the hook handler
-shape, but it also accepts unknown event names. The Codex event names
-therefore rest on its documentation, and its hooks were not run, on Windows
-or elsewhere.
+shape. It also accepts unknown event names during parsing.
+
+Last checked: 2026-12-09 against the Codex [hook review guide](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+and [app-server protocol](https://learn.chatgpt.com/docs/app-server).
+On Windows, Codex CLI 0.153.4 listed all four CALM hooks through `hooks/list`
+when the session flags pointed to the local script. For `SessionStart` (matcher
+`compact`), `SubagentStart`, `PostToolUse` and `SessionEnd`, it returned
+`enabled=true` and `trustStatus=untrusted`. The local handler tests cover fixture events.
+Automatic invocation and delivery of output in a live Codex session remain unverified.
 
 ## Model selection and delegation
 

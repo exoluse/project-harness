@@ -188,12 +188,16 @@ summary, re-read the resumption state and the current work item's owning records
 summary's requirements, completion criteria, decisions and task state match them. Restore anything \
 missing or contradicted from those records, the code or the commit history; do not continue from a guess.`;
 
+const NO_CHECKPOINT_ADVICE = 'For report-only work, harness policy edits or other work that cannot keep a checkpoint, report what remains in this session.';
+
 const BAND_ACTIONS = [
   '',
   'Keep new material to what the current step needs to be done correctly: read by section and delegate broad searches.',
-  'Make the checkpoint current now: update the resumption state with the current item, next action, open problems and the handoff notes for uncommitted work.',
-  'Finish the current step and make the checkpoint current. A check may be deferred, never dropped: if too little room remains to read and judge its results, record the remaining checks and their commands at the resumption state, or hand the run to a fresh subagent; the step stays unfinished until they pass. Then compact, or hand the remaining independent work to a fresh agent with a brief built from the checkpoint.',
-  'Start no new broad work in this context. Secure the checkpoint, then rebuild: compact, or continue in a fresh session or agent from the resumption state.',
+  `${NO_CHECKPOINT_ADVICE} Otherwise, update the resumption state with the current item, next action, open problems and handoff notes for uncommitted work.`,
+  `Finish the current step and its checks while there is room to judge the results. ${NO_CHECKPOINT_ADVICE} \
+Otherwise, update the resumption state before compaction or handoff of independent work. Include any deferred checks and their commands in the report or checkpoint, \
+or hand the run to a fresh subagent. Keep the step unfinished until its checks pass.`,
+  `Start no new broad work in this context. ${NO_CHECKPOINT_ADVICE} Otherwise, secure the checkpoint, then compact or continue in a fresh context from the resumption state.`,
 ];
 
 const formatNumber = (n) => Number(n).toLocaleString('en-US');
