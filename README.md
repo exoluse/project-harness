@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-![Three AI agents design, build, and verify the same screen at a shared workbench.](assets/project-harness-agents.png)
+![Small AI agents busy all around a workbench: reading, building with blocks, coding, pinning notes to a planning board, carrying books, sketching and watering a plant, while one naps.](assets/project-harness-agents.webp)
 
 **A working framework for managing software projects with AI agents, connecting customer requirements to detailed plans, implementation and verification.**
 
