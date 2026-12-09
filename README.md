@@ -6,15 +6,13 @@
 
 **A working framework for managing software projects with AI agents, connecting customer requirements to detailed plans, implementation and verification.**
 
-Agents can use this guidance without installing a harness application. Each project provides its own build and test environment.
+The aim is to define behavior and implementation approaches early enough to reduce guesswork and rework during development. Documents keep current decisions and necessary rationale, and commit messages keep the results, so another session or contributor can continue the work.
+
+This repository provides policies and guidance for agents. There is no separate harness application to install; each product supplies its own build and test environment.
 
 [Getting started](#getting-started) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion)
 
 ## Purpose
-
-### What to build, how to check it and where to resume
-
-The aim is to define behavior and implementation approaches early enough to reduce guesswork and rework during development. Documents keep current decisions and necessary rationale, and commit messages keep the results, so another session or contributor can continue the work.
 
 The framework helps you keep track of four things throughout a project:
 
@@ -33,12 +31,6 @@ Planning depth matched to risk, separate documents for independent items, stable
 
 Entry guidance is available for [Codex](CODEX_START_PROMPT.md) and [Claude](CLAUDE.md). When adopting the harness in another project, inspect its existing policies and documents before integrating the relevant guidance.
 
-> Plan a CSV export for the user search in the admin panel. When I select the active-user filter, the CSV should contain only active users. Keep the existing access rules. Stop after the requirements, design and implementation plan.
-
-[Implementation requests](#example-requests) · [CSV result report](#example-result-report) · [Detailed documentation](#detailed-documentation)
-
-### A first request with code locations and a stopping point
-
 A first request can look like this. You do not need to specify every document name or path yourself.
 
 > Use this harness to plan an administrator user-management feature.
@@ -50,32 +42,15 @@ If the goal is still unclear, start with discovery and requirements. The agent p
 
 ### Applying it to another project
 
-| Tool | Instructions to load from the project root |
-|---|---|
-| Codex | In `AGENTS.md`, point to `harness/AGENTS.md` and `harness/CODEX_START_PROMPT.md`. |
-| Claude Code | In `CLAUDE.md`, import `@harness/CLAUDE.md`. Also import `@AGENTS.md` when it holds the shared project instructions. |
-
-#### Copy the harness, connect your tools and check the setup
-
-1. **Bring in the harness copy and connect the tools you use.** Keep an unmodified copy of this repository's tracked files under version control in the project. The default folder is `harness/`. To update the copy, replace its contents with the new commit's files. If the harness already sits at the project root, keep it there until you request a move. [Harness copy](docs/DATA_MODEL.md#harness-copy)
-
-   Keep only the root entries for tools you use and connect them as shown in the table above. Resolve any conflicts with existing instructions and keep project rules in those entries. If you use both tools, put the shared instructions in one file and point the other to it. Claude Code reads the root `AGENTS.md` automatically only when `CLAUDE.md` is absent. [Codex adapter](CODEX_START_PROMPT.md)
-
-   In the shared entry, record the stack, actual build and test commands, top-level code layout and writer rules that have no other owner. Record the copy's source commit and link the overview and current resumption point. Keep item-specific content in its owning document. Project contracts and CI rules apply throughout. In a large repository, subtree instructions can add detail within the root policy and contracts. Read them alongside the root policy when working on those paths. [Project instruction files](docs/DATA_MODEL.md#project-instruction-files) · [Path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files)
+1. **Bring in the harness copy and write the project's entry files.** Copy this repository's tracked files unchanged into one folder of the project, `harness/` by default, so the policy is versioned with the project. Do not edit that copy; a harness update replaces the folder with a newer commit's files. The project owns its root entry files and keeps only those of the tools it uses: a root `CLAUDE.md` imports the Claude adapter from the copy (for example `@harness/CLAUDE.md`), and a root `AGENTS.md` tells Codex to read the policy and the [Codex adapter](CODEX_START_PROMPT.md) there. One entry file holds what work cannot start without (the stack, the real build and test commands, the top-level code layout, writer rules no other record owns), plus the copy's source commit and a short pointer to the overview and the current resumption point. Where both files exist, the other routes to it. If that file is `AGENTS.md`, the root `CLAUDE.md` also imports it with `@AGENTS.md`, because Claude Code reads a root `AGENTS.md` by itself only when no `CLAUDE.md` exists. Content that an item owns stays with that item; see the [harness copy](docs/DATA_MODEL.md#harness-copy) and [project instruction files](docs/DATA_MODEL.md#project-instruction-files). If the project already has a CLAUDE.md or AGENTS.md, compare the rules, resolve conflicts and keep the project's rules in its own entry files. A project that already copied the harness into its root keeps that layout until you ask to move it. The harness policy never weakens the project's contracts or CI rules. In a large repository, rules for one area can live in a [path-scoped instruction file](docs/DATA_MODEL.md#path-scoped-instruction-files) inside that subtree, read together with the root policy by work that touches those paths. A path-scoped file adds detail; it cannot weaken the root policy or a contract.
 2. **Choose a document root and path conventions.** Make folders beneath `project-docs/` by business division, such as `user/` and `order/`, with `shared/` for definitions several divisions use, and filenames describing each subject and role. Do not split folders by document kind, backend and frontend, or individual feature. When a module covers several divisions, give each its own folder from the start, because moving documents later needs a separate reorganization. Preserve established layouts and record the chosen conventions in the overview. See the [path examples](docs/DATA_MODEL.md#folders-by-area-and-purpose).
-3. **Set up the overview when document work starts.** Reuse the existing overview. If there is none, create one or use an eligible work document as the overview. A report-only request creates no files. [Compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change)
-
-   Record the goal, scope, document root, path conventions, shared-document ownership and agreed integration and quality conventions. Mark undecided conventions and settle them during design and planning. Keep build, test and check commands in the root entry file.
-
-   In the overview, designate material that does not guide development as non-authoritative. Examples include customer communications, superseded sources and legacy code being replaced. Exclude designated sources from requirements, scope and evidence, and omit discrepancies with them from defect and blocker reports. [Non-authoritative inputs](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs)
+3. **Establish the overview when document work starts.** Reuse an existing overview; otherwise follow [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change), which allows an eligible work document to also serve as the overview. A report-only request creates no files. Record the objective and scope, the document root and path conventions, shared-document ownership boundaries, and the integration and quality conventions already decided. Build, test and check commands go in the root entry file from step 1. An undecided convention is recorded as undecided and settled during design and planning. Material that is not a development basis — customer communication documents, a superseded source, a legacy implementation being replaced — is designated in the overview as a [non-authoritative input](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs): it is not used as requirement, scope or evidence, and its divergence from the product is not raised as a defect or blocker.
 4. **An existing project starts from its actual state.** Record the intake commit, analysis scope, what is already implemented and the known verification and deployment status in the overview. Requirements recovered from code are marked as observed or inferred; only what the customer confirmed counts as a confirmed requirement. Existing documents and IDs stay as they are and are referenced.
 5. **Add tool settings when the project has secrets, deployments or shared branches.** Policy text changes what the agent attempts; it does not stop execution. Configure blocked secret-file reads and prompts for risky commands from the [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls), and keep the actual boundary, such as refusing force pushes, in controls the agent cannot change, like branch protection.
 6. **Write a model roster and pin the main model.** Record in the root entry file which models each tier may use, such as judgment (definition, design, planning, completion), implementation and recording, with the basis and the date checked. Before listing a model, run it briefly in the actual tool and account; a model shown in the tool's list can still be refused for the account. Pin the main session to a judgment-tier model through tool configuration, rather than expecting a model to notice its own gaps. Each tool's adapter gives the setting; the rules are in the [project model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster).
-7. **Optionally add the context lifecycle hooks.** If work often runs until the context is compacted, copy the settings in [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools) into the project's `.claude/settings.json` or `.codex/config.toml`. The tool then enforces at most three concurrent subagents and no nested delegation, with the exceptions that section lists. Both configurations specify a result format for subagents and a recovery check after compaction. Claude Code also gets preservation instructions before compaction and advice on repeated failures. When the context window is known, `PostToolUse` warns as the main session's measured usage rises. Codex records the window in the session. Claude Code can use its status line or `calm.config.json`. Change the defaults in `calm.config.json` at the project root.
+7. **Optionally add the context lifecycle hooks.** If work often runs until the context is compacted, copy the settings in [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools) into the project's `.claude/settings.json` or `.codex/config.toml`. The tool then enforces at most three concurrent subagents and no nested delegation, with the exceptions that section lists. The hooks give each subagent the result format, tell compaction what to keep and ask for a recovery check after compaction. Once a context window is known, they also warn as measured usage rises; Codex records one, and Claude Code takes it from the status line or `calm.config.json`. Change the defaults in `calm.config.json` at the project root.
 
 Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview and current resumption point. The project's README introduces the product and links its overview, with a separate link to harness usage guidance. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files).
-
-#### Example document tree and filenames
 
 Place each item's Markdown file under its feature or area path. This illustrates a layout; create only needed files. Do not automatically change existing projects' folders, filenames or IDs.
 
@@ -113,10 +88,6 @@ flowchart LR
     E -->|Change or issue| C
 ```
 
-A small, reversible fix can use a short plan covering the expected result, affected files and checks. A change to a public API, the data lifecycle or access rules needs a detailed plan for the affected work. [Stage outputs](docs/DEVELOPMENT_METHOD.md#stage-contract) · [Planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth)
-
-### Inputs, outputs and decisions at each stage, from discovery through maintenance
-
 Each stage has defined inputs and outputs. You do not approve every stage — only the decisions in the last column.
 
 | Stage | Inputs | Outputs | What you decide |
@@ -132,7 +103,7 @@ Each stage has defined inputs and outputs. You do not approve every stage — on
 | Closure | All contributing work, evidence, outstanding obligations | An honest disposition per item, and acceptance, delivery, handover and maintenance obligations settled | When to declare closure |
 | Maintenance | The released baseline, new requests and incidents | Traced changes and recheck results | The next request |
 
-**Moving between stages.** A planning-only request ends when the plan passes its completion checks. The plan must cover the original sources, specify consequential behavior clearly enough to implement and say how each open question will be handled. A clear implementation request authorizes the work in scope. Once its prerequisites are ready, implementation and verification proceed under that decision.
+**Moving between stages.** Work stops at the requested stage. A planning-only request ends with the plan; a request to implement a concrete scope continues through ready implementation and verification work, and the same scope does not require approval again at every step. Planning is finished when it passes its completion checks, not when a document exists: the original sources are reflected in the plan, the detail is concrete enough that the implementer does not have to guess consequential behavior, and every unknown has a disposition. Listing open questions is not a pass. Starting implementation additionally needs a scope decision and ready prerequisites.
 
 Compact planning is the default for bounded, reversible low-risk work with a clear outcome, including corrections and small additions using established contracts. Record the expected result, paths, steps and checks in the work document, review them and proceed; no separate exception justification or planning-review log is needed. Work that one session finishes, with no existing work document covering it, states the same content in the session and creates no file, whether or not a commit was requested. Public contract, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require detailed planning for the affected scope. See [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
 
@@ -146,19 +117,11 @@ Compact planning is the default for bounded, reversible low-risk work with a cle
 
 ## What documents record
 
-Start at the project overview. It links to each requirement, design and plan by a stable path, such as `project-docs/user/csv-export.md`. The plan shows what remains and in what order. The current task holds the next action and any blockers. Commit messages record the checks run and their results. [Document organization](docs/DATA_MODEL.md#document-organization) · [Current state](docs/DEVELOPMENT_METHOD.md#current-state-only)
-
-### Document roles, resumption records and examples of stable paths
-
 **Start with the overview for the whole project, or the task document for work already identified.** Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks and failures that still stand. Passing results go to the commit message. Plans manage order, dependencies and resumption positions. Overviews and parent plans link these owners without repeating task statuses or pass counts.
 
 Work spanning sessions, or likely to outlast its context, uses a resumption record linking the current item, next item and first owning sections to read. Read execution mode, next action and blockers from the work item, and checkpoint results from the commit message. Check [current instructions](docs/WORKFLOW.md#updating-current-work-state) when switching, resuming or handing off. A task status change alone requires no overview edit. Derive progress reports from the owners when requested; a kept report is a deliverable at its basis version, not a current status record.
 
-Keep only what later work needs and cannot recover from code or version history. For current decisions (requirements, designs, contracts, plans and tasks), state the outcome, scope, constraints and the rationale needed to apply them. Also keep blocking questions, standing failures and the current position of work spanning sessions. Record each fact once and link to it elsewhere. Preserve referenced anchors or repair their links in the same change. [Current state only](docs/DEVELOPMENT_METHOD.md#current-state-only)
-
-Record the starting state, checks run and their results, investigation findings and handoff notes in the commit message. Until then, keep the starting state and handoff notes at the resumption point if one exists. Without Git, keep the check and investigation results there as well.
-
-Delete superseded decisions and completed or cancelled tasks. Remove finished work from its plan and open questions once their answers are in the owning document. Git or the existing tracker's history preserves past discussions and changes. Omit separate change notes, dated entries, session diaries, history files and snapshots.
+Write documents around the decisions in force. State the decided outcome, scope and constraints directly, with only the rationale needed to apply them. Do not narrate discussions or successive changes. Keep only what later work needs and cannot recover from the code or Git history: the decisions in force (requirements, designs, contracts, plans and tasks), open questions that block work, failures that still stand and the current position of work spanning sessions. See [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only). Checks run and their results, investigation results, the starting state and handoff notes go in the commit message instead. While work that has a resumption point is uncommitted, the starting state and handoff notes stay with the current position; without Git, all of them do. Overturned decisions, finished or cancelled tasks, finished work in a plan, and open questions whose answer is in its owner are deleted. Do not write change notes, dated history entries, session diaries, history files or snapshots; Git or the existing tracker's version history carries the past. Each fact lives in one document, and other places link to it. Keep an anchor that other documents link to, or repair those links in the same change.
 
 | Document | What you can learn |
 |---|---|
@@ -178,17 +141,6 @@ Documents use project-root-relative paths such as `project-docs/user/user-search
 
 ## Example requests
 
-Once a feature is in the plan, you can name it directly. The agent finds its documents and asks if several items fit.
-
-| When you want to… | Try asking… |
-|---|---|
-| Implement the plan | “Implement CSV export for the admin user search. Check the active-user filter and what happens when someone lacks export permission.” |
-| Fix a regression | “Inactive users appear in the CSV when the active filter is on. Fix it and check the downloaded file with a mix of active and inactive users.” |
-| Get a status report | “Give me a read-only update on CSV export. Which requirements have been verified, what's blocked and what comes next?” |
-| Take over a task | “I'm taking over the export feature. Show me the current task, the decision it depends on and the first check I should run.” |
-
-### How to specify a stopping point, exclusions and area
-
 The only required input is which feature and what to do with it. You do not need file paths or folder names. The agent finds the matching documents in the overview and plans and reports which items it resolved to, with their owning paths. When several items could match, it presents the candidates before editing; when nothing matches, it says so instead of creating a new item.
 
 Everything else has a default and is added only when you want something different.
@@ -204,8 +156,6 @@ Name the area during planning; later requests can use the item records. A featur
 `〈 〉` marks a placeholder; delete lines you do not need.
 
 ### Planning stage: name the area
-
-#### Analyze an existing project, set up a team, join, plan a feature or define a task
 
 **Analyze an existing project**
 
@@ -248,8 +198,6 @@ If the behavior is not in any requirement, the agent reports that a requirement 
 
 ### After planning: name only the feature
 
-#### Implement, fix a defect, revise a plan or request a shared change
-
 **Implement a defined task**
 
 > Work on the 〈lock the account after five failed sign-ins〉 task.
@@ -285,8 +233,6 @@ Resolve technical questions through authorized investigation or a bounded experi
 > Do not edit it; leave a proposal with the change, reason and impact.
 > Mark work that depends on this input as waiting until the proposal is applied, and continue independent work.
 
-#### Check progress, prepare a scheduled report or record a blocker
-
 **Check progress and requirement trace**
 
 > Summarize the current project progress from the project documents.
@@ -308,8 +254,6 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 > The 〈account lockout〉 task is blocked because 〈the sign-in API has no lock-status response definition〉.
 > Record it as an open item with affected work, resolution criterion, owner and needed-by point.
 > Continue the remaining unblocked work.
-
-#### Prepare for integration, hand off or compare context hooks
 
 **Prepare for integration**
 
@@ -334,10 +278,6 @@ The agent reports each run's result and spend, and what so few runs can and cann
 
 You decide the goals, priorities, constraints and execution scope. Within that scope, the agent investigates technical details and performs detailed planning, implementation and verification.
 
-Production deployment, production data changes, destructive operations and access to secrets require specific human authorization. Production changes also need approval and execution outside the agent's control. Final acceptance belongs to the authorized customer. [Security boundaries](docs/SECURITY.md#five-high-risk-boundaries)
-
-### Delegated decisions, conflicting sources and work shared across tasks
-
 When you delegate judgment, the agent records the [subject and limits](docs/APPROVALS.md#decision-requests-and-delegated-judgment), then records its choice and rationale within them. Delegated choices and routine implementation decisions need no repeated approval. A new specification version or plan prompts a coverage check against the actual delegation.
 
 When an instruction, a specification, a contract, the running code and provisional material disagree, the agent follows a fixed [input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence). A lower basis does not win by being newer or more detailed, and the conflict itself is recorded where it belongs.
@@ -352,11 +292,9 @@ When a decision is settled in conversation, replace the instruction it supersede
 
 Concurrent agents use a separate worktree or clone for each writer, and a single working tree runs one writing agent at a time; see [collaboration](docs/COLLABORATION.md#concurrent-writers). Work that needs an unresolved contract or input waits; independent work with ready prerequisites can continue.
 
+For long-running or memory-intensive work, the agent checks the execution host's available memory before starting and monitors it throughout the run. It reduces concurrency or batch size if memory runs low. [Memory monitoring](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory)
+
 ### Context and subagents
-
-For work spanning sessions, the agent updates the resumption point before handoff or context compaction. Concurrent writers use separate worktrees. The main agent checks delegated results against the task criteria and verifies the combined work. [Resuming work](docs/DATA_MODEL.md#resumption-state) · [Concurrent writers](docs/COLLABORATION.md#concurrent-writers) · [Subagents](docs/COLLABORATION.md#subagent-delegation)
-
-#### How agents share work and when to compact a context (three diagrams)
 
 Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks.
 
@@ -391,13 +329,12 @@ sequenceDiagram
     Note over S: Ends. Unrelated work goes to a new subagent.
 ```
 
-Where the work keeps a resumption point, update it before compaction or handoff so the next agent can continue from the documents. Repeated failure or drift from the requirements calls for a fresh context even at low usage. For report-only work or harness policy edits, report what remains in the session at the first warning or higher reading.
+As context usage rises, the agent updates the resumption point before compacting or continuing in a fresh context, so a replacement picks up from the documents rather than the conversation. A failure that keeps repeating, or drift from the requirements, calls for the same step even when usage is low.
 
 ```mermaid
 flowchart LR
     A["Under 40%<br/>work normally"] --> B["40–60%<br/>load only what is needed"]
-    B -->|Checkpoint permitted| C["60–75%<br/>update the resumption point"]
-    B -->|No checkpoint| H["60% and above<br/>report what remains"]
+    B --> C["60–75%<br/>update the resumption point"]
     C --> E["75–85%<br/>finish the step,<br/>then compact or hand off"]
     E --> F["85% and above<br/>no new broad work"]
     F --> K["Compaction or<br/>fresh context"]
@@ -409,8 +346,6 @@ flowchart LR
 These rules pay off in work long enough for the context to fill up and be compacted or handed over. A short task gains nothing from them and only reads a little more policy text. [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Subagent delegation](docs/COLLABORATION.md#subagent-delegation)
 
 ### When the agent stops and asks
-
-#### Five situations that need a decision and the work that can proceed
 
 In these situations the agent stops the affected work and asks for a decision or input. Unaffected work continues.
 
@@ -430,25 +365,13 @@ Look for three things in a result report:
 2. **Observed results:** what was checked, against which version and environment, and what passed or failed.
 3. **Remaining work:** unrun checks, unresolved issues, required decisions and next actions.
 
-### What the check proves, its environment and what to hand over
-
 Planning completion, implementation, verification, customer acceptance and project closure are distinct. Prepared documents or existing code do not by themselves establish working behavior or customer acceptance. Failed, unrun and partial checks are reported as such. Once decided, the project's build, test and check commands and where each runs (locally or in CI) are recorded in its root entry file. Shared verification environments, such as staging, are recorded in the overview, and verification results refer to both.
 
 Checks run against the subject the claim names and are chosen from the intended result and the failure they must detect. A result from a stand-in — a fixture, a copied sample, a mock — is evidence about that stand-in, and element existence alone cannot establish readability in the rendered product. For UI and graphics, a representative result in the actual product is checked before a shared treatment is extended, and [product assumptions](docs/DEVELOPMENT_METHOD.md#testing-product-assumptions) such as enjoyment or usability get a planned check before dependent work expands. See [verification and completion](docs/WORKFLOW.md#verification-and-completion).
 
-If work is blocked, the report identifies the cause and affected scope. A handoff states in the commit message what was done and which inputs are needed; the next action stays in the work item.
-
-### Available memory, test concurrency and cleanup
-
-For long-running or memory-intensive work, the agent checks the execution host's available memory before starting and monitors it throughout the run. It reduces concurrency or batch size if memory runs low. [Memory monitoring](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory)
-
-Run heavy suites one at a time until there is evidence the host can run them together. [Test scheduling](docs/CONTEXT_EFFICIENCY.md#check-scope-and-scheduling)
-
 The agent removes each test-only directory, scratch script, container or cache as soon as the last test using it ends. After a failure or cancellation, it retains the evidence needed to reproduce the result and performs the same cleanup. [Test cleanup](docs/WORKFLOW.md#test-cleanup)
 
-A timeout also triggers cleanup once the evidence has been saved.
-
-### Commands for checking document links and measuring context use
+If work is blocked, the report identifies the cause and affected scope. A handoff states in the commit message what was done and which inputs are needed; the next action stays in the work item.
 
 You can check document links and heading anchors yourself with `node tools/check-docs.mjs [document path]`. In an adopting project, run it from the harness copy, such as `node harness/tools/check-docs.mjs project-docs`. It needs only Node and changes no files; its scope is described under [document checker](docs/CONTEXT_EFFICIENCY.md#document-checker).
 
@@ -457,10 +380,6 @@ To see how a session used its context, run `node tools/calm/calm-usage.mjs <sess
 These figures show what the context rules cost, not whether they help. Their effect appears after a compaction or a handover: whether the requirements and decisions given early still hold, and whether a failed approach comes back. A very large task is not needed to see it. Lower the auto-compact window so that a moderate task compacts, run it several times with and without the hooks, and check each result against the conditions set at the start. One pair of runs shows mostly noise. See [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
 
 ### States and verification kinds
-
-A task reaches `DONE` when all its completion checks pass on the identified version. Report failed, partial and unrun checks explicitly. [Task states](docs/WORKFLOW.md#task-states) · [Verification kinds and evidence](docs/WORKFLOW.md#verification-and-completion)
-
-#### Task states, verification kinds, acceptance and closure
 
 The policy requires these to be kept distinct. A report or commit message carries the actual method, environment, subject version, result and limits alongside each label, so the label alone is never the judgment. The definitions are in [task states](docs/WORKFLOW.md#task-states) and [verification and completion](docs/WORKFLOW.md#verification-and-completion).
 
@@ -480,12 +399,6 @@ The policy requires these to be kept distinct. A report or commit message carrie
 A subject examined without passing, one that cannot be checked because a required input is missing, one needing rework and one the criteria do not apply to each carry their own disposition and stay out of pass counts. When a later check overturns an earlier pass, the pass is withdrawn explicitly, and the overturning finding stays in the owning document as a failure that still stands. See [verification and completion](docs/WORKFLOW.md#verification-and-completion) and [verification reuse](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification).
 
 ### Example result report
-
-A download can succeed even when the filter fails. Check that the CSV contains only active users.
-
-> **Example report** — CSV export, revision `9f3e21a`, local Node.js 20. Running `npm test -- csv-export` with two active users and one inactive user produced a CSV with exactly the two active IDs. A request without export permission returned HTTP 403. The browser download check is pending. The task is `IMPLEMENTED`. Next, download the file from the admin screen with the same filter.
-
-#### Account lockout after five failed sign-ins
 
 After taking the "lock the account after five failed sign-ins" task through verification, the report looks roughly like this.
 
@@ -513,17 +426,6 @@ This README explains the harness for people using it. Agents apply the relevant 
 | Concurrent work, subagents and handoff | [Collaboration](docs/COLLABORATION.md) |
 | Working context, reuse and verification | [Context efficiency](docs/CONTEXT_EFFICIENCY.md) |
 | A worked project flow | [Web project example](docs/EXAMPLE_WEB_PROJECT.md) |
-
-### Shortcuts to individual topics
-
-| What you need | Where to look |
-|---|---|
-| Start from an existing codebase | [Existing-project intake](docs/DEVELOPMENT_METHOD.md#existing-project-intake-and-reverse-engineering) · [Worked web project](docs/EXAMPLE_WEB_PROJECT.md) · [Small fix example](docs/EXAMPLE_WEB_PROJECT.md#small-correction-without-existing-management-documents) |
-| Organize requirements and tasks | [Folders by business area](docs/DATA_MODEL.md#folders-by-area-and-purpose) · [Compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change) · [External trackers](docs/DATA_MODEL.md#external-work-trackers) |
-| Resolve conflicting inputs or permissions | [Input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence) · [Delegated decisions](docs/APPROVALS.md#decision-requests-and-delegated-judgment) · [Tool-level controls](docs/SECURITY.md#tool-level-supporting-controls) |
-| Decide what to verify | [Reusing evidence](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification) · [Testing product assumptions](docs/DEVELOPMENT_METHOD.md#testing-product-assumptions) · [Withdrawing an overturned pass](docs/WORKFLOW.md#pass-withdrawal) |
-| Track issues, report or deliver | [Open items](docs/WORKFLOW.md#open-item-lifecycle) · [Recurring reports](docs/WORKFLOW.md#recurring-reports) · [Integration and handoff](docs/COLLABORATION.md#transfer-and-integration) · [Closure](docs/WORKFLOW.md#closure-preparation) |
-| Manage models and long sessions | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation) · [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Optional hooks and usage reports](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools) |
 
 ## License
 

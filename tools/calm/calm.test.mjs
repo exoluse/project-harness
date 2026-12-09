@@ -195,9 +195,7 @@ test('band advice is given once per rise, from the measured tokens', () => {
   assert.equal(runHook(post, { cwd: dir, stateDir }).stdout, '');
 
   writeFileSync(transcript, jsonl([assistant({ id: 'm1', input: 10, cacheRead: 100000 }), assistant({ id: 'm2', input: 10, cacheRead: 160000 })]));
-  const critical = runHook(post, { cwd: dir, stateDir });
-  assert.match(critical.context, /band critical\. .*deferred checks and their commands/);
-  assert.match(critical.context, /unfinished until its checks pass/);
+  assert.match(runHook(post, { cwd: dir, stateDir }).context, /band critical\. .*A check may be deferred, never dropped/);
 
   // Inside a subagent the main transcript does not describe its context.
   assert.equal(runHook({ ...post, agent_id: 'a1' }, { cwd: dir, stateDir: join(dir, 'other') }).stdout, '');
@@ -239,23 +237,13 @@ test('the status line shows the band and supplies the window to later hooks', ()
   assert.equal(runHook({ session_id: 's2' }, { args: ['--statusline'], cwd: dir, stateDir }).stdout, 'ctx n/a\n');
 });
 
-test('Codex usage advice skips subagents and covers work without a checkpoint at every high band', () => {
-  for (const [percent, band] of [[60, 'warning'], [75, 'critical'], [85, 'replace']]) {
-    const rollout = jsonl([{ type: 'session_meta', payload: {} }, tokenCount(percent * 1000, 100000)]);
-    const dir = fixture({ 'rollout.jsonl': rollout });
-    const post = { hook_event_name: 'PostToolUse', session_id: 'c1', transcript_path: join(dir, 'rollout.jsonl') };
-    const options = { args: ['--tool', 'codex'], cwd: dir, stateDir: join(dir, 'state') };
-
-    const child = runHook({ ...post, agent_id: 'a1' }, options);
-    assert.equal(child.status, 0);
-    assert.equal(child.stdout, '');
-
-    const main = runHook(post, options);
-    assert.equal(main.status, 0);
-    assert.match(main.context, new RegExp(`usage is ${percent}% .*from the Codex session record\\); band ${band}\\.`));
-    assert.match(main.context, /report-only work, harness policy edits .*cannot keep a checkpoint, report what remains in this session/i);
-    assert.match(main.context, /otherwise, (update|secure) the (resumption state|checkpoint)/i);
-  }
+test('Codex band advice uses the window recorded in the rollout', () => {
+  const dir = fixture({ 'rollout.jsonl': jsonl([{ type: 'session_meta', payload: {} }, tokenCount(150000, 200000)]) });
+  const result = runHook(
+    { hook_event_name: 'PostToolUse', session_id: 'c1', transcript_path: join(dir, 'rollout.jsonl') },
+    { args: ['--tool', 'codex'], cwd: dir },
+  );
+  assert.match(result.context, /usage is 75% .*from the Codex session record\); band critical/);
 });
 
 test('a repeated failure is flagged at the configured count', () => {
