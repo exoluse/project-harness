@@ -120,9 +120,12 @@ a gap. Keep the requested stopping point and actual implementation authority.
 3. **Resolve the approach.** Locate the affected components and existing
    contracts. Specify behavior, interfaces, data changes and integration points
    at the detail below, including feasibility, relevant alternatives and why
-   the selected approach fits. Investigate technical unknowns within current
-   authority. Do not invent file paths, API contracts, limits or owner decisions
-   to make the plan appear complete; label proposed elements and unresolved ones.
+   the selected approach fits. Choose the simplest approach that meets the
+   requirements, including any load criteria. Add complexity for speed only
+   where a measurement shows the need. Investigate technical unknowns within
+   current authority. Do not invent file paths, API contracts, limits or owner
+   decisions to make the plan appear complete; label proposed elements and
+   unresolved ones.
 4. **Define executable work.** For each work item, record its source/requirement
    links, concrete output, accountable writer or unassigned status, affected
    paths/logical resources, inputs and prerequisites. Describe ordered actions,
@@ -178,7 +181,7 @@ required even when this checklist does not name them.
 | Failure and recovery | Invalid or missing input, missing resources, dependency errors, timeouts, partial success, retry/duplicate behavior and recovery without inconsistent state. |
 | Access and protection | Relevant identity, permission and ownership checks; sensitive-data handling, trust boundaries and applicable abuse controls. Reference protected configuration without exposing values. |
 | Integration and environment | Callers, consumers and shared contracts; configuration/defaults, dependencies/versions, setup, feature activation and compatibility with existing behavior. |
-| Quality and operations | Applicable performance/resource budgets with sources, observability, diagnostics and operational failure handling; identify unknown targets instead of inventing numbers. |
+| Quality and operations | Applicable performance/resource budgets with sources, the load profile and pass criteria for each loaded path under [load testing](WORKFLOW.md#load-testing), observability, diagnostics and operational failure handling; identify unknown targets instead of inventing numbers. |
 | Delivery and maintenance | Applicable build/package, rollout order, migration/recovery, documentation and handover work, with specific external permissions kept separate from planning. |
 | Verification | Normal, boundary, failure, access and regression scenarios as applicable; concrete inputs, expected results, method, environment and task coverage, including integrated behavior. |
 
@@ -349,6 +352,27 @@ tradeoff when priority and feasibility conflict. Refine plan-level grouping,
 ordering and dependencies in the plan. Refine a separately managed task in its
 owning task file. The plan updates its links rather than holding a second
 definition.
+
+## Performance during implementation
+
+Keep the planned goal fixed during implementation, and treat performance as
+part of the result. Performance never justifies changing requirements,
+contracts, behavior or completion checks. Within them, write efficient code
+from the start. A later load test confirms performance; it does not supply it.
+
+Avoid patterns whose cost grows with data or traffic:
+
+- queries or remote calls inside loops;
+- full reads or copies where a bounded read suffices;
+- quadratic or worse algorithms over input that can grow;
+- unbounded memory, queues or result sets;
+- blocking calls on a request path or another hot path.
+
+Choose the simplest design and code that meet the load criteria. Add
+complexity for speed only where a measurement under load shows the need. Claim
+an improvement only with a [measurement](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
+Where work can change how a loaded path performs, the implemented result must
+then pass [load testing](WORKFLOW.md#load-testing).
 
 ## Baselines and review boundaries
 
@@ -536,6 +560,7 @@ planning/readiness assessment when needed. Use the
 | Discovery | Next action |
 |---|---|
 | A library or existing component may behave differently from the plan | Inspect the relevant version or perform an authorized, suitably isolated experiment with a stated question, boundaries and expected evidence. A bounded investigation may proceed while the dependent implementation plan remains incomplete. Record observations, then revise the approach and affected checks before resuming that implementation. |
+| A load test shows that the planned approach cannot meet its load criteria | Revise the approach within the planned behavior and contracts, then update the affected plan and checks. If only a change to the goal or the criteria could meet them, show the measured results, cause and alternatives to the decision owner. Do not weaken either to pass. |
 | Observed behavior leaves a material outcome undecided, such as whether a missing API total means zero or an error | Show the source conflict, alternatives and affected work to the decision owner. Do not invent the contract to finish the plan. Continue independent covered work. |
 | A local coding choice changes while behavior, contracts and checks remain valid | Choose within the established constraints without another approval. Update instructions only where the choice changes their facts or dependent work. |
 

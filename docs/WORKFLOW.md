@@ -436,6 +436,22 @@ An agent's visual review remains distinct from required human review or customer
 acceptance. Use the [dispositions](#dispositions-short-of-a-pass) when a
 required check cannot run.
 
+### Load testing
+
+**Load-test the implemented result before completion.** Where work can change
+how a loaded path performs, a load test is among its completion checks. A
+loaded path serves concurrent use, request volume or growing data, such as an
+API, a job or a data pipeline.
+
+| Aspect | Rule |
+|---|---|
+| Applicability | Work that cannot affect a loaded path needs no load test and no note. Where work touches a loaded path without changing its cost, state why the existing load evidence still holds under [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification). |
+| Criteria | Take the load profile and pass criteria from the plan. The profile names the operation mix, concurrency or arrival rate, data volume and duration. The criteria name the applicable latency percentiles, throughput, error rate and resource ceilings, each with its source. Do not invent missing numbers. Missing criteria are an unknown that can change acceptance under the [unknown dispositions](DEVELOPMENT_METHOD.md#planning-completion-checks). A value proposed from a measured baseline stays a proposal until its owner decides. |
+| Timing | Place the load test in the completion checks of the task or integration item where the loaded path first runs end to end. Schedule it under [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Rerun it when later work can change that path. |
+| Environment | Run against the actual build in an environment authorized for that load. Loading production, a shared environment or a third-party service is a material external effect that needs matching explicit authorization. Writes to production data also keep their [own boundary](SECURITY.md#five-high-risk-boundaries). Record how the environment differs from the target in data volume, configuration and capacity. A reduced environment or a stubbed dependency is a [stand-in](#actual-subject-and-stand-ins). The [verification kind](#verification-kinds) follows the environment. |
+| Running | Warm up before measuring, then measure at steady state for the planned duration. Repeat a run whose result is near a threshold or varies between runs. Apply [memory monitoring](CONTEXT_EFFICIENCY.md#monitoring-available-memory) and [test cleanup](#test-cleanup). |
+| Results | Record the tool, script, profile, seed where one applies, subject version and each observed metric against its criterion. Every criterion must pass; meeting one does not offset missing another. A failed load test returns the work to implementation. Fix the implementation, not the goal or the criteria, under [performance during implementation](DEVELOPMENT_METHOD.md#performance-during-implementation). A later failing run withdraws the earlier pass under [pass withdrawal](#pass-withdrawal). |
+
 ### Inspection and separate checks
 
 **Inspection is not a pass.** Reading, rendering or capturing a subject

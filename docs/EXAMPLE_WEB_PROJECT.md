@@ -225,6 +225,12 @@ states before migrating all dialogs. A narrow viewport and long error message
 can expose clipping that an element-existence assertion misses. Report the
 states actually examined; other dialogs still need their applicable checks.
 
+The search API serves concurrent users, so its plan carries a load profile and
+pass criteria with their sources. Run that [load test](WORKFLOW.md#load-testing)
+once the API path runs end to end, against the actual build in an authorized
+check environment. The zero-count display fix leaves the API outside its
+change, so it needs no load test.
+
 For a claim that an error message is readable, an assertion that its element
 exists can pass even when an overlay hides it. Inspect the rendered message
 in the required state and use a check that observes visibility and clipping.
