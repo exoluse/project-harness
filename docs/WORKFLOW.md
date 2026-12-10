@@ -441,16 +441,38 @@ required check cannot run.
 **Load-test the implemented result before completion.** Where work can change
 how a loaded path performs, a load test is among its completion checks. A
 loaded path serves concurrent use, request volume or growing data, such as an
-API, a job or a data pipeline.
+API, a job or a data pipeline. Work changes how such a path performs when it
+changes any of these on it:
+
+- data access, such as queries, indexes or transactions;
+- algorithms or loops over input that can grow;
+- remote or external calls;
+- concurrency, locking or connection use;
+- payload or result size;
+- caching or batching.
 
 | Aspect | Rule |
 |---|---|
-| Applicability | Work that cannot affect a loaded path needs no load test and no note. Where work touches a loaded path without changing its cost, state why the existing load evidence still holds under [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification). |
-| Criteria | Take the load profile and pass criteria from the plan. The profile names the operation mix, concurrency or arrival rate, data volume and duration. The criteria name the applicable latency percentiles, throughput, error rate and resource ceilings, each with its source. Do not invent missing numbers. Missing criteria are an unknown that can change acceptance under the [unknown dispositions](DEVELOPMENT_METHOD.md#planning-completion-checks). A value proposed from a measured baseline stays a proposal until its owner decides. |
-| Timing | Place the load test in the completion checks of the task or integration item where the loaded path first runs end to end. Schedule it under [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Rerun it when later work can change that path. |
+| Applicability | Other work on a loaded path needs no load test; state why its cost is unchanged. Work off loaded paths needs no load test and no note. |
+| Criteria | Use the numeric criteria the decision owner set, such as latency percentiles, throughput, error rate and resource ceilings, each with its source. Project-wide criteria belong to the overview's [project conventions](DATA_MODEL.md#suggested-information). Path-specific criteria belong to the owning requirement, and the plan links both. Do not invent numbers. Without numeric criteria, the default criteria below apply; they need no owner decision. |
+| Profile | The profile names the operation mix, concurrency or arrival rate, data volume and duration. Without an owner-set profile, choose one from observed or expected usage and record it. It is a test parameter, not a commitment. |
+| Timing | Place the load test in the completion checks of the task or integration item where the loaded path first runs end to end. That item is not complete until the test passes. Schedule it under [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Later work that changes the path's cost reruns it, in its own task or at the integration item where those changes meet. |
 | Environment | Run against the actual build in an environment authorized for that load. Loading production, a shared environment or a third-party service is a material external effect that needs matching explicit authorization. Writes to production data also keep their [own boundary](SECURITY.md#five-high-risk-boundaries). Record how the environment differs from the target in data volume, configuration and capacity. A reduced environment or a stubbed dependency is a [stand-in](#actual-subject-and-stand-ins). The [verification kind](#verification-kinds) follows the environment. |
-| Running | Warm up before measuring, then measure at steady state for the planned duration. Repeat a run whose result is near a threshold or varies between runs. Apply [memory monitoring](CONTEXT_EFFICIENCY.md#monitoring-available-memory) and [test cleanup](#test-cleanup). |
-| Results | Record the tool, script, profile, seed where one applies, subject version and each observed metric against its criterion. Every criterion must pass; meeting one does not offset missing another. A failed load test returns the work to implementation. Fix the implementation, not the goal or the criteria, under [performance during implementation](DEVELOPMENT_METHOD.md#performance-during-implementation). A later failing run withdraws the earlier pass under [pass withdrawal](#pass-withdrawal). |
+| Running | Warm up before measuring, then measure at steady state for the planned duration. Repeat a run whose result is near a limit or varies between runs. Unless the criteria state another rule, every run must pass. Apply [memory monitoring](CONTEXT_EFFICIENCY.md#monitoring-available-memory) and [test cleanup](#test-cleanup). |
+| Results | Record the tool, script, profile, seed where one applies, subject version and each observed metric against its criterion. Every criterion must pass; meeting one does not offset missing another. A failed load test returns the work to implementation. Fix the implementation, not the goal or the criteria, under [performance during implementation](DEVELOPMENT_METHOD.md#performance-during-implementation). After a pass, rerun a failing run under the same profile and environment. A failure that recurs withdraws the earlier pass under [pass withdrawal](#pass-withdrawal). |
+
+**Default criteria.** Without numeric criteria, run the profile at two or more
+levels of data volume or concurrency. The test passes when all of these hold:
+
+- no errors or timeouts occur under load;
+- latency and resource use grow as the
+  [chosen path](DEVELOPMENT_METHOD.md#choosing-the-implementation-path)
+  predicts;
+- an existing path shows no regression against its baseline.
+
+Measure the baseline on the version before the change, with the same profile
+and environment. Regression means a result worse than the baseline by more than
+the variation between baseline runs.
 
 ### Inspection and separate checks
 

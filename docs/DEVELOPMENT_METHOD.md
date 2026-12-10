@@ -181,7 +181,7 @@ required even when this checklist does not name them.
 | Failure and recovery | Invalid or missing input, missing resources, dependency errors, timeouts, partial success, retry/duplicate behavior and recovery without inconsistent state. |
 | Access and protection | Relevant identity, permission and ownership checks; sensitive-data handling, trust boundaries and applicable abuse controls. Reference protected configuration without exposing values. |
 | Integration and environment | Callers, consumers and shared contracts; configuration/defaults, dependencies/versions, setup, feature activation and compatibility with existing behavior. |
-| Quality and operations | Applicable performance/resource budgets with sources, the load profile and pass criteria for each loaded path under [load testing](WORKFLOW.md#load-testing), observability, diagnostics and operational failure handling; identify unknown targets instead of inventing numbers. |
+| Quality and operations | Applicable performance/resource budgets with sources, the load profile and any owner-set load criteria for each loaded path under [load testing](WORKFLOW.md#load-testing), observability, diagnostics and operational failure handling; identify unknown targets instead of inventing numbers. |
 | Delivery and maintenance | Applicable build/package, rollout order, migration/recovery, documentation and handover work, with specific external permissions kept separate from planning. |
 | Verification | Normal, boundary, failure, access and regression scenarios as applicable; concrete inputs, expected results, method, environment and task coverage, including integrated behavior. |
 
@@ -368,11 +368,26 @@ Avoid patterns whose cost grows with data or traffic:
 - unbounded memory, queues or result sets;
 - blocking calls on a request path or another hot path.
 
-Choose the simplest design and code that meet the load criteria. Add
-complexity for speed only where a measurement under load shows the need. Claim
-an improvement only with a [measurement](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
 Where work can change how a loaded path performs, the implemented result must
 then pass [load testing](WORKFLOW.md#load-testing).
+
+### Choosing the implementation path
+
+On a [loaded path](WORKFLOW.md#load-testing), choose the optimal implementation
+path while implementing:
+
+1. List the realistic ways to implement the path.
+2. Compare their costs: round trips per request to databases or external
+   services, how cost grows with data (constant, linear or worse), data read
+   and moved, and locking or waiting.
+3. Choose the one whose cost grows least. Between candidates of similar cost,
+   choose the simpler one.
+4. Record the chosen path's expected growth as the expected result of its load
+   test. Put the comparison and the reason in the commit message.
+
+Add complexity for speed, such as a cache, only where a measurement under load
+shows the need. Claim an improvement only with a
+[measurement](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
 
 ## Baselines and review boundaries
 

@@ -118,10 +118,11 @@ pass; listing consequential unknowns is not a pass.
 
 During implementation, keep the planned goal fixed and treat performance as
 part of the result. Performance never justifies weakening requirements,
-contracts or checks. Where work can change how a loaded path performs, the
-implemented result must pass its [load test](docs/WORKFLOW.md#load-testing)
-before the work is complete. Apply
-[performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation).
+contracts or checks. On a loaded path, choose the optimal implementation path
+under [performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation).
+Where work can change how a loaded path performs, the implemented result must
+pass its [load test](docs/WORKFLOW.md#load-testing). The task or integration
+item that carries the test is not complete until it passes.
 
 Use the strongest suitable model for definition, analysis, design, planning
 and consequential decisions under
