@@ -19,11 +19,13 @@ and product documents, then writes:
 | Design | Current components, interfaces, data flow and risks, with source/version references. |
 | Remaining-work plan | Actual gaps, tasks, dependencies, alternatives, risk and verification. |
 
-These are information types, not a limit of one file per type. Take a project
-with sign-in and search features. An overview groups each feature's
-requirements, designs, plans, tasks and verification links. Where the project
-has no established layout, group them by feature or area under `project-docs/`,
-using the [path examples](DATA_MODEL.md#folders-by-area-and-purpose).
+Each information type can have several independently managed documents.
+The overview groups each feature's links to requirements, designs, plans,
+tasks and verification.
+When the project has no established layout, organize files under `project-docs/`
+by business area. In this example, sign-in belongs to account access (`auth/`)
+and user search belongs to user management (`user/`). See the
+[path examples](DATA_MODEL.md#folders-by-area-and-purpose).
 
 An illustrative sign-in trace starts at `project-docs/auth/sign-in.md`.
 It links `auth/sign-in-design.md`, `auth/sign-in-api.md`,

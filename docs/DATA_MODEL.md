@@ -515,9 +515,9 @@ Leave mutable versions, statuses and dates out of ordinary names.
 Write the full title, in any language, in the body.
 [Required-name files](#required-name-exceptions) and existing names retain their formats.
 
-Distinguish independently managed outputs by subject and role.
-Use a role suffix, subfolder or specific output name when needed, such as
-`user-search-plan.md` or `user-search-api-task.md`.
+Within the [owning folder](#folders-by-area-and-purpose), distinguish
+independently managed outputs by subject and role in their filenames, such as
+`user-search-plan.md` and `user-search-api-task.md`.
 Do not combine independently managed requirements, designs, tasks or verification
 merely because their paths share a feature name.
 Apply [item boundaries](#independent-items-and-supporting-detail), including
@@ -527,7 +527,7 @@ Apply [item boundaries](#independent-items-and-supporting-detail), including
 
 ### Folders by area and purpose
 
-Group new documents by business division when no established layout exists.
+Group new documents by business area when no established layout exists.
 Record the document root and folder conventions in the project overview.
 Shared definitions have one designated owning location.
 Existing kind-based folders remain valid; do not migrate them automatically.
@@ -556,23 +556,20 @@ not an incremented suffix. Feature relationships may span folders through links.
 Choose and record a new area or purpose folder within authorized work when needed.
 The agent makes routine placement choices without asking the user to classify each document.
 
-Make subfolders by business division: the business areas the product serves,
-such as orders, payments or membership. Features of one division share its
-folder. Do not split folders by:
+Make subfolders for the business areas the product serves, such as orders,
+payments or membership. Features within the same area share its folder.
+Do not create separate folders for document kinds or stages, technical layers
+such as backend and frontend, or individual features and screens.
 
-- document kind or stage;
-- technical layer, such as backend and frontend;
-- individual feature or screen.
-
-When a module or product covers several divisions, give each its own folder.
-Documents shared by those divisions stay at the module folder's top. For
+When a module or product covers several business areas, give each its own folder.
+Documents shared by those areas stay at the module folder's top. For
 example, a shop module uses `shop/order/` and `shop/payment/`, with their
 shared design in `shop/`.
 
 Create these folders when the overview first records folder conventions, from
-the divisions the scope already names. Moving documents later is a
+the business areas the scope already names. Moving documents later is a
 reorganization that needs a matching request and link repair, so a flat start
-tends to stay flat. Record the division folders in the overview.
+tends to stay flat. Record the area folders in the overview.
 Do not create empty folders, placeholders or duplicate feature indexes.
 Shared conventions belong in the overview; detailed content stays with its owner.
 
