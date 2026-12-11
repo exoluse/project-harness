@@ -62,6 +62,19 @@ Last checked: 2026-12-07 against the Claude Code
 [context window](https://code.claude.com/docs/en/context-window) documentation.
 Documentation reviewed; forks and `/context` were not exercised.
 
+Claude Code compacts automatically by default as a conversation nears its
+auto-compact window. `autoCompactEnabled: false` in a settings file,
+`DISABLE_AUTO_COMPACT=1` or `DISABLE_COMPACT=1` turns that off. Keep it on: the
+[checkpoint rules](docs/CONTEXT_EFFICIENCY.md#checkpoints-compaction-and-replacement)
+rely on it. `/compact` and `/clear` are user commands, and no documented tool
+lets the agent start either.
+
+Last checked: 2026-12-11 against the Claude Code
+[context window](https://code.claude.com/docs/en/context-window),
+[settings](https://code.claude.com/docs/en/settings) and
+[environment variables](https://code.claude.com/docs/en/env-vars)
+documentation. Documentation reviewed; the settings were not exercised.
+
 ## In an adopting project
 
 The project's root `CLAUDE.md` belongs to the project. It imports this adapter

@@ -62,6 +62,25 @@ documentation, and the openai/codex source at tag `rust-v0.153.4` for the fork
 and close options of its agent tools. Codex CLI 0.153.4 parsed the `[agents]`
 keys; spawning, forking and closing were not exercised.
 
+Codex compacts automatically as a conversation nears
+`model_auto_compact_token_limit`. The limit is capped at 90% of the model's
+context window and defaults to that 90% when unset, so compaction needs no
+configuration; set `model_context_window` or the limit only to compact
+earlier. The
+[checkpoint rules](docs/CONTEXT_EFFICIENCY.md#checkpoints-compaction-and-replacement)
+rely on automatic compaction. No documented setting or tool lets the agent
+start a compaction.
+
+Last checked: 2026-12-11 against the Codex
+[configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+and the openai/codex source at tags `rust-v0.155.0` and
+`rust-v0.177.0-alpha.2.1`. On Windows with `gpt-6-luna` and no limit set,
+Codex CLI 0.155.0 at `model_context_window=30000` compacted once, and the
+0.177.0-alpha.2.1 build in the VS Code extension at `model_context_window=20000`
+compacted 12 times in one turn and still finished it correctly. That build's
+`codex debug models` listed 272,000- and 500,000-token windows; the fallback
+metadata for an unlisted model assumes 272,000.
+
 ## In an adopting project
 
 Codex loads the project's root `AGENTS.md`, which belongs to the project. It
