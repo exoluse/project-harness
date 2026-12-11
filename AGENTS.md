@@ -81,7 +81,7 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Classify data loss, credential access or high-risk/external effects | Relevant [Security](docs/SECURITY.md) boundaries and applicable external controls before acting. |
 | Configure agent tool permissions or sandboxing for a project | [Tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls). |
 | Plan checks, reuse evidence or determine recheck scope | [Verification reuse and scheduling](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification), [verification methods](docs/WORKFLOW.md#verification-and-completion) and applicable project checks. |
-| Plan, implement or verify work that can change how a loaded path performs | [Performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation) and [load testing](docs/WORKFLOW.md#load-testing). |
+| Plan, implement or verify work where performance matters to the deliverable's requirements or intended use | [Performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation). Apply [load testing](docs/WORKFLOW.md#load-testing) when the work can change the cost of a loaded path. |
 | Run tests that create temporary resources | Apply [test cleanup](docs/WORKFLOW.md#test-cleanup) as soon as the last test using each resource ends. |
 | Handle a hotfix or incident, or reset project records | [Hotfixes and incidents](docs/WORKFLOW.md#hotfixes-and-incidents) or [starting over](docs/WORKFLOW.md#starting-over), with the applicable Security boundary. |
 | Select a model for reasoning or implementation, keep a project model roster, or delegate work | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation), [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and the relevant adapter's selection instructions. |
@@ -116,13 +116,15 @@ planning for bounded, reversible work with a clear outcome. Apply the
 to the affected scope. A plan is complete only when its completion checks
 pass; listing consequential unknowns is not a pass.
 
-During implementation, keep the planned goal fixed and treat performance as
-part of the result. Performance never justifies weakening requirements,
-contracts or checks. On a loaded path, choose the optimal implementation path
-under [performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation).
-Where work can change how a loaded path performs, the implemented result must
-pass its [load test](docs/WORKFLOW.md#load-testing). The task or integration
-item that carries the test is not complete until it passes.
+Keep the planned goal, requirements, contracts and checks fixed during
+implementation. Apply the performance rules only to deliverables whose
+requirements or intended use depend on speed, throughput or resource use.
+For other deliverables, skip performance planning, tests and exclusion notes.
+For an affected loaded path, compare realistic implementations against the
+work the result requires and choose the most efficient approach under
+[performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation).
+Work that can change the cost of such a path must pass its [load test](docs/WORKFLOW.md#load-testing).
+The task or integration item that carries the test is complete only after it passes.
 
 Use the strongest suitable model for definition, analysis, design, planning
 and consequential decisions under

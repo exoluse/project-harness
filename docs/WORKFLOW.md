@@ -438,11 +438,11 @@ required check cannot run.
 
 ### Load testing
 
-**Load-test the implemented result before completion.** Where work can change
-how a loaded path performs, a load test is among its completion checks. A
-loaded path serves concurrent use, request volume or growing data, such as an
-API, a job or a data pipeline. Work changes how such a path performs when it
-changes any of these on it:
+**Load-test work that can change the cost of a loaded path before completion.**
+This rule applies only where [performance matters to the deliverable](DEVELOPMENT_METHOD.md#performance-during-implementation).
+A loaded path serves concurrent use, request volume or growing data, such as
+an API, a job or a data pipeline. The load test is a completion check when
+the work changes any of the following on that path.
 
 - data access, such as queries, indexes or transactions;
 - algorithms or loops over input that can grow;
@@ -453,26 +453,42 @@ changes any of these on it:
 
 | Aspect | Rule |
 |---|---|
-| Applicability | Other work on a loaded path needs no load test; state why its cost is unchanged. Work off loaded paths needs no load test and no note. |
+| Applicability | If an edit to a loaded path within this scope leaves its cost unchanged, skip the load test and state why. Work off loaded paths and deliverables outside the performance scope need no load test or note. |
 | Criteria | Use the numeric criteria the decision owner set, such as latency percentiles, throughput, error rate and resource ceilings, each with its source. Project-wide criteria belong to the overview's [project conventions](DATA_MODEL.md#suggested-information). Path-specific criteria belong to the owning requirement, and the plan links both. Do not invent numbers. Without numeric criteria, the default criteria below apply; they need no owner decision. |
 | Profile | The profile names the operation mix, concurrency or arrival rate, data volume and duration. Without an owner-set profile, choose one from observed or expected usage and record it. It is a test parameter, not a commitment. |
 | Timing | Place the load test in the completion checks of the task or integration item where the loaded path first runs end to end. That item is not complete until the test passes. Schedule it under [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Later work that changes the path's cost reruns it, in its own task or at the integration item where those changes meet. |
 | Environment | Run against the actual build in an environment authorized for that load. Loading production, a shared environment or a third-party service is a material external effect that needs matching explicit authorization. Writes to production data also keep their [own boundary](SECURITY.md#five-high-risk-boundaries). Record how the environment differs from the target in data volume, configuration and capacity. A reduced environment or a stubbed dependency is a [stand-in](#actual-subject-and-stand-ins). The [verification kind](#verification-kinds) follows the environment. |
-| Running | Warm up before measuring, then measure at steady state for the planned duration. Repeat a run whose result is near a limit or varies between runs. Unless the criteria state another rule, every run must pass. Apply [memory monitoring](CONTEXT_EFFICIENCY.md#monitoring-available-memory) and [test cleanup](#test-cleanup). |
-| Results | Record the tool, script, profile, seed where one applies, subject version and each observed metric against its criterion. Every criterion must pass; meeting one does not offset missing another. A failed load test returns the work to implementation. Fix the implementation, not the goal or the criteria, under [performance during implementation](DEVELOPMENT_METHOD.md#performance-during-implementation). After a pass, rerun a failing run under the same profile and environment. A failure that recurs withdraws the earlier pass under [pass withdrawal](#pass-withdrawal). |
+| Running | Warm up before measuring, then measure at steady state for the planned duration. Repeat a run whose result is near a limit or varies between runs. Unless the criteria state another rule, every valid run must pass. Give the evidence for excluding an invalid run. Apply [memory monitoring](CONTEXT_EFFICIENCY.md#monitoring-available-memory) and [test cleanup](#test-cleanup). |
+| Results | Record the tool, script, profile, seed where applicable and subject version. Report the tested load range and observed values at each level against the applicable criteria. Every criterion must pass. A failed load test returns the work to [implementation](DEVELOPMENT_METHOD.md#performance-during-implementation). [Withdraw an earlier pass](#pass-withdrawal) when valid measurements on the same build under equivalent conditions fail its criteria. Rerun the failing case under the same profile and environment to diagnose the cause. |
 
-**Default criteria.** Without numeric criteria, run the profile at two or more
-levels of data volume or concurrency. The test passes when all of these hold:
+Investigate unexpected growth or a material bottleneck with an execution
+plan, a profiler or measurements of an alternative under the same load.
+Fix any material waste the measurements reveal and rerun the affected
+profile before passing the test.
 
-- no errors or timeouts occur under load;
-- latency and resource use grow as the
-  [chosen path](DEVELOPMENT_METHOD.md#choosing-the-implementation-path)
-  predicts;
-- an existing path shows no regression against its baseline.
+**Default criteria.** Without owner-set numeric criteria, run the profile at
+two or more levels of data volume or concurrency. Keep the other test
+conditions comparable across levels.
 
-Measure the baseline on the version before the change, with the same profile
-and environment. Regression means a result worse than the baseline by more than
-the variation between baseline runs.
+- Check that the build produces correct, complete results at every level
+  without errors or timeouts.
+- Check that changes in latency and resource use are consistent with the work
+  the result requires and the [comparison of approaches](DEVELOPMENT_METHOD.md#choosing-the-implementation-path).
+  Use measures relevant to that work, such as rows examined per lookup, rows
+  exported per second or peak memory.
+
+For an existing path, compare against the version before the change. Reuse
+its measurements taken with the same profile and environment, or run it under
+those conditions. A metric that worsens beyond the variation between baseline
+runs fails the test.
+
+Skip the comparison only when the prior version cannot run under those
+conditions, for example because a dependency it needs has been withdrawn or
+the check environment can no longer host it. Time, effort or the need to write
+a measurement script is not such a reason. Report the comparison as not
+checkable, with that reason, under [dispositions](#dispositions-short-of-a-pass),
+and judge the build on the checks above. A regression comparison the project
+or contract requires stays open until comparable evidence is available.
 
 ### Inspection and separate checks
 

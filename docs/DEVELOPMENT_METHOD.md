@@ -181,7 +181,7 @@ required even when this checklist does not name them.
 | Failure and recovery | Invalid or missing input, missing resources, dependency errors, timeouts, partial success, retry/duplicate behavior and recovery without inconsistent state. |
 | Access and protection | Relevant identity, permission and ownership checks; sensitive-data handling, trust boundaries and applicable abuse controls. Reference protected configuration without exposing values. |
 | Integration and environment | Callers, consumers and shared contracts; configuration/defaults, dependencies/versions, setup, feature activation and compatibility with existing behavior. |
-| Quality and operations | Applicable performance/resource budgets with sources, the load profile and any owner-set load criteria for each loaded path under [load testing](WORKFLOW.md#load-testing), observability, diagnostics and operational failure handling; identify unknown targets instead of inventing numbers. |
+| Quality and operations | Applicable observability, diagnostics and operational failure handling. Where [performance matters to the deliverable](#performance-during-implementation), give applicable performance and resource budgets with their sources. For paths that require [load testing](WORKFLOW.md#load-testing), give the profile and any owner-set criteria. Identify required targets that are still unknown. |
 | Delivery and maintenance | Applicable build/package, rollout order, migration/recovery, documentation and handover work, with specific external permissions kept separate from planning. |
 | Verification | Normal, boundary, failure, access and regression scenarios as applicable; concrete inputs, expected results, method, environment and task coverage, including integrated behavior. |
 
@@ -355,35 +355,46 @@ definition.
 
 ## Performance during implementation
 
-Keep the planned goal fixed during implementation, and treat performance as
-part of the result. Performance never justifies changing requirements,
-contracts, behavior or completion checks. Within them, write efficient code
-from the start. A later load test confirms performance; it does not supply it.
+Apply these rules per deliverable. Performance matters when response time,
+throughput or resource use affects a requirement or the deliverable's
+intended use. Expected traffic or data volume can establish that need even
+without a numeric target. For other deliverables, skip performance analysis,
+measurement and testing without recording an exclusion.
 
-Avoid patterns whose cost grows with data or traffic:
+Choose an efficient implementation within the planned goal, requirements,
+contracts, behavior and completion checks.
 
-- queries or remote calls inside loops;
-- full reads or copies where a bounded read suffices;
-- quadratic or worse algorithms over input that can grow;
-- unbounded memory, queues or result sets;
-- blocking calls on a request path or another hot path.
+Avoid unnecessary work and resource use as data or traffic grows.
+
+- Repeated queries or remote calls that can be batched.
+- Full reads or copies where a bounded read suffices.
+- Quadratic or worse processing where a cheaper algorithm produces the same result.
+- Unbounded memory, queues or result sets.
+- Blocking calls on a request path or another hot path.
 
 Where work can change how a loaded path performs, the implemented result must
 then pass [load testing](WORKFLOW.md#load-testing).
 
 ### Choosing the implementation path
 
-On a [loaded path](WORKFLOW.md#load-testing), choose the optimal implementation
-path while implementing:
+Use the work a [loaded path](WORKFLOW.md#load-testing) must do as the basis
+for choosing its implementation. A CSV export must read every row it emits.
+Batched reads and streaming output can keep its buffers bounded as the row
+count grows.
 
-1. List the realistic ways to implement the path.
-2. Compare their costs: round trips per request to databases or external
-   services, how cost grows with data (constant, linear or worse), data read
-   and moved, and locking or waiting.
-3. Choose the one whose cost grows least. Between candidates of similar cost,
+1. Identify the computation, reads, writes and memory needed to produce the
+   required result at the expected load.
+2. Compare realistic approaches by their cost per operation and how it grows
+   with data or traffic. Consider round trips, data moved, peak memory and
+   time spent waiting.
+3. If analysis leaves a material difference uncertain, measure the competing
+   approaches under the same load and environment. Choose the approach that
+   keeps costs lowest as the expected workload grows. When costs are similar,
    choose the simpler one.
-4. Record the chosen path's expected growth as the expected result of its load
-   test. Put the comparison and the reason in the commit message.
+4. Before running the load test, state how the relevant costs should change
+   as load increases. Justify that expectation from the required work and
+   the comparison. Put the comparison and the reason for the choice in the
+   commit message.
 
 Add complexity for speed, such as a cache, only where a measurement under load
 shows the need. Claim an improvement only with a

@@ -227,13 +227,16 @@ states before migrating all dialogs. A narrow viewport and long error message
 can expose clipping that an element-existence assertion misses. Report the
 states actually examined; other dialogs still need their applicable checks.
 
-The search API serves concurrent users. Run its
-[load test](WORKFLOW.md#load-testing) once the API path runs end to end,
-against the actual build in an authorized check environment. Without
-owner-set numbers, the default criteria apply. The run must show no errors
-under load. Search latency must stay nearly flat as stored users grow tenfold,
-as the chosen indexed query predicts. The zero-count display fix leaves the
-API outside its change, so it needs no load test.
+The search API serves concurrent users. Run its [load test](WORKFLOW.md#load-testing)
+against the actual build once the path runs end to end in an authorized
+check environment. Suppose a new lookup by user ID has no numeric target or
+pre-change baseline. Look up a mix of present and absent IDs at a fixed
+request rate, then repeat with ten times as many stored users. Check the
+returned rows and total at both sizes. Record the table sizes, latency and
+rows examined per lookup. If each lookup reads the whole table at the larger
+size, inspect the query plan, correct any avoidable scan and rerun the profile.
+The zero-count display fix leaves the API outside its change, so it needs no
+load test.
 
 For a claim that an error message is readable, an assertion that its element
 exists can pass even when an overlay hides it. Inspect the rendered message
