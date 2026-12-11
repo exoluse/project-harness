@@ -130,6 +130,9 @@ Do the work directly when it is short, continues tightly from the current
 context, or cannot be separated. Do it directly also when briefing would cost
 more than delegation saves. Weigh the context saved, the time gained in
 parallel and the likely quality gain against the extra tokens and coordination.
+Context pressure alone does not make work separable. Work the accountable
+agent must integrate or judge stays with it, under a current
+[checkpoint](CONTEXT_EFFICIENCY.md#checkpoints-compaction-and-replacement).
 
 Start a subagent with a fresh context. Use an inherited context, such as a
 fork, only when the work depends on conversation detail a brief cannot carry.

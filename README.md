@@ -48,7 +48,7 @@ If the goal is still unclear, start with discovery and requirements. The agent p
 4. **An existing project starts from its actual state.** Record the intake commit, analysis scope, what is already implemented and the known verification and deployment status in the overview. Requirements recovered from code are marked as observed or inferred; only what the customer confirmed counts as a confirmed requirement. Existing documents and IDs stay as they are and are referenced.
 5. **Add tool settings when the project has secrets, deployments or shared branches.** Policy text changes what the agent attempts; it does not stop execution. Configure blocked secret-file reads and prompts for risky commands from the [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls), and keep the actual boundary, such as refusing force pushes, in controls the agent cannot change, like branch protection.
 6. **Write a model roster and pin the main model.** Record in the root entry file which models each tier may use, such as judgment (definition, design, planning, completion), implementation and recording, with the basis and the date checked. Before listing a model, run it briefly in the actual tool and account; a model shown in the tool's list can still be refused for the account. Pin the main session to a judgment-tier model through tool configuration, rather than expecting a model to notice its own gaps. Each tool's adapter gives the setting; the rules are in the [project model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster).
-7. **Optionally add the context lifecycle hooks.** If work often runs until the context is compacted, copy the settings in [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools) into the project's `.claude/settings.json` or `.codex/config.toml`. The tool then enforces at most three concurrent subagents and no nested delegation, with the exceptions that section lists. The hooks give each subagent the result format, tell compaction what to keep and ask for a recovery check after compaction. Once a context window is known, they also warn as measured usage rises; Codex records one, and Claude Code takes it from the status line or `calm.config.json`. Change the defaults in `calm.config.json` at the project root.
+7. **Optionally add the context lifecycle hooks.** If work often runs until the context is compacted, copy the settings in [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools) into the project's `.claude/settings.json` or `.codex/config.toml`. The tool then enforces at most three concurrent subagents and no nested delegation, with the exceptions that section lists. The hooks give each subagent the result format, tell compaction what to keep and ask for a recovery check after compaction. In Claude Code they also flag a failure that keeps repeating. Change the defaults in `calm.config.json` at the project root.
 
 Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview and current resumption point. The project's README introduces the product and links its overview, with a separate link to harness usage guidance. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files).
 
@@ -333,18 +333,17 @@ sequenceDiagram
     Note over S: Ends. Unrelated work goes to a new subagent.
 ```
 
-As context usage rises, the agent updates the resumption point before compacting or continuing in a fresh context, so a replacement picks up from the documents rather than the conversation. A failure that keeps repeating, or drift from the requirements, calls for the same step even when usage is low.
+The tool can compact the context at any time, so the agent updates the resumption point at each step boundary instead of waiting for a usage level. A replacement then picks up from the documents rather than the conversation. A failure that keeps repeating, or drift from the requirements, calls for a fresh context. Where the agent cannot start one itself, it recommends one to the user and keeps working in small steps.
 
 ```mermaid
 flowchart LR
-    A["Under 40%<br/>work normally"] --> B["40–60%<br/>load only what is needed"]
-    B --> C["60–75%<br/>update the resumption point"]
-    C --> E["75–85%<br/>finish the step,<br/>then compact or hand off"]
-    E --> F["85% and above<br/>no new broad work"]
-    F --> K["Compaction or<br/>fresh context"]
-    R["Repeated failure<br/>or drift"] --> K
-    K --> V["Recovery check:<br/>re-read the resumption point<br/>and the owning records"]
-    V --> A
+    S["Step done"] --> C["Update the<br/>resumption point"]
+    C --> N["Next step"]
+    N --> S
+    T["Compaction,<br/>at any time"] --> V["Recovery check:<br/>re-read the resumption point<br/>and the owning records"]
+    R["Repeated failure<br/>or drift"] --> K["Fresh context"]
+    K --> V
+    V --> N
 ```
 
 These rules pay off in work long enough for the context to fill up and be compacted or handed over. A short task gains nothing from them and only reads a little more policy text. [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Subagent delegation](docs/COLLABORATION.md#subagent-delegation)

@@ -1,6 +1,6 @@
 // Shared logic for the context lifecycle hooks and the usage report:
-// configuration, context bands, the policy text the hooks inject, transcript
-// reading and per-session hook state. No dependencies.
+// configuration, the policy text the hooks inject, transcript reading and
+// per-session hook state. No dependencies.
 //
 // Transcript formats are tool-internal. Claude Code documents its transcript
 // entries as internal and subject to change, and Codex documents no rollout
@@ -9,13 +9,9 @@
 // of estimating it.
 
 import {
-  closeSync,
   existsSync,
-  fstatSync,
   mkdirSync,
-  openSync,
   readFileSync,
-  readSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -40,22 +36,18 @@ export function isMain(moduleUrl) {
 }
 
 export const CONFIG_NAME = 'calm.config.json';
-export const BANDS = ['healthy', 'normal', 'warning', 'critical', 'replace'];
-const THRESHOLD_ORDER = ['normal', 'warning', 'critical', 'replace'];
 
 export const DEFAULTS = Object.freeze({
-  context: Object.freeze({
-    thresholds: Object.freeze({ normal: 40, warning: 60, critical: 75, replace: 85 }),
-    windowTokens: null,
-    advise: true,
-  }),
   compaction: Object.freeze({ preserve: true, recoveryCheck: true }),
   subagents: Object.freeze({ resultContract: true }),
   failures: Object.freeze({ repeatLimit: 3 }),
 });
 
+// Sections an earlier version read. A project's file may still hold one after
+// a harness sync; it is ignored with a note rather than stopping every hook.
+const RETIRED_SECTIONS = new Set(['context']);
+
 const BOOLEAN_KEYS = [
-  ['context', 'advise'],
   ['compaction', 'preserve'],
   ['compaction', 'recoveryCheck'],
   ['subagents', 'resultContract'],
@@ -68,10 +60,15 @@ const isObject = (value) => value !== null && typeof value === 'object' && !Arra
 export function validateConfig(raw) {
   const config = structuredClone(DEFAULTS);
   const errors = [];
-  if (!isObject(raw)) return { config, errors: ['the configuration must be a JSON object'] };
+  const notes = [];
+  if (!isObject(raw)) return { config, errors: ['the configuration must be a JSON object'], notes };
 
   for (const [section, value] of Object.entries(raw)) {
     if (section.startsWith('$')) continue;
+    if (RETIRED_SECTIONS.has(section)) {
+      notes.push(`the "${section}" section is no longer used and is ignored; remove it`);
+      continue;
+    }
     if (!Object.hasOwn(DEFAULTS, section)) {
       errors.push(`unknown section "${section}"`);
       continue;
@@ -84,35 +81,12 @@ export function validateConfig(raw) {
       if (key.startsWith('$')) continue;
       if (!Object.hasOwn(DEFAULTS[section], key)) {
         errors.push(`unknown key "${section}.${key}"`);
-      } else if (section === 'context' && key === 'thresholds') {
-        if (!isObject(setting)) {
-          errors.push('"context.thresholds" must be an object');
-          continue;
-        }
-        for (const [band, percent] of Object.entries(setting)) {
-          if (Object.hasOwn(DEFAULTS.context.thresholds, band)) {
-            config.context.thresholds[band] = percent;
-          } else {
-            errors.push(`unknown key "context.thresholds.${band}"`);
-          }
-        }
       } else {
         config[section][key] = setting;
       }
     }
   }
 
-  const thresholds = config.context.thresholds;
-  const inRange = (percent) => typeof percent === 'number' && percent > 0 && percent <= 100;
-  if (!THRESHOLD_ORDER.every((band) => inRange(thresholds[band]))) {
-    errors.push('each "context.thresholds" value must be a number above 0 and at most 100');
-  } else if (THRESHOLD_ORDER.some((band, i) => i > 0 && thresholds[band] <= thresholds[THRESHOLD_ORDER[i - 1]])) {
-    errors.push('"context.thresholds" must rise: normal < warning < critical < replace');
-  }
-  const window = config.context.windowTokens;
-  if (window !== null && !(Number.isInteger(window) && window >= 1000)) {
-    errors.push('"context.windowTokens" must be null or a whole number of at least 1000');
-  }
   for (const [section, key] of BOOLEAN_KEYS) {
     if (typeof config[section][key] !== 'boolean') errors.push(`"${section}.${key}" must be true or false`);
   }
@@ -120,7 +94,7 @@ export function validateConfig(raw) {
   if (!(Number.isInteger(limit) && limit >= 0)) {
     errors.push('"failures.repeatLimit" must be a whole number; 0 turns the check off');
   }
-  return { config, errors };
+  return { config, errors, notes };
 }
 
 // Looks for calm.config.json from startDir upwards, stopping at the directory
@@ -139,21 +113,14 @@ export function findConfig(startDir) {
 
 export function loadConfig({ path = null, startDir = process.cwd() } = {}) {
   const file = path ? resolve(startDir, path) : findConfig(startDir);
-  if (!file) return { config: structuredClone(DEFAULTS), errors: [], file: null };
+  if (!file) return { config: structuredClone(DEFAULTS), errors: [], notes: [], file: null };
   let raw;
   try {
     raw = JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
   } catch (error) {
-    return { config: structuredClone(DEFAULTS), errors: [`cannot read ${file}: ${error.message}`], file };
+    return { config: structuredClone(DEFAULTS), errors: [`cannot read ${file}: ${error.message}`], notes: [], file };
   }
   return { ...validateConfig(raw), file };
-}
-
-export function bandIndex(percent, thresholds) {
-  for (let i = THRESHOLD_ORDER.length - 1; i >= 0; i -= 1) {
-    if (percent >= thresholds[THRESHOLD_ORDER[i]]) return i + 1;
-  }
-  return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -187,22 +154,6 @@ export const RECOVERY_CHECK = `${PREFIX} this context was just compacted. Before
 summary, re-read the resumption state and the current work item's owning records. Check that the \
 summary's requirements, completion criteria, decisions and task state match them. Restore anything \
 missing or contradicted from those records, the code or the commit history; do not continue from a guess.`;
-
-const BAND_ACTIONS = [
-  '',
-  'Keep new material to what the current step needs to be done correctly: read by section and delegate broad searches.',
-  'Make the checkpoint current now: update the resumption state with the current item, next action, open problems and the handoff notes for uncommitted work.',
-  'Finish the current step and make the checkpoint current. A check may be deferred, never dropped: if too little room remains to read and judge its results, record the remaining checks and their commands at the resumption state, or hand the run to a fresh subagent; the step stays unfinished until they pass. Then compact, or hand the remaining independent work to a fresh agent with a brief built from the checkpoint.',
-  'Start no new broad work in this context. Secure the checkpoint, then rebuild: compact, or continue in a fresh session or agent from the resumption state.',
-];
-
-const formatNumber = (n) => Number(n).toLocaleString('en-US');
-
-export function bandAdvice(reading, index) {
-  return `${PREFIX} context usage is ${reading.percent.toFixed(0)}% (${formatNumber(reading.tokens)} \
-input tokens in the latest request, of a ${formatNumber(reading.window)}-token window from \
-${reading.windowSource}); band ${BANDS[index]}. ${BAND_ACTIONS[index]}`;
-}
 
 export function repeatedFailureAdvice(toolName, count, sample) {
   return `${PREFIX} the same failure has now occurred ${count} times in this context (${toolName}: \
@@ -249,93 +200,6 @@ export function parseJsonLines(text) {
 
 export function readJsonLines(path) {
   return parseJsonLines(readFileSync(path, 'utf8'));
-}
-
-// Reads the last maxBytes of a file as JSON lines, dropping a cut first line.
-export function readTailEntries(path, maxBytes) {
-  const fd = openSync(path, 'r');
-  try {
-    const { size } = fstatSync(fd);
-    const start = Math.max(0, size - maxBytes);
-    const buffer = Buffer.alloc(size - start);
-    readSync(fd, buffer, 0, buffer.length, start);
-    let text = buffer.toString('utf8');
-    if (start > 0) text = text.slice(text.indexOf('\n') + 1);
-    return { entries: parseJsonLines(text), whole: start === 0 };
-  } finally {
-    closeSync(fd);
-  }
-}
-
-// Tokens sent in the latest main-conversation request of a Claude Code
-// transcript: input plus cache reads and writes, which is how Claude Code's
-// status line defines context usage. Null after a compaction until the next
-// request, and when nothing is found.
-export function latestClaudeContext(entries) {
-  for (let i = entries.length - 1; i >= 0; i -= 1) {
-    const entry = entries[i];
-    if (entry?.type === 'system' && entry.subtype === 'compact_boundary') return null;
-    if (entry?.type !== 'assistant' || entry.isSidechain === true) continue;
-    const usage = entry.message?.usage;
-    if (!usage) continue;
-    const tokens = (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
-    if (tokens > 0) return { tokens, window: null };
-  }
-  return null;
-}
-
-// Input tokens of the latest request in a Codex rollout, with the context
-// window Codex recorded for the model.
-export function latestCodexContext(entries) {
-  for (let i = entries.length - 1; i >= 0; i -= 1) {
-    const entry = entries[i];
-    if (entry?.type === 'compacted') return null;
-    const info = entry?.type === 'event_msg' && entry.payload?.type === 'token_count' ? entry.payload.info : null;
-    const last = info?.last_token_usage;
-    if (last && (last.input_tokens ?? 0) > 0) {
-      return { tokens: last.input_tokens, window: info.model_context_window ?? null };
-    }
-  }
-  return null;
-}
-
-const TAIL_BYTES = 512 * 1024;
-const LARGE_TAIL_BYTES = 64 * 1024 * 1024;
-
-export function latestContext(tool, transcriptPath) {
-  if (!transcriptPath || !existsSync(transcriptPath)) return null;
-  const find = tool === 'codex' ? latestCodexContext : latestClaudeContext;
-  const tail = readTailEntries(transcriptPath, TAIL_BYTES);
-  const found = find(tail.entries);
-  if (found || tail.whole) return found;
-  // The tail held no request, for example after a very large tool result.
-  return find(readTailEntries(transcriptPath, LARGE_TAIL_BYTES).entries);
-}
-
-// Resolves the window that turns a token count into a percentage. A window
-// that no source supplies leaves the percentage unavailable; none is guessed.
-export function contextReading({ tool, transcriptPath, config, state = {}, env = process.env }) {
-  const latest = latestContext(tool, transcriptPath);
-  if (!latest) return null;
-  let window = null;
-  let windowSource = null;
-  const autoCompact = Number.parseInt(env.CLAUDE_CODE_AUTO_COMPACT_WINDOW ?? '', 10);
-  if (config.context.windowTokens) {
-    window = config.context.windowTokens;
-    windowSource = CONFIG_NAME;
-  } else if (latest.window) {
-    window = latest.window;
-    windowSource = 'the Codex session record';
-  } else if (state.window?.tokens) {
-    window = state.window.tokens;
-    windowSource = 'the status line';
-  } else if (tool !== 'codex' && autoCompact >= 100000) {
-    // Claude Code accepts 100000 or more for this variable.
-    window = autoCompact;
-    windowSource = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW';
-  }
-  if (!window) return { tokens: latest.tokens, percent: null, window: null, windowSource: null };
-  return { tokens: latest.tokens, window, windowSource, percent: (latest.tokens * 100) / window };
 }
 
 // ---------------------------------------------------------------------------

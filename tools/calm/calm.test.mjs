@@ -14,7 +14,6 @@ import { fileURLToPath } from 'node:url';
 import {
   COMPACT_INSTRUCTIONS,
   DEFAULTS,
-  bandIndex,
   failureSignatures,
   findConfig,
   loadConfig,
@@ -84,7 +83,6 @@ function tokenCount(input, window, totals = {}) {
 // Runs the hook command with a controlled environment.
 function runHook(input, { args = [], cwd, stateDir, extraEnv = {} } = {}) {
   const env = { ...process.env, CALM_STATE_DIR: stateDir ?? join(ROOT, `state-${cases}`), CLAUDE_PROJECT_DIR: cwd ?? fixture(), ...extraEnv };
-  delete env.CLAUDE_CODE_AUTO_COMPACT_WINDOW;
   if (!extraEnv.CALM_LOG) delete env.CALM_LOG;
   const result = spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(input), env, encoding: 'utf8' });
   let json = null;
@@ -104,28 +102,35 @@ function runUsage(args) {
 // --- configuration ---------------------------------------------------------
 
 test('defaults apply when no configuration is given', () => {
-  const { config, errors } = validateConfig({});
+  const { config, errors, notes } = validateConfig({});
   assert.deepEqual(errors, []);
+  assert.deepEqual(notes, []);
   assert.deepEqual(config, DEFAULTS);
 });
 
-test('a partial threshold override keeps the other defaults', () => {
-  const { config, errors } = validateConfig({ $comment: 'ignored', context: { thresholds: { warning: 65 } } });
+test('a partial override keeps the other defaults', () => {
+  const { config, errors } = validateConfig({ $comment: 'ignored', compaction: { preserve: false } });
   assert.deepEqual(errors, []);
-  assert.deepEqual(config.context.thresholds, { normal: 40, warning: 65, critical: 75, replace: 85 });
+  assert.deepEqual(config.compaction, { preserve: false, recoveryCheck: true });
+});
+
+test('a retired context section is ignored with a note, not an error', () => {
+  const { config, errors, notes } = validateConfig({ context: { thresholds: { normal: 90 }, windowTokens: 1 }, failures: { repeatLimit: 4 } });
+  assert.deepEqual(errors, []);
+  assert.match(notes[0], /"context" section is no longer used/);
+  assert.equal(config.failures.repeatLimit, 4);
+  assert.equal(Object.hasOwn(config, 'context'), false);
 });
 
 test('unknown keys and invalid values are each reported', () => {
   const { errors } = validateConfig({
     contex: {},
-    context: { thresholds: { warning: 30, extreme: 99 }, windowTokens: 12.5, advise: 'yes' },
+    compaction: { preserve: 'yes', extra: 1 },
     failures: { repeatLimit: -1 },
   });
   assert.ok(errors.includes('unknown section "contex"'));
-  assert.ok(errors.includes('unknown key "context.thresholds.extreme"'));
-  assert.ok(errors.some((e) => e.includes('must rise')));
-  assert.ok(errors.some((e) => e.includes('windowTokens')));
-  assert.ok(errors.some((e) => e.includes('context.advise')));
+  assert.ok(errors.includes('unknown key "compaction.extra"'));
+  assert.ok(errors.some((e) => e.includes('compaction.preserve')));
   assert.ok(errors.some((e) => e.includes('repeatLimit')));
 });
 
@@ -141,11 +146,6 @@ test('a configuration file saved with a byte order mark still loads', () => {
   const { config, errors } = loadConfig({ startDir: dir });
   assert.deepEqual(errors, []);
   assert.equal(config.failures.repeatLimit, 5);
-});
-
-test('bands change exactly at each threshold', () => {
-  const t = DEFAULTS.context.thresholds;
-  assert.deepEqual([0, 39.9, 40, 59.9, 60, 75, 84.9, 85, 100].map((p) => bandIndex(p, t)), [0, 0, 1, 1, 2, 3, 3, 4, 4]);
 });
 
 test('failures differing only in digits and spacing share their keys', () => {
@@ -183,67 +183,17 @@ test('session start after compaction asks for a recovery check; a plain start ad
   assert.equal(runHook({ hook_event_name: 'SessionStart', session_id: 's1', source: 'resume' }).stdout, '');
 });
 
-test('band advice is given once per rise, from the measured tokens', () => {
-  const dir = fixture({ 'calm.config.json': { context: { windowTokens: 200000 } } });
-  const stateDir = join(dir, 'state');
-  const transcript = join(dir, 't.jsonl');
-  const post = { hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: transcript, tool_name: 'Read' };
-
-  writeFileSync(transcript, jsonl([assistant({ id: 'm1', input: 10, cacheRead: 100000, cacheWrite: 19990 })]));
-  const warning = runHook(post, { cwd: dir, stateDir });
-  assert.match(warning.context, /usage is 60% \(120,000 input tokens.*200,000-token window from calm\.config\.json\); band warning/);
-  assert.equal(runHook(post, { cwd: dir, stateDir }).stdout, '');
-
-  writeFileSync(transcript, jsonl([assistant({ id: 'm1', input: 10, cacheRead: 100000 }), assistant({ id: 'm2', input: 10, cacheRead: 160000 })]));
-  assert.match(runHook(post, { cwd: dir, stateDir }).context, /band critical\. .*A check may be deferred, never dropped/);
-
-  // Inside a subagent the main transcript does not describe its context.
-  assert.equal(runHook({ ...post, agent_id: 'a1' }, { cwd: dir, stateDir: join(dir, 'other') }).stdout, '');
-});
-
-test('after compaction the band mark resets and a stale request is not counted', () => {
-  const dir = fixture({ 'calm.config.json': { context: { windowTokens: 200000 } } });
-  const stateDir = join(dir, 'state');
-  const transcript = join(dir, 't.jsonl');
-  const post = { hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: transcript };
-  writeFileSync(transcript, jsonl([assistant({ id: 'm1', cacheRead: 130000 })]));
-  assert.match(runHook(post, { cwd: dir, stateDir }).context, /band warning/);
-
-  writeFileSync(transcript, jsonl([assistant({ id: 'm1', cacheRead: 130000 }), compactBoundary]));
-  runHook({ hook_event_name: 'SessionStart', session_id: 's1', source: 'compact' }, { cwd: dir, stateDir });
-  assert.equal(runHook(post, { cwd: dir, stateDir }).stdout, '');
-
-  writeFileSync(transcript, jsonl([assistant({ id: 'm1', cacheRead: 130000 }), compactBoundary, assistant({ id: 'm2', cacheRead: 125000 })]));
-  assert.match(runHook(post, { cwd: dir, stateDir }).context, /band warning/);
-});
-
-test('without a window source no percentage is reported', () => {
-  const dir = fixture({ 't.jsonl': jsonl([assistant({ id: 'm1', cacheRead: 190000 })]) });
-  const result = runHook({ hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: join(dir, 't.jsonl') }, { cwd: dir });
-  assert.equal(result.status, 0);
-  assert.equal(result.stdout, '');
-});
-
-test('the status line shows the band and supplies the window to later hooks', () => {
-  const dir = fixture({ 't.jsonl': jsonl([assistant({ id: 'm1', cacheRead: 160000 })]) });
-  const stateDir = join(dir, 'state');
-  const line = runHook(
-    { session_id: 's1', context_window: { used_percentage: 50, total_input_tokens: 100000, context_window_size: 1000000 } },
-    { args: ['--statusline'], cwd: dir, stateDir },
-  );
-  assert.equal(line.stdout, 'ctx 50% normal\n');
-  const advice = runHook({ hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: join(dir, 't.jsonl') }, { cwd: dir, stateDir });
-  assert.match(advice.context, /usage is 80% .*200,000-token window from the status line\); band critical/);
-  assert.equal(runHook({ session_id: 's2' }, { args: ['--statusline'], cwd: dir, stateDir }).stdout, 'ctx n/a\n');
-});
-
-test('Codex band advice uses the window recorded in the rollout', () => {
-  const dir = fixture({ 'rollout.jsonl': jsonl([{ type: 'session_meta', payload: {} }, tokenCount(150000, 200000)]) });
-  const result = runHook(
-    { hook_event_name: 'PostToolUse', session_id: 'c1', transcript_path: join(dir, 'rollout.jsonl') },
-    { args: ['--tool', 'codex'], cwd: dir },
-  );
-  assert.match(result.context, /usage is 75% .*from the Codex session record\); band critical/);
+test('a PostToolUse hook left from an earlier setup injects nothing, even near a full context', () => {
+  const dir = fixture({
+    'calm.config.json': { context: { windowTokens: 200000 } },
+    't.jsonl': jsonl([assistant({ id: 'm1', cacheRead: 190000 })]),
+  });
+  const post = { hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: join(dir, 't.jsonl') };
+  for (const args of [[], ['--tool', 'codex']]) {
+    const result = runHook(post, { args, cwd: dir });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '');
+  }
 });
 
 test('a repeated failure is flagged at the configured count', () => {
@@ -288,19 +238,6 @@ test('aborts count as failures but are keyed apart from reported errors', () => 
   assert.match(abort('c').context, /occurred 3 times/);
 });
 
-test('band marks are kept per transcript within one session', () => {
-  const dir = fixture({
-    'calm.config.json': { context: { windowTokens: 200000 } },
-    'parent.jsonl': jsonl([assistant({ id: 'm1', cacheRead: 130000 })]),
-    'child.jsonl': jsonl([assistant({ id: 'c1', cacheRead: 125000 })]),
-  });
-  const stateDir = join(dir, 'state');
-  const post = (file) => runHook({ hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: join(dir, file) }, { cwd: dir, stateDir });
-  assert.match(post('parent.jsonl').context, /band warning/);
-  assert.match(post('child.jsonl').context, /band warning/);
-  assert.equal(post('parent.jsonl').stdout, '');
-});
-
 test('hooks of one session running at once all succeed and leave no temporary files', async () => {
   const dir = fixture();
   const stateDir = join(dir, 'state');
@@ -332,33 +269,37 @@ test('hooks of one session running at once all succeed and leave no temporary fi
 });
 
 test('an invalid configuration stops the hook with an error and no output', () => {
-  const dir = fixture({ 'calm.config.json': { context: { thresholds: { normal: 90 } } } });
+  const dir = fixture({ 'calm.config.json': { failures: { repeatLimit: 'three' } } });
   const result = runHook({ hook_event_name: 'SubagentStart', session_id: 's1' }, { cwd: dir });
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /must rise/);
+  assert.match(result.stderr, /repeatLimit/);
 });
 
 test('session end removes the session state, and CALM_LOG records each event', () => {
-  const dir = fixture({ 'calm.config.json': { context: { windowTokens: 200000 } }, 't.jsonl': jsonl([assistant({ id: 'm1', cacheRead: 130000 })]) });
+  const dir = fixture();
   const stateDir = join(dir, 'state');
   const log = join(dir, 'events.jsonl');
-  runHook({ hook_event_name: 'PostToolUse', session_id: 's1', transcript_path: join(dir, 't.jsonl') }, { cwd: dir, stateDir, extraEnv: { CALM_LOG: log } });
+  runHook({ hook_event_name: 'PostToolUseFailure', session_id: 's1', tool_name: 'Bash', error: 'Exit code 1' }, { cwd: dir, stateDir, extraEnv: { CALM_LOG: log } });
   assert.ok(existsSync(join(stateDir, 's1.json')));
   runHook({ hook_event_name: 'SessionEnd', session_id: 's1' }, { cwd: dir, stateDir, extraEnv: { CALM_LOG: log } });
   assert.equal(existsSync(join(stateDir, 's1.json')), false);
   const events = readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
-  assert.deepEqual(events.map((e) => [e.event, e.action]), [['PostToolUse', 'band-warning'], ['SessionEnd', 'state-removed']]);
+  assert.deepEqual(events.map((e) => [e.event, e.action]), [['PostToolUseFailure', 'none'], ['SessionEnd', 'state-removed']]);
 });
 
-test('--check prints the effective configuration and its source', () => {
+test('--check prints the effective configuration, its source and any retired section', () => {
   const dir = fixture({ 'calm.config.json': { failures: { repeatLimit: 4 } } });
   const result = spawnSync(process.execPath, [HOOK, '--check'], { cwd: dir, encoding: 'utf8' });
   assert.equal(result.status, 0);
   const shown = JSON.parse(result.stdout);
   assert.equal(shown.config.failures.repeatLimit, 4);
   assert.equal(shown.file, join(dir, 'calm.config.json'));
-  assert.match(shown.notes[0], /band advice needs/);
+  assert.deepEqual(shown.notes, []);
+
+  const retired = fixture({ 'calm.config.json': { context: { advise: true } } });
+  const old = JSON.parse(spawnSync(process.execPath, [HOOK, '--check'], { cwd: retired, encoding: 'utf8' }).stdout);
+  assert.match(old.notes[0], /no longer used/);
 });
 
 // --- usage report ----------------------------------------------------------
