@@ -221,12 +221,20 @@ and follow the overview to the relevant plans and their linked definitions.
 Set aside the conversation, session memory, commit history and product code
 when deciding what the documents explain.
 
-- For a whole project, assume an empty product tree and only the declared
-  external inputs. Include shared foundations and every area, even parts
-  already delivered.
-- For a bounded change, start from the declared baseline. Identify the
-  version, interfaces and guarantees the change relies on. Limit the claim
-  to that scope.
+Begin at the starting point the plan states.
+
+- A project planned from an empty product tree starts there, with only the
+  declared external inputs. Include shared foundations and every area, even
+  parts already delivered.
+- Work on an existing product starts from its declared baseline. Identify
+  the version, interfaces and guarantees the work relies on. Limit the
+  claim to that scope.
+
+A product recovered at
+[intake](#existing-project-intake-and-reverse-engineering) is an existing
+product. Its intake version is the baseline. Walk an existing product
+through from an empty tree only when the user asks for documents at that
+level.
 
 1. Identify what the project must do and how to recognize success and failure.
    Find the first action, the environment setup steps and required versions.
@@ -387,11 +395,10 @@ attributable product documents. Distinguish:
 | Contradiction or unknown | Conflicting sources, missing information and affected conclusions. |
 | Proposed target | Explicit desired change and its difference from the current implementation. |
 
-Recover missing definitions in their owners. For a whole-project plan,
-include how to create and connect the retained parts in the
-[build order](#building-from-scratch). Link current definitions and finished
-work where sufficient. Evidence that a component exists cannot explain how
-to build it.
+This recording recovers definitions that no owner holds. Later planning links
+those definitions and records only gaps against them. It does not survey the
+code again into its plan. That plan starts from the intake version, under
+[building from scratch](#building-from-scratch).
 
 Code is not proof of the original business intent, correctness or acceptance.
 Tests found in the repository are not tests that have passed. Do not turn
