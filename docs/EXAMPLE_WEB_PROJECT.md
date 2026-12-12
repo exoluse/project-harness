@@ -72,8 +72,8 @@ affected consumers. A missing/null total outside that contract needs
 investigation; do not invent a zero fallback.
 Fix the findings, and keep only unresolved ones in this note; no eligibility
 report or separate review log is needed. Unchanged requirement, design and
-overview files need no edit. Once the work is done, delete the note under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only).
+overview files need no edit. Once the work is done, mark the note DONE and
+keep it under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 A requested help-text addition with supplied wording can use the same compact
 path. A new public export contract triggers detailed planning for that scope.
@@ -128,8 +128,8 @@ Project entry links lead to this work document. It is the next session's entry p
   checks run. Keep failures that still stand and unrun checks here, separate
   from planned checks.
 
-When the correction is done and committed, delete the work sections; the
-project context stays as the overview. This needs no additional overview, requirement, design,
+When the correction is done, mark the work sections DONE and keep them; the
+project context keeps serving as the overview. This needs no additional overview, requirement, design,
 plan or verification file merely to fill those roles. Suppose scope expands to a new export requirement or to work
 assigned to several writers. In that case, establish a separate overview under
 the [expansion rule](DATA_MODEL.md#minimum-documentation-for-a-small-change)
@@ -206,8 +206,8 @@ each separately managed task has its own file. A new production data migration
 or changed acceptance criterion is a material delta with its own applicable
 authority. Task splitting or reordering within scope is not.
 
-When an API task finishes and its UI task comes next, the API task file is
-deleted and its commit message carries the actual verification. The plan's
+When an API task finishes and its UI task comes next, the API task file
+stays, marked DONE, and its commit message carries the actual verification. The plan's
 resumption record points to the UI task. The overview retains its plan link
 without copying either task's status. Apply
 [current-state updates](WORKFLOW.md#updating-current-work-state) so an old

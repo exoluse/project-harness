@@ -141,11 +141,9 @@ or stage-only requests do not authorize later implementation.
 A clear implementation or fix request supplies its scope decision under
 [Approvals](docs/APPROVALS.md#clear-implementation-requests). State its derived
 scope on the work item under
-[what the task declares](docs/DATA_MODEL.md#what-the-task-declares).
-[Compact work](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change)
-states it in its work document. Then perform the covered
-edits and checks without a second proceed response. Execution also needs ready
-prerequisites under
+[what the task declares](docs/DATA_MODEL.md#what-the-task-declares). Then
+perform the covered edits and checks without a second proceed response.
+Execution also needs ready prerequisites under
 [coverage and currentness](docs/APPROVALS.md#coverage-and-currentness).
 
 Do not copy or quote user prompts or replies into project documents or commit
@@ -185,9 +183,10 @@ code or version history. These are the decisions in force, open questions that
 block work, failures that still stand and the current position. Requirements,
 designs, contracts, plans and tasks count as decisions. Update them in place
 under [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only).
-Delete a decision once a later decision overturns it, a task once it is done
-or cancelled, finished work from its plan, and an open question once its
-answer is in its owner. The commit message carries the starting state, checks
+Delete a decision once a later decision overturns it and an open question
+once its answer is in its owner. Never delete a task or plan because it is
+finished or cancelled; keep it, marked with its state, so other writers can
+see what was done. The commit message carries the starting state, checks
 run and their results, investigation results and handoff notes. Version
 history carries the past; link a commit where current work depends on it.
 

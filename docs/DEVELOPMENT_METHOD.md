@@ -422,7 +422,9 @@ code or version history:
 - decisions in force, with any reason that still governs current work;
 - open questions that block work;
 - failures that still stand;
-- the current position of work that spans sessions or may outlast its context.
+- the current position of work that spans sessions or may outlast its context;
+- finished and cancelled tasks and plans, marked with their state, so other
+  writers can see what was done.
 
 Requirements, designs, contracts, plans and tasks are decisions.
 State their decided outcome, scope and constraints directly.
@@ -438,8 +440,8 @@ link the commit or version where current work depends on it.
 | History | Write none: no change notes or dated entries; no reopening, withdrawal or amendment notes; no session diaries, history files or archive snapshots. |
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the owner's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |
-| A finished or cancelled task | Delete it once its completion checks pass, or once its plan, or the overview for a standalone task, records its cancellation. Before deleting it, move any decision later work still needs to its owner. Where version history does not hold its scope and completion checks as they stand, name them in the handoff notes before deleting it, instead of keeping the file. The commit message then carries them, so a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can still restore the task. A standalone item that holds the [position](DATA_MODEL.md#resumption-state) of uncommitted work stays until the commit that carries its results. A work document that also serves as the overview keeps its project context. |
-| Finished work in a plan | Delete finished work steps, and planned checks that passed for the current version, unless a check must run again at a named later point. Once the plan's completion criteria pass or its cancellation is recorded, move lasting decisions to their owner and delete the plan. The overview then links those owners. A plan that holds the [position](DATA_MODEL.md#resumption-state) of uncommitted work stays until the commit that carries its results. |
+| A finished or cancelled task | Keep its document and never delete it. Set its state to DONE once its completion checks pass, or to CANCELLED once its plan, or the overview for a standalone task, records its cancellation. Its scope, steps and completion checks stay as they were, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. Move any decision later work still needs to its owner and link it from the task. |
+| Finished work in a plan | Keep finished work steps in the plan, marked done, and never delete them or the plan. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan complete or cancelled and move lasting decisions to their owner. The overview keeps its link to the plan and links those owners. |
 | Investigation, survey and review results | Put them in the commit message or the report. Keep only what they produce: a decision, work for a gap, an open question or a failure that still stands. Keep no reading lists. Describe current code only where no design owns that behavior yet, as at [intake](#existing-project-intake-and-reverse-engineering). |
 | An answered open question | Put the answer in its owning definitions, then delete the question under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle). |
 | A failure | Keep it while it still stands or a decision in force rests on it. A failed check stands until a later check of its scope passes, or until an actual owner decision removes its subject from scope. The same holds for a finding that overturned a pass and for an incident not yet repaired. |

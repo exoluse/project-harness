@@ -235,7 +235,7 @@ meanings where they differ.
 Keep decisions that outlast the work in a design or specification owner. These
 include contracts, data rules and state transitions; the plan links them. Where
 an established plan already holds them, keep them in their own sections. When
-the plan's work ends, those sections remain and its work sections go, under
+the plan's work ends, the plan stays, marked complete, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 A task is a concrete output that the actual work assigns and completes as a
@@ -252,8 +252,8 @@ Its owning task file follows the project's path convention and records:
 Supply or link the implementation details and verification scenarios required
 by the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth).
 Resolve ownership before concurrent execution. These are content requirements,
-not mandatory headings or front matter. A task file lasts until the task is
-done or cancelled, under
+not mandatory headings or front matter. A task file stays after the task is
+done or cancelled, marked with that state, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 ### Starting or resuming from the task
@@ -346,8 +346,8 @@ current standing, and record each authorized sub-scope separately:
 - its completion checks.
 
 A later authorization does not widen the earlier ones or lift the item's own
-mode. Delete a sub-scope once it is finished; the commit message carries its
-checks. One authorized part does not make the whole item
+mode. Mark a sub-scope finished once it is; the commit message carries its
+check results. One authorized part does not make the whole item
 implementable.
 
 **Stop conditions.** Record the conditions that stop the item before they
@@ -420,8 +420,8 @@ conditions in their owning records; the commit history holds the last
 checkpoint's evidence. While work is uncommitted, also keep its starting state
 and handoff notes, with their check results, here until the commit. This holds
 for a finished item too, after the position has moved on. The document that
-holds the position, a plan or a standalone item, is their only place, so it
-stays until that commit. Without Git, keep the latest checks here too.
+holds the position, a plan or a standalone item, is their only place until
+that commit. Without Git, keep the latest checks here too.
 If this document owns one of those facts, keep it once and link its section.
 A short ordered reading list is enough; no second status table is needed.
 
@@ -715,7 +715,7 @@ Existing owners and required contractual files retain their roles.
 
 The work note holds what the
 [compact procedure](DEVELOPMENT_METHOD.md#choosing-planning-depth) records
-before and during the work. Delete it once the work is done, under
+before and during the work. Keep it once the work is done, marked DONE, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only). Link existing
 verification records instead of copying them. Task declarations still apply;
 references to existing instructions satisfy them.
@@ -741,9 +741,9 @@ project has no root instruction file to own them.
 The normal identity, path and validation rules still apply.
 Entry links point to this document;
 its owned sections satisfy overview references without duplicating task state.
-When the work is done, delete its work sections under
+When the work is done, keep its work sections, marked DONE, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
-The project context stays as the overview.
+The project context keeps serving as the overview.
 
 When authorized work expands beyond these conditions, establish a separate
 overview before starting the affected work. Transfer current shared context,
@@ -918,7 +918,7 @@ the affected scope and reusable evidence.
 | Current instructions and navigation | Apply [current-state updates](WORKFLOW.md#updating-current-work-state) to affected states, execution modes, prerequisites, next actions and summaries. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
 | Planning detail and omissions | Apply selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth): source coverage, executable work, scenarios, concrete verification and honest unknown dispositions. Valid paths and links alone do not establish an adequate plan. |
 | Open-item trace | Verify affected open items' [content](#open-items), owning references and [lifecycle disposition](WORKFLOW.md#open-item-lifecycle). Delete closed items only after incorporating answers and reassessing dependents. |
-| Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures and current positions under [current state only](DEVELOPMENT_METHOD.md#current-state-only). Unrun checks are not success. |
+| Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). Unrun checks are not success. |
 | Document quality | Content agrees with inputs. Markdown structure and applicable format/contract requirements hold. |
 
 The [document checker](CONTEXT_EFFICIENCY.md#document-checker) can supply link

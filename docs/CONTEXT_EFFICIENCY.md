@@ -292,8 +292,6 @@ commit message carries them, under
 Some work has no place for a checkpoint:
 
 - a request that may create no files, such as a report-only request;
-- [compact work](DATA_MODEL.md#minimum-documentation-for-a-small-change)
-  whose scope is stated only in the session;
 - [harness policy maintenance](../AGENTS.md#harness-policy-maintenance), which
   adds no records beyond its edits.
 

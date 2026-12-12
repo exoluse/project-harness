@@ -101,12 +101,12 @@ plan's outcome, another verification kind, acceptance or closure. A failed
 completion check returns the task to IN_PROGRESS, or to BLOCKED when the
 correction belongs to [another item](#fixes-across-work-item-boundaries).
 
-Delete a DONE or CANCELLED task under
+Keep a DONE or CANCELLED task's document under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only), which also
-says where its checks go and which document stays while work is uncommitted.
+says where its check results go. Never delete it for being finished.
 A later check that overturns DONE follows
-[pass withdrawal](#pass-withdrawal). The task then returns from
-version history in the state the evidence supports.
+[pass withdrawal](#pass-withdrawal). The task then returns, in its own
+document, to the state the evidence supports.
 
 Where a designated tracker cannot express a state, such as IMPLEMENTED versus
 DONE in a tracker with only open and closed, the mapping names the states it
@@ -271,10 +271,8 @@ the current instructions before the next action relies on them.
      still stands. Until that commit it stays in the handoff notes at the
      [resumption position](DATA_MODEL.md#resumption-state).
    - When work moves, move that position and its reading links.
-   - Delete a finished task with the plan's step and links for it. Where
-     version history does not hold its scope and completion checks as they
-     stand, name them in the handoff notes first; do not keep the file for
-     that. [Current state only](DEVELOPMENT_METHOD.md#current-state-only)
+   - Mark a finished task DONE and its plan step done, and keep both with
+     their links. [Current state only](DEVELOPMENT_METHOD.md#current-state-only)
      names what stays.
    - Reference blockers instead of copying their current state.
 3. Change parent or entry documents only when their own scope, dependencies or
@@ -549,7 +547,8 @@ acceptance did not hold.
   failure that still stands.
 - Correct every document that still claims the withdrawn result.
 - Return work that was allowed to start or close on that basis to its state
-  before it; a deleted task returns from version history. Where a decision
+  before it; a DONE task reopens in its own document, and one deleted under
+  an earlier rule returns from version history. Where a decision
   rested on it, do so under
   [cancellation and resumption](APPROVALS.md#cancellation-withdrawal-and-resumption).
 - Record what would restore it: which check, at what scope, by whom.
@@ -560,8 +559,8 @@ rather than a preference. Unaffected evidence keeps its standing under
 
 ### Adding scope to finished work
 
-**Add scope to finished work as new work.** A finished task is deleted, so
-additional scope becomes a new task that links the same requirement and
+**Add scope to finished work as new work.** A finished task stays as the
+record of what was done, so additional scope becomes a new task that links the same requirement and
 contracts. Update those owners where their criteria change. Changed subjects or
 criteria need applicable new checks; an overturned result follows
 [pass withdrawal](#pass-withdrawal).
@@ -625,7 +624,7 @@ coverage judgments.
 | Basis | Scope, overview version/commit, date, dirty work, records read and records not read or not resolvable. |
 | Stage summary | Derive the current stage and active work from owning records reached through the overview. Identify stale copied summaries as discrepancies. |
 | Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus the remaining tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the commit messages. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
-| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning no remaining task and the finished work shown in version history; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
+| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning no unfinished task and the finished work shown in version history; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
 | Gaps and discrepancies | Requirements without covering design or work. Work, contracts or verification missing their requirement/source trace under the item-boundary rules. Unresolved paths, section links, retained IDs or tracker references. Summaries that contradict owning records. Evidence whose subject version predates later changes to that subject. Open items past their needed-by point. |
 | Blockers and next action | Real blockers under the [open-item lifecycle](#open-item-lifecycle), affected scope, and the next action for each. |
 
