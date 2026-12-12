@@ -11,7 +11,7 @@ For each requested stage, identify the input versions, scope, deliverables,
 dependencies, verification and exit criteria. Organize deliverables under the
 [document boundaries](DATA_MODEL.md#document-organization), with
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change)
-for bounded work. Sprints are optional.
+for a bounded correction. Sprints are optional.
 
 | Stage | Inputs | Deliverables and exit criteria |
 |---|---|---|
@@ -47,8 +47,8 @@ approval of planning completion.
 The development plan and its linked specifications/tasks are the primary basis
 for implementation. Planning must make the intended work executable and
 checkable, resolving details that affect the outcome. Select the planning depth
-below and apply its completion checks; compact planning is the default for
-bounded low-risk work.
+below and apply its completion checks; the detailed procedure is the default,
+and compact planning covers one bounded correction.
 Failed required planning checks mean the plan needs work; classify remaining
 unknowns by their actual effect rather than treating their disclosure as a pass.
 
@@ -58,17 +58,24 @@ completion alone cannot create consent or turn missing evidence into a pass.
 
 ### Choosing planning depth
 
-Use compact planning by default for bounded, reversible work with a clear
-outcome and no consequential scope/design unknown. This includes corrections
-and small additions using established contracts. File count and a new requirement
-alone do not require detailed planning. Nor does a project rule that each unit
-needs an approved plan; a compact plan can be the plan presented for approval.
-
-Use the detailed procedure for the affected scope when it introduces:
+Use the detailed procedure by default. Work that adds or changes a
+requirement, such as a new feature or a changed behavior, always uses it. Each
+stage the work reaches then writes that stage's document for its business
+area: requirements, design, plan and verification, under
+[document organization](DATA_MODEL.md#document-organization). The detailed
+procedure also applies to the affected scope when it introduces:
 
 - New or changed public contracts, data lifecycle or access policies.
 - Independently managed outputs needing coordinated delivery or ownership.
 - High-risk external effects or an applicable contract requiring detailed planning.
+
+Use compact planning only for one bounded correction. Its expected behavior
+is already established by a requirement, contract or other attributable
+source, one coherent set of work and checks covers the outcome, and no
+consequential scope or design unknown remains. File count alone decides
+neither way. A project rule that each unit needs an approved plan does not
+exclude compact planning for such a correction; a compact plan can be the plan
+presented for approval.
 
 For compact work, use the existing work document and linked definitions under
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change):
@@ -441,7 +448,7 @@ link the commit or version where current work depends on it.
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the owner's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |
 | A finished or cancelled task | Keep its document and never delete it. Set its state to DONE once its completion checks pass, or to CANCELLED once its plan, or the overview for a standalone task, records its cancellation. Its scope, steps and completion checks stay as they were, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. Move any decision later work still needs to its owner and link it from the task. |
-| Finished work in a plan | Keep finished work steps in the plan, marked done, and never delete them or the plan. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan complete or cancelled and move lasting decisions to their owner. The overview keeps its link to the plan and links those owners. |
+| Finished work in a plan | Keep the plan and never delete it or its finished steps. Mark a step that the plan itself holds as done there. A task with its own file shows its state in that file, and the plan keeps its link without repeating the state. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan's work as finished or cancelled and move lasting decisions to their owner. The overview keeps its link to the plan and links those owners. |
 | Investigation, survey and review results | Put them in the commit message or the report. Keep only what they produce: a decision, work for a gap, an open question or a failure that still stands. Keep no reading lists. Describe current code only where no design owns that behavior yet, as at [intake](#existing-project-intake-and-reverse-engineering). |
 | An answered open question | Put the answer in its owning definitions, then delete the question under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle). |
 | A failure | Keep it while it still stands or a decision in force rests on it. A failed check stands until a later check of its scope passes, or until an actual owner decision removes its subject from scope. The same holds for a finding that overturned a pass and for an incident not yet repaired. |

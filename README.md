@@ -52,22 +52,18 @@ If the goal is still unclear, start with discovery and requirements. The agent p
 
 Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview and current resumption point. The project's README introduces the product and links its overview, with a separate link to harness usage guidance. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files).
 
-In the example below, user search and CSV export share the `user/` folder because both belong to user management. Create only the files needed. Do not automatically change existing projects' folders, filenames or IDs.
+In the example below, user search and CSV export both belong to user management, so they are sections of that area's four documents. Each of the four is written when the area's work reaches that stage. The files below them exist only when something is managed or assigned separately. Do not automatically change existing projects' folders, filenames or IDs.
 
 ```text
 project-docs/
-  overview.md                       # objective, path conventions, item index
+  overview.md                       # objective, path conventions, area index
   user/                             # user management
-    user-search.md                  # search requirement
-    csv-export.md                   # export requirement
-    user-search-design.md           # design
-    user-search-api.md              # API contract
-    user-search-screen.md           # screen specification
-    user-admin-plan.md              # implementation order and task links
-    user-search-api-task.md         # independent task
-    csv-download-task.md
-    user-search-verification.md     # planned checks and standing failures
-    search-response-check.md        # separately managed contract check
+    user-requirement.md             # requirements; search and CSV export are sections
+    user-design.md                  # design
+    user-plan.md                    # implementation order, work steps and progress
+    user-verification.md            # planned checks and standing failures
+    user-search-api.md              # API contract, managed separately
+    user-search-api-task.md         # task assigned separately
     export-limit-question.md        # open item
     csv-encoding-decision.md        # decision
   shared/
@@ -105,7 +101,7 @@ Each stage has defined inputs and outputs. You do not approve every stage — on
 
 **Moving between stages.** Work stops at the requested stage. A planning-only request ends with the plan; a request to implement a concrete scope continues through ready implementation and verification work, and the same scope does not require approval again at every step. Planning is finished when it passes its completion checks, not when a document exists: the original sources are reflected in the plan, the detail is concrete enough that the implementer does not have to guess consequential behavior, and every unknown has a disposition. Listing open questions is not a pass. Starting implementation additionally needs a scope decision and ready prerequisites.
 
-Compact planning is the default for bounded, reversible low-risk work with a clear outcome, including corrections and small additions using established contracts. Record the expected result, paths, steps and checks in the work document, review them and proceed; no separate exception justification or planning-review log is needed. Work that no existing work document covers gets a new work document before its first edit, even when one session finishes it. Public contract, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require detailed planning for the affected scope. See [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
+Detailed planning is the default. A new feature, or any new or changed requirement, goes through the stages, and each stage it reaches produces its documents for that unit of work. Public contract, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects also require detailed planning for the affected scope. Compact planning is only for one bounded correction of behavior that is already established. For it, record the expected result, paths, steps and checks in the work document, review them and proceed; no separate exception justification or planning-review log is needed. A correction that no existing work document covers gets a new work document before its first edit, even when one session finishes it. See [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
 
 **Models suited to the work.** Definition, analysis, design, planning, decisions and verification judgments use the strongest suitable model currently available. Implementation models vary with difficulty and failure impact; analysis or design judgments discovered during development return to a strong model. Concrete models are selected from the execution environment using current evidence, respecting explicit model pins and usage constraints. Where a project designates the models each tier may use, selection stays within that roster. See [model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation).
 
@@ -137,11 +133,11 @@ Write documents around the decisions in force. State the decided outcome, scope 
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
-Independently managed requirements and shared designs or contracts have their own linked documents. For bounded low-risk work, [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change) keeps missing local approach, plan and verification definitions in distinct sections of the work document. Existing owners stay in place and are updated only when their facts change.
+Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. Separately assigned work and shared designs or contracts have their own linked documents. For one bounded correction of established behavior, [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change) keeps missing local approach, plan and verification definitions in distinct sections of the work document. Existing owners stay in place and are updated only when their facts change.
 
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
 
-Documents use project-root-relative paths such as `project-docs/user/user-search.md` as identity, without separate numbering. Preserve paths when titles change; repair incoming links during authorized moves or renames. Relationships come from actual links, not similar names. Identify reviewed or tested versions by their commit/version and path. See [item identity](docs/DATA_MODEL.md#item-identity).
+Documents use project-root-relative paths such as `project-docs/user/user-requirement.md` as identity, without separate numbering. Preserve paths when titles change; repair incoming links during authorized moves or renames. Relationships come from actual links, not similar names. Identify reviewed or tested versions by their commit/version and path. See [item identity](docs/DATA_MODEL.md#item-identity).
 
 ## Example requests
 

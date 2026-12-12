@@ -27,12 +27,14 @@ by business area. In this example, sign-in belongs to account access (`auth/`)
 and user search belongs to user management (`user/`). See the
 [path examples](DATA_MODEL.md#folders-by-area-and-purpose).
 
-An illustrative sign-in trace starts at `project-docs/auth/sign-in.md`.
-It links `auth/sign-in-design.md`, `auth/sign-in-api.md`,
-`auth/sign-in-screen.md` and `auth/sign-in-plan.md` beneath the same document root.
-The plan links independently managed tasks such as `auth/session-token-task.md`
-and `auth/sign-in-ui-task.md`. A search requirement gets a distinct semantic path,
-such as `project-docs/user/user-search.md`, without a sequential ID.
+An illustrative sign-in trace starts at the sign-in section of
+`project-docs/auth/auth-requirement.md`. It links `auth/auth-design.md`,
+`auth/auth-plan.md` and `auth/auth-verification.md` beneath the same document
+root, and separately managed contracts such as `auth/sign-in-api.md`.
+The plan links separately assigned tasks such as `auth/session-token-task.md`
+and `auth/sign-in-ui-task.md`. Search belongs to another area, so its
+requirement is a section of `project-docs/user/user-requirement.md`, without a
+sequential ID.
 Retain the actual project's established paths, IDs and meanings during intake.
 These examples do not create project items or establish evidence.
 
@@ -75,9 +77,10 @@ report or separate review log is needed. Unchanged requirement, design and
 overview files need no edit. Once the work is done, mark the note DONE and
 keep it under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
-A requested help-text addition with supplied wording can use the same compact
-path. A new public export contract triggers detailed planning for that scope.
-The distinction follows consequences and dependencies, not the number of files.
+A new feature or a changed requirement, such as a requested export of search
+results, uses detailed planning and gets its own requirement, design, plan,
+task and verification documents. The distinction is whether the expected
+behavior is already established, not the number of files.
 
 ### Small correction without existing management documents
 

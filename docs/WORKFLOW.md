@@ -271,9 +271,10 @@ the current instructions before the next action relies on them.
      still stands. Until that commit it stays in the handoff notes at the
      [resumption position](DATA_MODEL.md#resumption-state).
    - When work moves, move that position and its reading links.
-   - Mark a finished task DONE and its plan step done, and keep both with
-     their links. [Current state only](DEVELOPMENT_METHOD.md#current-state-only)
-     names what stays.
+   - Mark a finished task DONE in its own document, and keep the document and
+     the plan's link to it.
+     [Current state only](DEVELOPMENT_METHOD.md#current-state-only) names what
+     stays.
    - Reference blockers instead of copying their current state.
 3. Change parent or entry documents only when their own scope, dependencies or
    navigation change. Where one repeats a child's state, next action or result,

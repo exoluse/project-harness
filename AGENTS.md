@@ -94,9 +94,13 @@ ends at the first `## ` heading, to choose the sections for the work.
 Project documents follow the [Information model](docs/DATA_MODEL.md).
 
 - Keep one project overview linking the independently managed items.
+- Give each business area its own requirements, design, plan and verification
+  document, each written when the area's work reaches that stage. Features
+  are sections of them; split out only what is assigned or delivered
+  separately.
 - Identify new documents by their canonical paths, without sequential IDs.
   Keep those paths and referenced anchors stable; repair links after authorized moves.
-- Give each item one owning Markdown file. Keep each fact in one owning
+- Give each item one owning document. Keep each fact in one owning
   document, and link to it elsewhere instead of copying it.
 - Keep an anchor that other documents link to, or repair those links in the
   same change.
@@ -110,10 +114,12 @@ product files, original evidence and tool-internal files keep their formats.
 ## Development method
 
 Work moves through waterfall stages, revised as needed, under the
-[stage contract](docs/DEVELOPMENT_METHOD.md#stage-contract). Use compact
-planning for bounded, reversible work with a clear outcome. Apply the
-[detailed planning triggers](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth)
-to the affected scope. A plan is complete only when its completion checks
+[stage contract](docs/DEVELOPMENT_METHOD.md#stage-contract). Plan in detail
+by default, so each stage the work reaches produces its documents for that
+unit of work. Use compact planning only for one bounded correction of behavior
+that is already established, under
+[planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
+A plan is complete only when its completion checks
 pass; listing consequential unknowns is not a pass.
 
 Keep the planned goal, requirements, contracts and checks fixed during

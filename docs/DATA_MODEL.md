@@ -16,7 +16,7 @@ does not apply is not required reading.
 |---|---|
 | Create, name or rename a project document | [Identity scope](#identity-scope), [Item identity](#item-identity), [Document paths](#document-paths), [Path checks](#path-checks-and-verification-reuse), [Document validation](#document-validation) |
 | Decide whether something is a separate item | [Item boundaries](#independent-items-and-supporting-detail) |
-| Document bounded low-risk work | [Minimum documentation for a small change](#minimum-documentation-for-a-small-change) |
+| Document one bounded correction of established behavior | [Minimum documentation for a small change](#minimum-documentation-for-a-small-change) |
 | Write or update an overview, plan or task | [Document organization](#document-organization), [Plans and tasks](#plans-and-tasks), [Summary ownership and updates](#summary-ownership-and-updates) |
 | Record or follow up an unresolved question | [Open items](#open-items) |
 | Resume work that spans sessions, or record where it stands | [Resumption state](#resumption-state) |
@@ -86,11 +86,15 @@ project conventions. Feature/work units remain logical groups
 in the overview and relationships between items regardless of physical layout.
 A project with several such units must not default to a single accumulating
 file for each document type.
-Each requirement owns its requirement file and links the separate design, plan,
-task and verification owners needed at the requested stage. Shared definitions
-or work keep one owning file linked by all covered requirements. Create files
-when their stage/output is needed, not as placeholders for future stages.
-Bounded low-risk work follows the
+Each business area has one requirements document, one design document, one
+plan and one verification document. Create each when the area's work reaches
+that stage, not as a placeholder for a later stage; the verification document
+starts when its checks are first planned. Features of the area are sections of
+those documents, each with its own anchor, not separate files. Give a feature,
+task, contract or check its own file only when it is assigned or delivered
+separately, under [related work](#related-work-and-supporting-detail). Shared
+definitions or work keep one owning file linked by all covered areas.
+Only one bounded correction of established behavior follows the
 [compact documentation](#minimum-documentation-for-a-small-change) exception.
 
 The overview holds the objective, shared project context, links to shared
@@ -235,7 +239,7 @@ meanings where they differ.
 Keep decisions that outlast the work in a design or specification owner. These
 include contracts, data rules and state transitions; the plan links them. Where
 an established plan already holds them, keep them in their own sections. When
-the plan's work ends, the plan stays, marked complete, under
+the plan's work ends, the plan stays, with its work marked finished, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 A task is a concrete output that the actual work assigns and completes as a
@@ -441,7 +445,7 @@ and [verification](WORKFLOW.md#verification-and-completion).
 
 **Canonical identity.** Identify a document by its project-root-relative path,
 including filename and extension. Use forward slashes, for example
-`project-docs/user/user-search.md`. The project overview records the document
+`project-docs/user/user-requirement.md`. The project overview records the document
 root and folder conventions. Shorten a displayed path relative to that root
 only when its context is unambiguous.
 
@@ -449,7 +453,7 @@ Each independently managed item has one owning document under
 [item boundaries](#independent-items-and-supporting-detail).
 A collection or compact work document may own supporting sections.
 Identify a referenced section by its owning path and stable fragment, such as
-`project-docs/user/user-search.md#acceptance`.
+`project-docs/user/user-requirement.md#user-search`.
 Use heading anchors or explicit HTML anchors; no separate sequence or item-ID
 registry is required.
 
@@ -504,8 +508,8 @@ A requested migration of existing records has its own scope and reference checks
 
 Name new ordinary Markdown documents by their enduring subject, without a
 sequential prefix: `<document-root>/<area-or-purpose>/<subject>.md`.
-For example, use `project-docs/user/user-search.md` for a search requirement
-and `project-docs/user/user-search-design.md` for its separately managed design.
+For example, use `project-docs/user/user-requirement.md` for the user area's
+requirements and `project-docs/user/user-design.md` for its design.
 A root overview can be `project-docs/overview.md`.
 
 Use lowercase ASCII words separated by hyphens for new ordinary names.
@@ -517,7 +521,7 @@ Write the full title, in any language, in the body.
 
 Within the [owning folder](#folders-by-area-and-purpose), distinguish
 independently managed outputs by subject and role in their filenames, such as
-`user-search-plan.md` and `user-search-api-task.md`.
+`user-plan.md` and `user-search-api-task.md`.
 Do not combine independently managed requirements, designs, tasks or verification
 merely because their paths share a feature name.
 Apply [item boundaries](#independent-items-and-supporting-detail), including
@@ -536,20 +540,22 @@ Existing kind-based folders remain valid; do not migrate them automatically.
 |---|---|
 | Project overview | `overview.md` |
 | Area overview | `user/overview.md` |
-| Requirement | `user/user-search.md` |
+| Area requirements | `user/user-requirement.md` |
+| Area design | `user/user-design.md` |
+| Area plan | `user/user-plan.md` |
+| Area verification | `user/user-verification.md` |
 | Separately managed acceptance criteria | `user/user-search-acceptance.md` |
-| Design | `user/user-search-design.md` |
 | API contract | `user/user-search-api.md` |
 | Screen specification | `user/user-search-screen.md` |
-| Plan | `user/user-search-plan.md` |
-| Separately managed tasks | `user/user-search-api-task.md`, `user/user-search-ui-task.md` |
-| Verification | `user/user-search-verification.md` |
+| Separately assigned tasks | `user/user-search-api-task.md`, `user/user-search-ui-task.md` |
 | Open question | `user/search-permission-question.md` |
 | Shared architecture | `shared/access-control-design.md` |
 | Research, guides, reviews and reports | An enduring subject name in its owning area or a recorded purpose folder |
 
-These paths illustrate placement, not required deliverables or one file per role.
-Create files only when their independently managed outputs are needed.
+Every area gets the four area documents, each when its work reaches that stage
+under [document organization](#document-organization). The other rows
+illustrate placement; create those files only when their independently managed
+outputs are needed.
 Another requirement or task needs its own meaningful subject or output name,
 not an incremented suffix. Feature relationships may span folders through links.
 
@@ -620,8 +626,10 @@ Unresolved ownership or ambiguous required references block affected integration
 
 Requirements are the primary basis for separating product scope. Establish
 what must be satisfied, then organize the design, work and verification needed
-to satisfy it. Each independently managed requirement owns one canonical file;
-other independently managed items retain their appropriate types and owning
+to satisfy it. Each requirement is a section of its business area's
+requirements document, with its own anchor. A requirement owns a canonical
+file of its own only when it is assigned or delivered separately; other
+independently managed items retain their appropriate types and owning
 files under [document paths](#document-paths).
 
 ### Requirement boundaries
@@ -654,12 +662,13 @@ change to the requirement or acceptance criteria.
 
 Designs, plans, tasks, changes and verification reference the requirements
 they cover. These relationships may be many-to-many. A shared design or check
-has one owning definition linked to all relevant requirements. Preserve separate
-requirement, design, plan, task and verification files under
-[document organization](#document-organization), reusing shared definitions
-without creating a copy for every requirement.
+has one owning definition linked to all relevant requirements. Keep each
+area's requirements, design, plan and verification in their separate files
+under [document organization](#document-organization), reusing shared
+definitions without creating a copy for every requirement.
 
-Give related work a separate owning file when the actual work needs any of these:
+Beyond those four area documents, give related work a separate owning file
+when the actual work needs any of these:
 
 - a separately assigned or delivered output;
 - its own completion/decision status;
@@ -684,14 +693,14 @@ when separately managed; requirements do not replace every other identity.
 
 | Situation | Required treatment |
 |---|---|
-| Login and search have distinct requirements, even with the same owner | Separate requirement files; the overview groups them by feature. |
+| Login and search have distinct requirements, even with the same owner | Separate requirement sections, each in its own area's requirements document; the overview lists the areas. |
 | Search results must be exportable as a file in addition to being searchable | A separate export requirement linked to the search requirement and relevant work. |
 | An empty search result must display a count of zero | A condition/acceptance detail in the search requirement, unless separately managed acceptance requires an acceptance-criterion item. |
 | One requirement has input examples, rationale and parent-specific acceptance details | Sections of that requirement; no new file or identity for each explanation. |
 | A fix restores the specified search count, or a regression test checks it | Reference the existing search requirement from the change/work and checks; no new requirement solely for the fix or test. |
 | An acceptance criterion is separately tracked with its own disposition | Its own acceptance-criterion file, linked to the parent requirement. |
 | A backend plan includes tasks managed as separate outputs | Each task has its own file under the project path convention; the plan contains links and sequence/dependency information. |
-| Several plans cover the same requirement | Reference the same owning requirement file rather than copy its definition. |
+| Several plans cover the same requirement | Reference the same owning requirement section rather than copy its definition. |
 | A small correction restores an existing requirement | Reuse the requirement's linked files and put changed detail in its owners. Keep change trace in the work note only while the change is in progress; the commit message carries the results. |
 | A bounded correction has no management definitions to reuse | Under the conditions below, one work document can own the correction's missing definitions and serve as its overview. |
 
