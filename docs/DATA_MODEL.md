@@ -90,10 +90,12 @@ Each business area has one requirements document, one design document, one
 plan and one verification document. Create each when the area's work reaches
 that stage, not as a placeholder for a later stage; the verification document
 starts when its checks are first planned. Features of the area are sections of
-those documents, each with its own anchor, not separate files. Give a feature,
-task, contract or check its own file only when it is assigned or delivered
-separately, under [related work](#related-work-and-supporting-detail). Shared
-definitions or work keep one owning file linked by all covered areas.
+those documents, each with its own anchor, not separate files. Where part of
+an area's work has a separate plan, such as its frontend and its backend or a
+later phase, give each such plan its own file. Give a feature, task, contract
+or check its own file only when it is assigned or delivered separately, under
+[related work](#related-work-and-supporting-detail). Shared definitions or
+work keep one owning file linked by all covered areas.
 Only one bounded correction of established behavior follows the
 [compact documentation](#minimum-documentation-for-a-small-change) exception.
 
@@ -543,6 +545,7 @@ Existing kind-based folders remain valid; do not migrate them automatically.
 | Area requirements | `user/user-requirement.md` |
 | Area design | `user/user-design.md` |
 | Area plan | `user/user-plan.md` |
+| Separately planned parts of an area | `user/user-frontend-plan.md`, `user/user-backend-plan.md` |
 | Area verification | `user/user-verification.md` |
 | Separately managed acceptance criteria | `user/user-search-acceptance.md` |
 | API contract | `user/user-search-api.md` |
@@ -670,6 +673,7 @@ definitions without creating a copy for every requirement.
 Beyond those four area documents, give related work a separate owning file
 when the actual work needs any of these:
 
+- a separate plan for part of the area's work;
 - a separately assigned or delivered output;
 - its own completion/decision status;
 - a shared definition maintained across requirements.

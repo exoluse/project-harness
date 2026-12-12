@@ -96,8 +96,8 @@ Project documents follow the [Information model](docs/DATA_MODEL.md).
 - Keep one project overview linking the independently managed items.
 - Give each business area its own requirements, design, plan and verification
   document, each written when the area's work reaches that stage. Features
-  are sections of them; split out only what is assigned or delivered
-  separately.
+  are sections of them; split out only what is planned, assigned or
+  delivered separately.
 - Identify new documents by their canonical paths, without sequential IDs.
   Keep those paths and referenced anchors stable; repair links after authorized moves.
 - Give each item one owning document. Keep each fact in one owning

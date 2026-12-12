@@ -133,7 +133,7 @@ Write documents around the decisions in force. State the decided outcome, scope 
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
-Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. Separately assigned work and shared designs or contracts have their own linked documents. For one bounded correction of established behavior, [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change) keeps missing local approach, plan and verification definitions in distinct sections of the work document. Existing owners stay in place and are updated only when their facts change.
+Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. Where part of an area's work has a separate plan, such as its frontend and its backend, each such plan has its own file. Separately assigned work and shared designs or contracts have their own linked documents. For one bounded correction of established behavior, [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change) keeps missing local approach, plan and verification definitions in distinct sections of the work document. Existing owners stay in place and are updated only when their facts change.
 
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
 
