@@ -117,7 +117,7 @@ product files, original evidence and tool-internal files keep their formats.
 Work moves through waterfall stages, revised as needed, under the
 [stage contract](docs/DEVELOPMENT_METHOD.md#stage-contract). Plan in detail
 by default, so each stage the work reaches produces its documents for that
-unit of work. Use compact planning only for one bounded correction of behavior
+business area. Use compact planning only for one bounded correction of behavior
 that is already established, under
 [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
 Write the documents as the work reaches each stage. Never implement first

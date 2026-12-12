@@ -82,31 +82,32 @@ Other records take their content from the rules that own them:
 Use a project overview for shared context and navigation, with independently
 scoped documents grouped by [area and purpose](#folders-by-area-and-purpose).
 The agent records the document root and folder mapping, reusing established
-project conventions. Feature/work units remain logical groups
-in the overview and relationships between items regardless of physical layout.
-A project with several such units must not default to a single accumulating
-file for each document type.
+project conventions. Business areas are the units the overview lists. A
+project with several areas must not keep one accumulating file per document
+type for the whole project; each area has its own.
 Each business area has one requirements document, one design document, one
 plan and one verification document. Create each when the area's work reaches
 that stage, not as a placeholder for a later stage; the verification document
 starts when its checks are first planned. Features of the area are sections of
-those documents, each with its own anchor, not separate files. Where part of
-an area's work has a separate plan, such as its frontend and its backend or a
-later phase, give each such plan its own file. Give a feature, task, contract
-or check its own file only when it is assigned or delivered separately, under
-[related work](#related-work-and-supporting-detail). Shared definitions or
-work keep one owning file linked by all covered areas.
+those documents, each with its own anchor, not separate files. A feature added
+to the area later adds sections to the same documents. Give a plan, task,
+contract or check its own file only when it is planned, assigned or delivered
+separately, under [related work](#related-work-and-supporting-detail). For
+example, an area whose frontend and backend are planned separately has one
+plan file for each. Shared definitions or work keep one owning file linked by
+all covered areas.
 Only one bounded correction of established behavior follows the
 [compact documentation](#minimum-documentation-for-a-small-change) exception.
 
 The overview holds the objective, shared project context, links to shared
-requirements and architecture, baseline, resumption links and an index of units.
+requirements and architecture, baseline, resumption links and an index of
+business areas.
 It also records document paths, folder conventions and shared ownership
 boundaries. It records the
 [project conventions](#suggested-information) once they are decided or
 observed, and states an undecided convention as such. It links the project
 entry for the stack and check commands.
-Each index entry states its scope and material dependencies and links the unit's
+Each index entry states its scope and material dependencies and links the area's
 owning documents. Follow those links for current status under
 [summary ownership](#summary-ownership-and-updates).
 
@@ -127,15 +128,17 @@ Write each document so its next reader can scan it:
 - A plan or task should let its next writer find scope, next action and checks
   in one reading.
 
-Every unit links back to its overview and applicable shared specifications.
+Every area document links back to its overview and applicable shared specifications.
 Connect requirements and acceptance criteria to the covering design, planned
 work and planned checks. Use descriptive file or section links, optionally
 in a compact trace table.
 Links may be many-to-many: several plans can implement one requirement, and a
-shared design can support several features. State cross-unit dependencies and
+shared design can support several features. State cross-area dependencies and
 the relevant input versions.
 
-When adding a new unit, add its index entry and relevant dependency links.
+When adding a new area, add its index entry and relevant dependency links.
+Adding a feature to an existing area changes the overview only where that
+area's scope line changes.
 When scope changes, update the owning detail, affected links and overview
 summary, keeping the decisions and evidence that still apply. New work uses
 these boundaries even when earlier work lives in a large file; reference that
@@ -524,8 +527,8 @@ Write the full title, in any language, in the body.
 Within the [owning folder](#folders-by-area-and-purpose), distinguish
 independently managed outputs by subject and role in their filenames, such as
 `user-plan.md` and `user-search-api-task.md`.
-Do not combine independently managed requirements, designs, tasks or verification
-merely because their paths share a feature name.
+Do not combine separately planned, assigned or delivered outputs merely
+because their paths share a name.
 Apply [item boundaries](#independent-items-and-supporting-detail), including
 [compact documentation](#minimum-documentation-for-a-small-change).
 
@@ -559,8 +562,8 @@ Every area gets the four area documents, each when its work reaches that stage
 under [document organization](#document-organization). The other rows
 illustrate placement; create those files only when their independently managed
 outputs are needed.
-Another requirement or task needs its own meaningful subject or output name,
-not an incremented suffix. Feature relationships may span folders through links.
+A separately managed output needs its own meaningful subject or output name,
+not an incremented suffix. Relationships may span area folders through links.
 
 Choose and record a new area or purpose folder within authorized work when needed.
 The agent makes routine placement choices without asking the user to classify each document.
@@ -674,9 +677,14 @@ Beyond those four area documents, give related work a separate owning file
 when the actual work needs any of these:
 
 - a separate plan for part of the area's work;
-- a separately assigned or delivered output;
-- its own completion/decision status;
-- a shared definition maintained across requirements.
+- an output assigned to another writer or delivered separately;
+- a shared definition maintained across areas.
+
+These are the only grounds; [document organization](#document-organization)
+and the policy summary state the same three as planned, assigned or delivered
+separately. A task the area's own plan carries keeps its state as an entry in
+that plan. A feature added later, or work that merely has its own completion
+state, adds sections to the area's documents and gets no file of its own.
 
 Keep implementation steps and supporting explanations in their owning item.
 Merely being able to assign a step to someone else, run a test separately or
@@ -714,14 +722,19 @@ separately managed items inside a single growing document.
 
 ### Minimum documentation for a small change
 
-For [compact work](DEVELOPMENT_METHOD.md#choosing-planning-depth), use the
-existing owning work document and link applicable requirements and contracts.
+Record a [compact](DEVELOPMENT_METHOD.md#choosing-planning-depth) correction
+as a section of the plan of the business area whose behavior it restores, and
+link the applicable requirements and contracts. That section is the
+correction's work note. Where the area has no plan yet, create the area's plan
+to hold it, in the area's folder. Do not create a folder or a file named after
+the correction. Where the project has no documents at all, the conditions further
+below apply instead.
 Update another owning definition only when its facts or instructions change.
 
-Missing local approach, plan and verification definitions may live in sections
-of that work document. Keep planned checks separate from failures that still
-stand; passing results go to the commit message.
-Do not create separate design, plan or verification files solely to fill those roles.
+The note holds the correction's local approach, steps and planned checks. A
+check worth keeping and a failure that still stands go to the area's
+verification document; passing results go to the commit message.
+Do not create the area's other documents solely for the correction.
 An independently managed requirement or shared definition still has its own
 owner under [item boundaries](#independent-items-and-supporting-detail).
 Existing owners and required contractual files retain their roles.
@@ -734,10 +747,9 @@ before and during the work. Keep it once the work is done, marked DONE, under
 verification records instead of copying them. Task declarations still apply;
 references to existing instructions satisfy them.
 
-Compact work that no existing work document covers gets a new work document
-before its first edit, even when one session finishes it. Stating the note in
-the session does not replace that document. It is a standalone item that
-holds its own [position](#resumption-state).
+Write the note before the correction's first product edit, even when one
+session finishes it. Stating the note in the session does not replace it. The
+plan that holds the note holds its [position](#resumption-state).
 
 Reuse the overview and its folder/path conventions where they exist.
 If no management records exist to reuse, one work document may also serve as

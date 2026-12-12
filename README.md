@@ -105,7 +105,7 @@ The agent handles routine choices as it goes. You decide which work to authorize
 
 **Before implementation.** A request to build a product lets the agent investigate, establish the project overview and write the stage documents. The agent checks for gaps, contradictions, dependencies, feasibility and test coverage. A planning-only request ends with the plan and findings. For implementation, the agent presents the plan and key decisions and waits for [your explicit approval](docs/APPROVALS.md#implementation-plan-approval) unless you have already approved that scope.
 
-Detailed planning is the default for each business area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks in the work document, creating one even for a single session if needed. The [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still requires approval before implementation.
+Detailed planning is the default for each business area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks as a section of that area's plan before the first product edit, even when one session finishes it. The [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still requires approval before implementation.
 
 [Implementation starts](docs/WORKFLOW.md#when-implementation-starts) as soon as the agent calls a tool or assigns a subagent to create a product asset, even outside the checkout. For example, researching game art styles is preparation. Commissioning a character or stage background for the game must wait. This is an instruction to agents. The harness cannot block a tool call.
 
@@ -131,7 +131,7 @@ Write documents around the decisions in force. State the decided outcome, scope 
 
 | Document | What you can learn |
 |---|---|
-| Project overview | Overall goals, shared conventions, item index and links to current owning work |
+| Project overview | Overall goals, shared conventions, area index and links to current owning work |
 | Requirements | Customer outcomes and the conditions for satisfying them |
 | Design | How screens, APIs and data behave and connect |
 | Plan | Implementation order, dependencies, verification methods, completion criteria and the current resumption point for work spanning sessions; finished work stays, marked done, and the contracts it uses stay in the design |
@@ -139,7 +139,7 @@ Write documents around the decisions in force. State the decided outcome, scope 
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
-Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. Where part of an area's work has a separate plan, such as its frontend and its backend, each such plan has its own file. Separately assigned work and shared designs or contracts have their own linked documents. For one bounded correction of established behavior, [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change) keeps missing local approach, plan and verification definitions in distinct sections of the work document. Existing owners stay in place and are updated only when their facts change.
+Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. A feature added later adds sections to the same documents. A separate file is made only for what is planned, assigned or delivered separately: for example, an area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. One bounded correction of established behavior is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change); no folder or file named after the correction is made. Existing owners stay in place and are updated only when their facts change.
 
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
 

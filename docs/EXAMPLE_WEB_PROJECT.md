@@ -26,9 +26,8 @@ and product documents, then writes:
 | Remaining-work plan | Actual gaps, tasks, dependencies, alternatives, risks and links to planned checks. |
 | Verification | Scenarios, inputs, expected results, methods, environments and responsible work. |
 
-Each information type can have several independently managed documents.
-The overview groups each feature's links to requirements, designs, plans,
-tasks and verification.
+Each business area has its own requirements, design, plan and verification
+documents. The overview lists the areas and links those documents.
 When the project has no established layout, organize files under `project-docs/`
 by business area. In this example, sign-in belongs to account access (`auth/`)
 and user search belongs to user management (`user/`). See the
@@ -64,10 +63,10 @@ The requirement says to display that total even when pagination returns fewer
 rows. The formatter currently substitutes one for zero.
 These inputs define a bounded display correction using established contracts.
 
-Use the existing task and linked definitions. If its local approach or check
-record has no owner yet, keep that content in the task under
+Write the correction as a section of the user area's plan and link the
+existing definitions, under
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
-A short work note can contain:
+That short work note can contain:
 
 | Content | Example |
 |---|---|

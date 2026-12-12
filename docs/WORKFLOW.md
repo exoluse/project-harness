@@ -123,7 +123,7 @@ stay with their owners and are linked.
 | BLOCKED | Work cannot start or continue until a named prerequisite, input or decision arrives, including a pause. Link where the blocker is recorded; a parent-specific question may stay in the task under [open items](DATA_MODEL.md#open-items). |
 | IMPLEMENTED | The task's changes are made, but its completion checks have not all run. Link what keeps a check from running. |
 | DONE | The task's declared completion checks passed on an identified version. Uncommitted work counts once it is [identified](#reproducible-evidence); DONE does not wait for a commit. |
-| CANCELLED | An actual owner decision cancelled the task or excluded it from scope. The plan, or the overview for a standalone task, records that decision. |
+| CANCELLED | An actual owner decision cancelled the task or excluded it from scope. The plan or work note that holds the task records that decision. |
 
 DONE covers only the task's own completion checks. It does not establish a
 plan's outcome, another verification kind, acceptance or closure. A failed
@@ -634,8 +634,10 @@ progress from titles, labels or file counts alone.
 3. Start from the [project overview](DATA_MODEL.md#document-organization) and
    applicable [area overviews](DATA_MODEL.md#area-overviews), then read the
    owning requirement, design, plan, task, verification and open-item records
-   for the scope. Take finished work and passed checks from the commit messages
-   since the scope's baseline. Read designated
+   for the scope. Take finished work from the task states those records
+   show, which keep DONE and CANCELLED tasks. Take passed checks from the
+   commit messages since the scope's baseline, or from the handoff notes at
+   the position while the work is uncommitted. Read designated
    [external tracker](DATA_MODEL.md#external-work-trackers) state where it
    owns work status. If the tracker is unreachable, report that state as
    unknown rather than reusing a Markdown copy.
@@ -654,8 +656,8 @@ coverage judgments.
 |---|---|
 | Basis | Scope, overview version/commit, date, dirty work, records read and records not read or not resolvable. |
 | Stage summary | Derive the current stage and active work from owning records reached through the overview. Identify stale copied summaries as discrepancies. |
-| Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus the remaining tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the commit messages. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
-| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning no unfinished task and the finished work shown in version history; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
+| Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus its tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the commit messages. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
+| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning every task is DONE or CANCELLED in its plan or task document, committed or not; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
 | Gaps and discrepancies | Requirements without covering design or work. Work, contracts or verification missing their requirement/source trace under the item-boundary rules. Unresolved paths, section links, retained IDs or tracker references. Summaries that contradict owning records. Evidence whose subject version predates later changes to that subject. Open items past their needed-by point. |
 | Blockers and next action | Real blockers under the [open-item lifecycle](#open-item-lifecycle), affected scope, and the next action for each. |
 
