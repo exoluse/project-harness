@@ -6,10 +6,10 @@ tool check cannot create them.
 
 ## Who decides and who checks
 
-The owner decides the implementation scope through a sufficiently concrete
-direct request or a response to a proposal. The agent checks that each work
-item remains covered. It makes choices within that authority, including explicitly delegated
-judgment, without inventing an owner decision.
+The user with authority over the work decides which parts of a checked
+implementation plan may proceed. The agent writes and checks the plan,
+confirms coverage for each item and exercises judgment within those limits.
+It cannot approve its own plan or infer permission from delegated judgment.
 
 ### Decision requests and delegated judgment
 
@@ -19,7 +19,7 @@ Before asking the owner, distinguish the choice from the authority needed to mak
 |---|---|
 | A commitment outside existing authority under the [material-change criteria](#material-changes) | Present the uncovered effect and obtain the owner's decision. |
 | Judgment explicitly delegated for a stated subject and limits | Choose within those limits and record the choice and rationale where it belongs. |
-| Routine implementation or work ordering within established commitments | Choose and proceed; update affected instructions without another approval. |
+| Routine implementation or work ordering within an approved plan | Choose and proceed when ready. Update affected instructions without another approval. |
 
 Record that the owner delegated judgment with the owning scope decision. State
 the subject, allowed choices or constraints, exclusions and conditions for asking
@@ -34,31 +34,35 @@ human decisions required by [high-risk controls](../AGENTS.md#high-risk-and-exte
 
 ## Preparing and recording one decision
 
-A [clear implementation request](#clear-implementation-requests) supplies the
-decision without a prior agent proposal. Establish the outcome and acceptance
-criteria, affected components/paths/actions, data effects, exclusions,
-feasibility, alternatives, material risk, dependencies, uncertainties and
-verification. Identify the concrete scope by a stable
-document version, commit or dated reference. Scale detail to the work and link
-existing definitions. Present a proposal for a decision only where the current
-request and existing decisions do not already cover the concrete action.
+Establish the outcome, acceptance criteria, affected components, paths and
+actions, data effects and exclusions. Assess feasibility, alternatives,
+material risk, dependencies, uncertainties and verification. Identify the
+concrete scope by a stable document version, commit or dated reference.
+Scale detail to the work and link existing definitions. Ask only for
+decisions still needed.
 
 Keep the scope, constraints and resulting decisions in their owning sections.
 Routine decisions need no account of the request or conversation that produced them.
-No transcript, message ID, chat link or request-origin note is required in
-documents or commit messages.
 Keep technical rationale only when needed to apply or verify the decision.
 Never invent a request, consent, dates or signatures.
 Required approval and acceptance evidence still follows
 [Security](SECURITY.md#five-high-risk-boundaries).
 
-An explicit proceed response covers the unchanged presented implementation and
-verification. One decision can cover multiple plans/tasks. One item can equally
-carry several decisions taken at different times. Record each against the
-sub-scope it covers under [what the task declares](DATA_MODEL.md#what-the-task-declares)
-rather than restating the item's overall mode. A supplied document,
-issue or exploratory request alone is not approval of an unreviewed change.
-Clarify only what remains ambiguous or materially undecided.
+Record implementation approval once in the owning plan or compact work
+document. Where an [existing system](DATA_MODEL.md#external-work-trackers)
+owns the decision, reference its item and version. Link a shared decision
+from the items it covers. Capture these details before relying on approval.
+
+- Identify who approved implementation and how the decision was established.
+  Examples include a direct user response in an identifiable plan review
+  and a verified decision in an existing tracker.
+- Identify the reviewed plan versions and paths or sections, including
+  relevant linked commitments.
+- State the authorized scope, exclusions and conditions.
+
+Use ordinary prose or links. No transcript, message ID, chat link or separate
+approval log is required. Keep the decision distinct from the agent's check
+results and the item's [execution mode](DATA_MODEL.md#what-the-task-declares).
 
 ## Clear implementation requests
 
@@ -72,14 +76,45 @@ Treat a direct implementation/fix request as clear when all of these hold:
   requiring a material choice outside the agent's established authority or
   [delegated judgment](#decision-requests-and-delegated-judgment).
 
-Clarity establishes intent and scope, not execution readiness. Check real
-dependencies, ownership and required external permissions separately.
+A clear request settles the requested outcome and bounds. Record them on
+the [owning item](DATA_MODEL.md#what-the-task-declares). For permission to
+implement, apply [plan approval](#implementation-plan-approval).
 
 The user need not supply exact files, algorithms or test commands. Investigate
-technical unknowns and choose routine details within scope. If a condition is
-unresolved, ask only about the missing outcome, boundary or material choice;
-continue independent authorized work. Do not require a fixed prompt template
-or a second proceed response merely to restate a clear request.
+technical unknowns and choose routine details within scope. Clarify missing
+outcomes, boundaries or material choices. Continue independent authorized work.
+
+## Implementation plan approval
+
+Before [implementation](WORKFLOW.md#when-implementation-starts), establish
+which scope already has explicit user approval. This applies equally to a
+[compact plan](DEVELOPMENT_METHOD.md#choosing-planning-depth).
+For any scope that still needs approval, follow these steps.
+
+1. Finish the [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready)
+   for the proposed scope. Resolve consequential gaps before seeking approval.
+2. Show the user the checked plan or link its reviewable version. Summarize
+   the proposed scope, key decisions and tradeoffs, dependencies, risks,
+   outstanding prerequisites and planned verification.
+3. Ask the user to authorize implementation of the proposed scope. Wait for an
+   explicit decision. While waiting, stay within authorized preparation
+   and independent work already covered.
+4. [Record the decision](#preparing-and-recording-one-decision) before
+   starting covered work. Check [readiness](#coverage-and-currentness)
+   separately.
+
+A user who has reviewed an existing checked plan can authorize its
+implementation in the request itself. An explicit instruction to implement
+that version and scope suffices when the reference is unambiguous in context.
+Record and reuse the decision without another presentation or confirmation.
+No special wording is required. Merely naming or supplying a plan, agreeing
+on requirements, silence or advance permission for an unseen plan cannot
+establish approval.
+
+One decision may cover several identified plans or areas, or only part of
+one plan. Apply it only to the parts actually approved. Include shared and
+integration work only where covered. An approved part can start independently
+when its inputs are ready. Hold work that depends on an unapproved change.
 
 ## Material changes
 
@@ -95,42 +130,53 @@ covered by that decision in any of these areas:
 - Assumptions or risks whose change invalidates the basis of the prior decision.
 
 File count, code size, task splitting and implementation difficulty alone do
-not make a change material. If the current request explicitly authorizes the
-new effect, reuse it as the decision rather than asking again. Otherwise prepare
-the before/after effect and obtain the owner's decision for affected work.
-Specific high-risk/external controls still apply. Where impact is uncertain,
-investigate first; clarify before performing the potentially uncovered effect.
+not make a change material. Investigate uncertain impact before acting.
+For a material change, pause affected work and its dependents. Follow the
+[change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation) to update
+and recheck the affected definitions. Present the before/after effects and
+obtain [approval of the revised scope](#implementation-plan-approval).
+Reuse a decision that already covers that specific revision. Preserve
+unaffected approvals and continue independent ready work.
+Specific high-risk and external controls still apply.
 
 | Situation | Assessment and action |
 |---|---|
-| Fix the identified calculation defect to match an existing expected result | Clear fix request; locate the implementation, make covered edits and verify the result. |
-| Split an internal function while fixing that defect, preserving interfaces and accepted behavior | Routine implementation detail within scope; no renewed decision. |
+| Restore an established calculation result | Use an existing approval covering the correction or present a checked compact plan if eligible. |
+| Split an internal function or add regression tests while making that approved correction | Choose within the approved scope while preserving contracts and checks. |
 | "Improve this" without a target outcome or usable context | Investigate what can be established and clarify the missing outcome before selecting one. |
 | Change an API response format consumed by other systems during an internal fix | Material if compatibility change is not covered; present the effect and obtain a decision. |
 | Add a paid service or send user data to a new provider | Check spending, data and external permissions; obtain any uncovered decision before the effect. |
-| User explicitly requests a defined response-format migration | Use that request for the covered migration; assess dependencies and required controls without repeating approval. |
+| User requests a defined response-format migration | Use the specified outcome to revise the plan. Confirm approval covers the checked migration plan before implementing it. |
 
 ## Coverage and currentness
 
-Before covered work begins, assess the actual outcome, actions, paths/data,
-risk, constraints and checks against the decision. Confirm dependencies,
+Before starting or resuming work, compare its outcome, actions, paths, data,
+risks, constraints and checks with the decision in force. Confirm dependencies,
 ownership and required external permissions.
 
-Record only what the assessment finds missing, as blockers or open questions
-in the owning plan or task. A passed assessment needs no record; the commit
-message can state its basis. Before a selected item starts or resumes, check
-for changes and item-specific dependencies or blockers. Changed inputs, failed
-checks, ownership conflicts or unavailable permissions reopen the affected
-assessment; an old ready label does not establish readiness.
+For implementation, confirm the applicable planning checks passed and
+[approval](#implementation-plan-approval) covers the selected work.
+Trace the recorded decision to the user's actual authorization. Compare the
+reviewed version with current inputs and check for later changes or withdrawals.
+A label, handoff summary or earlier product request alone cannot establish
+coverage. If the basis is missing, contradictory or unreliable, hold affected
+implementation. Recover the basis or ask the user about just the uncertain part.
+
+Record only what the readiness assessment finds missing, as blockers or open
+questions in the owning plan or task. A passed assessment needs no separate
+record. Changed inputs, failed checks, ownership conflicts or unavailable
+permissions reopen the affected assessment. An old ready label cannot
+establish readiness.
 Use [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification) to determine
 which supporting checks remain applicable. Harness policy maintenance uses
 the Git/conversation basis specified in [AGENTS](../AGENTS.md#harness-policy-maintenance).
 
-Routine task splitting, reordering, plan switching, metadata edits and record
-format changes do not create a new decision boundary. Material changes to
-commitments, risk, assumptions, conditions or authority under the
-[material-change criteria](#material-changes) need a prepared delta
-and an actual owner decision before affected implementation.
+Within the approved scope, choose technical methods, split or reorder tasks,
+switch between covered plans, correct ordinary defects and run planned checks
+without further approval. Preserve the agreed requirements, contracts,
+constraints and verification criteria. Assess [material changes](#material-changes)
+by their effects. A new revision or changed record format alone needs no
+new decision.
 
 Record the decision in force in its owner; version history keeps prior
 versions and decisions. Never widen an earlier decision's scope or copy
@@ -164,10 +210,11 @@ work only when it remains authorized and outside the requested stop boundary.
    [coverage and currentness](#coverage-and-currentness).
 5. Before resuming, check the current request, still-valid decisions, changed
    files/environment, dependencies and ownership. Reuse decisions that still
-   cover the work. A clear resume request can itself supply the scope decision;
-   clarify only uncovered scope or material changes. A withdrawn permission is
-   usable again only when the current decision restores it and any required
-   external control is satisfied. The old record alone cannot restore it.
+   cover the work. A request to resume can lift a pause. Confirm
+   [plan approval](#implementation-plan-approval) still covers the work.
+   A withdrawn permission is usable again only when the current decision
+   restores it and any required external control is satisfied. The old
+   record alone cannot restore it.
 
 For example, withdrawing deployment approval blocks further deployment work
 and its dependents, while separately authorized development may continue. A request

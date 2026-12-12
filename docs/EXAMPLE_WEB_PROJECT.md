@@ -4,6 +4,12 @@ This illustrative workflow uses ordinary project documents under
 [AGENTS.md](../AGENTS.md). The decisions and results below are examples, not
 real approvals or verification evidence for this repository.
 
+For a **new web app**, start with the goal, research and project overview.
+Write the area's requirements and design, then its detailed implementation
+plan and verification scenarios. Check the plan and present it with the key
+decisions. Until the user approves, even generating the app skeleton or
+assigning the sign-in screen to another agent must wait.
+
 ## 1. Recover the current specification
 
 The user requests: “Review this existing web app and write requirements, design
@@ -17,7 +23,8 @@ and product documents, then writes:
 |---|---|
 | Requirements | Confirmed outcomes/criteria, observed features, inferred intent and unanswered questions. |
 | Design | Current components, interfaces, data flow and risks, with source/version references. |
-| Remaining-work plan | Actual gaps, tasks, dependencies, alternatives, risk and verification. |
+| Remaining-work plan | Actual gaps, tasks, dependencies, alternatives, risks and links to planned checks. |
+| Verification | Scenarios, inputs, expected results, methods, environments and responsible work. |
 
 Each information type can have several independently managed documents.
 The overview groups each feature's links to requirements, designs, plans,
@@ -38,9 +45,9 @@ sequential ID.
 Retain the actual project's established paths, IDs and meanings during intake.
 These examples do not create project items or establish evidence.
 
-At this planning-only stopping point, record intended checks in the plans.
-Actual results are reported, and go to the commit message, when those checks
-run.
+For this planning-only request, check the plan and report coverage and gaps.
+Stop there. The verification document holds planned checks. Report actual
+results when those checks run and include them in the commit message.
 
 For example, finding pagination code supports “the current implementation has a
 pagination path.” It does not establish that pagination is a confirmed business
@@ -74,21 +81,23 @@ affected consumers. A missing/null total outside that contract needs
 investigation; do not invent a zero fallback.
 Fix the findings, and keep only unresolved ones in this note; no eligibility
 report or separate review log is needed. Unchanged requirement, design and
-overview files need no edit. Once the work is done, mark the note DONE and
-keep it under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
+overview files need no edit. Confirm
+[approval of the compact plan](#2-prepare-one-concrete-implementation-decision)
+before editing the formatter or adding tests. Once the work is done, mark
+the note DONE and keep it under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
-A new feature or a changed requirement, such as a requested export of search
-results, uses detailed planning and gets its own requirement, design, plan,
-task and verification documents. The distinction is whether the expected
-behavior is already established, not the number of files.
+A new feature such as exporting search results uses detailed planning.
+Add sections to the area's requirements, design, plan and verification
+documents. Split out separately managed work under
+[document organization](DATA_MODEL.md#document-organization).
 
 ### Small correction without existing management documents
 
 Consider the same count defect in a repository with code and tests but no
 requirement, design or work documents. The user explicitly requests: "Fix the
 search count showing one for zero results; preserve the existing search API
-and verify zero and nonzero results." This fictional request supplies the
-bounded correction's scope; it does not confirm every existing search behavior.
+and verify zero and nonzero results." This fictional request identifies the
+desired correction. Approval of its implementation plan is still pending.
 
 Inspect the relevant source revision, dirty work, API definition, formatter
 callers and test setup. Establish the intended count behavior from the request
@@ -123,6 +132,8 @@ Project entry links lead to this work document. It is the next session's entry p
   exclusions, ordered edit/check steps and status.
   Plan the compact example's zero, nonzero, paginated-total and applicable
   loading/error checks with the actual runner/environment found in the project.
+  Keep implementation pending until the user approves the checked plan.
+  Record that decision here.
 - **Findings, when needed:** keep unresolved findings and remaining prerequisites
   with the steps and checks. Compare those steps with the request and contract
   before implementation; no separate planning-review record is needed.
@@ -151,10 +162,9 @@ than copying them. An unresolved choice about missing totals blocks completion
 of the affected implementation plan. A missing integration environment can
 remain an execution prerequisite only with the required follow-up recorded.
 
-The scope decision must cover the actual contract change. Expanding planning
-detail alone neither grants that authority nor requires repeating an existing
-valid decision. This variant illustrates when the compact path is insufficient;
-it does not add work to the original display correction.
+Approval of the display correction leaves the new contract outside scope.
+Present the revised, checked plan for the affected work. Unchanged work
+that remains independent and covered can continue.
 
 ### Open-item lifecycle example
 
@@ -193,30 +203,39 @@ test result.
 
 ## 2. Prepare one concrete implementation decision
 
-Consider a clear direct request: “Fix the empty search result count to show
-zero and check non-empty results.” Such a request supplies the scope decision
-under the [clear-request criteria](APPROVALS.md#clear-implementation-requests).
-State its derived scope. Then proceed when prerequisites are ready;
-no second proceed response is needed. A request may instead leave an uncovered material
-choice. In that case, present the concrete proposal, record the authorized
-scope as a decision. No routine request-origin note is needed.
-Do not copy these examples as real decisions.
+The count correction has a [clear goal](APPROVALS.md#clear-implementation-requests).
+Suppose no earlier approval covers it. Show the user the checked plan in
+`project-docs/user/search-count-task.md` at revision `a12bc34`. Highlight the
+formatter change, the unchanged API and the zero, nonzero and pagination
+checks. Wait for [approval](APPROVALS.md#implementation-plan-approval).
+
+Suppose the user reviews that revision and explicitly directs the agent to
+implement it. The work document can now state that the project owner, in the
+review of `a12bc34`, authorized the formatter correction and its regression
+tests, excluding API and storage changes. Check readiness and proceed.
+The same instruction identifying an already reviewed plan in the initial
+request would suffice. Neither case needs another confirmation.
 
 ## 3. Implement across several plans
 
-Within a feature, one plan may group frontend and API task links in sections;
-each separately managed task has its own file. A new production data migration
-or changed acceptance criterion is a material delta with its own applicable
-authority. Task splitting or reordering within scope is not.
+Suppose sign-in now has separate frontend and API plans. The user approves
+only the frontend plan. Work on the screen can start against an existing
+stable contract. The API change waits, as does integration that needs it.
+Finishing the screen cannot authorize either.
 
-When an API task finishes and its UI task comes next, the API task file
-stays, marked DONE, and its commit message carries the actual verification. The plan's
-resumption record points to the UI task. The overview retains its plan link
-without copying either task's status. Apply
-[current-state updates](WORKFLOW.md#updating-current-work-state) so an old
-"awaiting implementation approval" instruction cannot survive as the current
-basis after a covered implementation request. Replace it; version history keeps
-the planning-only decision.
+Alternatively, the user can approve both reviewed plans, their integration
+and a search plan together. Record that decision once and link it from the
+covered items. If the API contract later needs an incompatible change,
+revise the affected requirements, design, plans and checks. Seek approval
+for the checked change, including affected consumers. Independent approved
+search work continues.
+
+When the API task finishes, keep its file marked DONE and put the results in
+the commit message. Move the plan's resumption point to the next task.
+A new session follows the [current instructions](WORKFLOW.md#updating-current-work-state)
+to the approval and checks coverage before starting. If the record shows
+only a request to build sign-in, recover the decision or ask for the
+missing approval.
 
 ## 4. Verify and handle feedback
 

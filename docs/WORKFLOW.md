@@ -5,29 +5,58 @@ Follow [AGENTS.md](../AGENTS.md) for the current workflow and authority.
 ## The path as it runs today
 
 1. Identify the requested outcome, stage/stopping point, existing decisions and
-   relevant project records. Resolve a request stated in plain words to its
+   relevant project records. For existing work, resolve the request to its
    owning items through the overview and plans and state that resolution. Start
    from the selected item's [current basis](DATA_MODEL.md#starting-or-resuming-from-the-task)
    when its owning document is already known. Present candidates before
    editing when several items could match. Do not create a new item merely
    because no description matched.
 2. Establish the current input versions and preserve existing progress.
-3. Produce the requested stage outputs. For planning, pass the completion
-   checks of the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth).
-   Stop there for a stage-only request.
-4. For implementation, establish the scope decision under [Approvals](APPROVALS.md).
-5. Apply [work-item readiness](#scope-decisions-and-work-item-readiness),
-   recording only real blockers.
-6. Apply [starting execution in a working tree](#starting-execution-in-a-working-tree)
-   before the first edit. Execute covered work and verify the changed
-   deliverables against the agreed criteria.
+   Apply [checkout preparation](#starting-execution-in-a-working-tree)
+   before the first edit, including document edits.
+3. Produce and check the requested [stage outputs](DEVELOPMENT_METHOD.md#stage-contract).
+   Stop at the requested stage. For product work, finish the written plan
+   and pass its [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready).
+4. Before [implementation](#when-implementation-starts), confirm
+   [user approval](APPROVALS.md#implementation-plan-approval). Present the
+   checked plan for any uncovered scope and wait for approval.
+5. Apply [work-item readiness](#scope-decisions-and-work-item-readiness)
+   to the approved scope, recording only real blockers.
+6. Execute covered work, verify the changed deliverables against the agreed
+   criteria and report results and limits.
 7. Deliver the requested result. For releases or project closure, apply
    [closure preparation](#closure-preparation).
+
+## When implementation starts
+
+Classify the intended output and actual effects before acting. Implementation
+starts with the first action to produce or change a product or its maintained
+deliverables. This includes invoking a tool or assigning that work to a
+subagent, even before any output exists. The boundary applies in chat,
+temporary directories, other checkouts and external tools.
+
+| Activity | Apply the boundary |
+|---|---|
+| Product work | Writing, modifying or refactoring code, building UI, generating product files or data, and setting up product databases or runtime environments all count. |
+| Assets and drafts | Creating an image, audio track, video or animation for product use counts, including a candidate game character, boss or stage background. Calling it research, a mock-up or a draft changes nothing. |
+| Preparation | Authorized research, source analysis, requirements, design comparisons, planning and document checks may proceed. Initial setup such as preparing an empty workspace or project instructions may proceed within authority. Generating the application scaffold counts as implementation. |
+| Verification | Reviewing a test strategy or running authorized checks on existing work may proceed within scope. Adding or modifying project tests or fixtures counts as implementation. |
+
+An authorized, limited experiment may answer a specific technical question
+before implementation approval.
+Define its question, limits and expected evidence first. Keep it isolated
+and disposable, with no output intended for the product. Stop once the
+question is answered. If the aim includes producing a usable product
+component, confirm [plan approval](APPROVALS.md#implementation-plan-approval)
+before starting. Later adoption of an experimental output also requires
+coverage before reuse. All [security controls](SECURITY.md#classifying-development-actions)
+still apply.
 
 ## Scope decisions and work-item readiness
 
 [Approvals](APPROVALS.md#coverage-and-currentness) owns readiness criteria.
-When selecting or resuming work, check them and review the
+Check them when selecting, delegating or resuming work, even when no
+checkout edit is expected. Review the
 [open items](#open-item-lifecycle) affecting the selected scope, including
 unresolved owner or provider responsibilities. Where the work records a
 [resumption state](DATA_MODEL.md#resumption-state), enter from it. It names the
@@ -460,8 +489,9 @@ the work changes any of the following on that path.
 
 Investigate unexpected growth or a material bottleneck with an execution
 plan, a profiler or measurements of an alternative under the same load.
-Fix any material waste the measurements reveal and rerun the affected
-profile before passing the test.
+Apply the [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation)
+if the remedy goes beyond the approved plan. Fix any material waste the
+measurements reveal and rerun the affected profile before passing the test.
 
 **Default criteria.** Without owner-set numeric criteria, run the profile at
 two or more levels of data volume or concurrency. Keep the other test
@@ -719,18 +749,20 @@ satisfy an outstanding required obligation.
 ## Hotfixes and incidents
 
 Record the incident, affected version, smallest feasible repair scope and risk
-in its owning record. Reuse valid authority where it covers the repair; prepare a
-material delta when it does not. Check actual dependencies and ownership, fix,
-verify and report the outcome. Urgency does not create consent.
+in its owning record. Check [plan approval](APPROVALS.md#implementation-plan-approval)
+for the repair. Reuse valid coverage or obtain approval of the checked
+repair plan for uncovered work. Check dependencies and ownership, fix, verify and
+report the outcome. Urgency does not create consent.
 
 Production rollback/redeployment, data repair, destructive actions and credential
 access keep the decisions and controls that
 [Security](SECURITY.md#five-high-risk-boundaries) sets for each. Keep the
 failure evidence and recovery decisions in the incident's record; attempts need
 no log. Once a check of the repair passes, move recovery decisions still in
-force to their owners and delete the record, unless an external process
-requires an incident report. The commit message carries the repair's
-verification.
+force to their owners and delete the incident record, unless an external
+process requires an incident report. Preserve the repair's plan and tasks
+under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
+The commit message carries the repair's verification.
 
 ## Starting over
 

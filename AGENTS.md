@@ -69,7 +69,8 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Prepare stage outputs or recover an existing project | Relevant [Development method](docs/DEVELOPMENT_METHOD.md) stage sections and [existing-project intake](docs/DEVELOPMENT_METHOD.md#existing-project-intake-and-reverse-engineering). |
 | Resolve conflicting inputs or rank competing sources | [Input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence) and any precedence the owning project records. |
 | Treat material as communication-only, superseded or to be replaced | [Non-authoritative inputs](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs) and the designation recorded in the owning overview or plan. |
-| Create, revise or declare a plan complete | [Planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) and the applicable procedure and completion checks. |
+| Create, revise or check a plan | [Planning stages](docs/DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready), including the applicable procedure and completion checks. |
+| Start product work directly, through tools or by delegation | [Implementation boundary](docs/WORKFLOW.md#when-implementation-starts), [plan approval](docs/APPROVALS.md#implementation-plan-approval) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
 | Establish scope, interpret delegation, change commitments, cancel or resume | Relevant [Approvals](docs/APPROVALS.md) criteria, including [delegated judgment](docs/APPROVALS.md#decision-requests-and-delegated-judgment), and the actual request/decision. |
 | Start/transition work, change a task's state, resolve open items or close a release | Relevant [Workflow](docs/WORKFLOW.md) procedure, including [task states](docs/WORKFLOW.md#task-states) and [closure preparation](docs/WORKFLOW.md#closure-preparation), and owning project records. |
 | Start or supervise long-running or memory-intensive work | [Monitor available memory](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory) on the execution host before and during the run. |
@@ -119,8 +120,9 @@ by default, so each stage the work reaches produces its documents for that
 unit of work. Use compact planning only for one bounded correction of behavior
 that is already established, under
 [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
-A plan is complete only when its completion checks
-pass; listing consequential unknowns is not a pass.
+Write the documents as the work reaches each stage. Never implement first
+and fill them in later. Check the written plan against its completion
+criteria. Listing consequential unknowns cannot satisfy those checks.
 
 Keep the planned goal, requirements, contracts and checks fixed during
 implementation. Apply the performance rules only to deliverables whose
@@ -144,13 +146,18 @@ outputs with relevant checks. They do not authorize unrelated product edits,
 untrusted product-code execution, deployment or external effects. Exploratory
 or stage-only requests do not authorize later implementation.
 
-A clear implementation or fix request supplies its scope decision under
-[Approvals](docs/APPROVALS.md#clear-implementation-requests). State its derived
-scope on the work item under
-[what the task declares](docs/DATA_MODEL.md#what-the-task-declares). Then
-perform the covered edits and checks without a second proceed response.
-Execution also needs ready prerequisites under
-[coverage and currentness](docs/APPROVALS.md#coverage-and-currentness).
+A [request to build or fix a product](docs/APPROVALS.md#clear-implementation-requests)
+can establish the goal. It cannot approve a plan written later.
+Before any [implementation](docs/WORKFLOW.md#when-implementation-starts),
+confirm the user's [explicit approval](docs/APPROVALS.md#implementation-plan-approval)
+of the written plan that passed its completion checks.
+This includes compact fixes, product assets outside the checkout, tool runs
+for implementation and assigning implementation to subagents.
+
+Reuse valid approval for the scope it covers. For uncovered work, present
+the checked plan and key decisions and wait for user approval. Once
+[prerequisites are ready](docs/APPROVALS.md#coverage-and-currentness),
+implement and verify within that scope without asking again for each task.
 
 Do not copy or quote user prompts or replies into project documents or commit
 messages. Routine request-origin notes are not required under

@@ -27,7 +27,7 @@ Planning depth matched to risk, separate documents for independent items, stable
 
 1. Have the agent read this repository's [shared policy](AGENTS.md) and the entry guidance for its tool.
 2. Describe the intended result, source/code locations, constraints and how far to proceed this time. Mention any build and test approach you have already chosen; otherwise it is decided during design and planning.
-3. The agent checks the current state and prepares the documents and work for that scope.
+3. The agent checks the current state, writes the necessary documents and checks the plan. For implementation, review the plan and explicitly approve the scope you want built.
 
 Entry guidance is available for [Codex](CODEX_START_PROMPT.md) and [Claude](CLAUDE.md). When adopting the harness in another project, inspect its existing policies and documents before integrating the relevant guidance.
 
@@ -76,32 +76,38 @@ Do not number new documents or items. Identify documents by their full project-r
 
 ```mermaid
 flowchart LR
-    A["Review goals and sources"] --> B["Define requirements"]
-    B --> C["Detailed design and plan"]
-    C --> D["Implement"]
-    D --> E["Verify"]
-    E --> F["Applicable acceptance, delivery and handoff"]
-    E -->|Change or issue| C
+    A["Goals, research<br/>and overview"] --> B["Requirements"]
+    B --> C["Detailed design,<br/>work and test plans"]
+    C --> P["Agent verifies<br/>the plan"]
+    P -->|Present plan| A1["User approves<br/>implementation"]
+    A1 -->|Ready| D["Implement"]
+    D --> E["Verify and report"]
+    E --> F["Applicable acceptance,<br/>delivery, handoff and closure"]
+    E -->|Material change| B
+    E -->|Covered fix| D
 ```
 
-Each stage has defined inputs and outputs. You do not approve every stage — only the decisions in the last column.
+The agent handles routine choices as it goes. You decide which work to authorize after reviewing the checked plan.
 
 | Stage | Inputs | Outputs | What you decide |
 |---|---|---|---|
 | Discovery | Goals, sources, existing code | Problem boundaries, stakeholders, constraints, unresolved questions | How far to investigate |
 | Requirements | Discovery results and supporting evidence | Intended outcomes, acceptance criteria, priorities, source trace | Whether these are the right requirements |
 | Design | Requirements at a fixed version, and constraints | Components, interfaces, data, alternatives, risks, requirement coverage | Which alternative to take |
-| Planning | Original scope sources, requirements, design, current progress | Work order, exception handling, verification methods and unknown dispositions at the selected depth | Only where a choice is left open |
-| Implementation | A concrete scope decision, ready inputs and permissions | Code and document changes, a plan showing what remains, and a commit message stating what was done | What to implement this time |
+| Planning | Sources, requirements, design and current progress | Written implementation and verification plans, findings from planning checks | Any unresolved material choices |
+| Plan approval | Checked plan and key decisions | Explicit authorization for the selected scope | Which parts to implement |
+| Implementation | Approved scope, ready inputs and permissions | Product changes and a plan showing what remains | Only changes beyond the approved scope |
 | Verification | Candidate version, criteria, check environment | Actual results, failures, limits of applicability | How far to verify |
 | Acceptance | The candidate and its verification | The authorized customer's acceptance or feedback | Whether to accept — never done on your behalf |
 | Delivery | Release scope, operational prerequisites, permissions | The deployed version and post-delivery checks | Approval to go to production |
 | Closure | All contributing work, evidence, outstanding obligations | An honest disposition per item, and acceptance, delivery, handover and maintenance obligations settled | When to declare closure |
 | Maintenance | The released baseline, new requests and incidents | Traced changes and recheck results | The next request |
 
-**Moving between stages.** Work stops at the requested stage. A planning-only request ends with the plan; a request to implement a concrete scope continues through ready implementation and verification work, and the same scope does not require approval again at every step. Planning is finished when it passes its completion checks, not when a document exists: the original sources are reflected in the plan, the detail is concrete enough that the implementer does not have to guess consequential behavior, and every unknown has a disposition. Listing open questions is not a pass. Starting implementation additionally needs a scope decision and ready prerequisites.
+**Before implementation.** A request to build a product lets the agent investigate, establish the project overview and write the stage documents. The agent checks for gaps, contradictions, dependencies, feasibility and test coverage. A planning-only request ends with the plan and findings. For implementation, the agent presents the plan and key decisions and waits for [your explicit approval](docs/APPROVALS.md#implementation-plan-approval) unless you have already approved that scope.
 
-Detailed planning is the default. A new feature, or any new or changed requirement, goes through the stages, and each stage it reaches produces its documents for that unit of work. Public contract, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects also require detailed planning for the affected scope. Compact planning is only for one bounded correction of behavior that is already established. For it, record the expected result, paths, steps and checks in the work document, review them and proceed; no separate exception justification or planning-review log is needed. A correction that no existing work document covers gets a new work document before its first edit, even when one session finishes it. See [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
+Detailed planning is the default for each business area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks in the work document, creating one even for a single session if needed. The [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still requires approval before implementation.
+
+[Implementation starts](docs/WORKFLOW.md#when-implementation-starts) as soon as the agent calls a tool or assigns a subagent to create a product asset, even outside the checkout. For example, researching game art styles is preparation. Commissioning a character or stage background for the game must wait. This is an instruction to agents. The harness cannot block a tool call.
 
 **Models suited to the work.** Definition, analysis, design, planning, decisions and verification judgments use the strongest suitable model currently available. Implementation models vary with difficulty and failure impact; analysis or design judgments discovered during development return to a strong model. Concrete models are selected from the execution environment using current evidence, respecting explicit model pins and usage constraints. Where a project designates the models each tier may use, selection stays within that roster. See [model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation).
 
@@ -109,7 +115,7 @@ Detailed planning is the default. A new feature, or any new or changed requireme
 
 Work that changes the cost of such a path requires a passing load test on the actual build. Use the owner's numeric criteria where they exist. Otherwise, increase the load in stages and check for correct results without errors or timeouts. Compare measured time and resource use with the work each load level requires. Fix material waste exposed by the measurements and report the tested range and observed values. For an existing path, also compare against the version before the change under the same conditions. Skip that comparison only when the prior version cannot run under them, and report why. Changing the goal or the criteria needs the owner's decision. See [performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation) and [load testing](docs/WORKFLOW.md#load-testing).
 
-**Going back.** When implementation behaves unexpectedly, the cause is investigated first, then the affected plan is revised or the missing decision requested. Where that change touches what was already agreed, the related requirements, design, tasks and verification are updated with it. A failed check or a withdrawn pass is reported as it stands, and dependent work waits until the condition for restoring it is met.
+**Revising a plan.** Investigate unexpected results and update the affected requirements, design, plans, tasks and checks. Recheck what changed. Seek approval only for [material changes](docs/APPROVALS.md#material-changes) outside the approved scope. Keep independent approved work moving. Report failed or withdrawn checks and hold dependent work until its recovery conditions are met.
 
 **What needs its own approval.** Production deployment, production data changes, destructive operations, access to secrets and protected credentials, and final customer acceptance are never covered by development authority. These five are confirmed separately even when you do not mention them, and acceptance requires the authorized customer's own sign-off.
 
@@ -141,17 +147,17 @@ Documents use project-root-relative paths such as `project-docs/user/user-requir
 
 ## Example requests
 
-The only required input is which feature and what to do with it. You do not need file paths or folder names. The agent finds the matching documents in the overview and plans and reports which items it resolved to, with their owning paths. When several items could match, it presents the candidates before editing; when nothing matches, it says so instead of creating a new item.
+To get started, name the feature and desired outcome. You do not need file paths or folder names. For existing work, the agent finds the matching documents in the overview and plans and reports their paths. If several items match, it presents the candidates before editing. If a lookup finds nothing, the agent reports the gap. A new project or a requested correction still gets the documents it needs.
 
-Everything else has a default and is added only when you want something different.
+Use these optional details to refine the request.
 
 | Optional line | Default | Example addition |
 |---|---|---|
-| Stopping point | Continue through ready stages within the request's authority and stopping point | `plan only`, `define the task only` |
-| Exclusions | Production deployment, production data, secrets and final acceptance need separate approval even if unstated | `propose changes to the shared API contract, do not edit it` |
+| Stopping point | For product work, prepare and check the plan, then implement only approved, ready work | `plan only`, `define the task only` |
+| Exclusions | Production deployment, production data changes, destructive operations, protected credential access and final customer acceptance need separate approval even if unstated | `propose changes to the shared API contract, do not edit it` |
 | Area | Derived from the item record after planning | `authentication area` |
 
-Name the area during planning; later requests can use the item records. A feature spanning several areas can proceed when the requested scope and ownership are clear. The agent preserves others' uncommitted work and clarifies actual edit overlap or uncertain ownership. Being in the same area does not alone stop independent work.
+Name the area during planning. Later requests can use the item records. One approval can cover the reviewed plans for several areas. Each part still needs clear ownership and ready inputs. The agent preserves others' uncommitted work and clarifies actual edit overlap or uncertain ownership. Being in the same area does not alone stop independent work.
 
 `〈 〉` marks a placeholder; delete lines you do not need.
 
@@ -196,22 +202,26 @@ In a small project with a single area, the first line can simply be "tell me the
 
 If the behavior is not in any requirement, the agent reports that a requirement change comes first.
 
-### After planning: name only the feature
+<a id="after-planning-name-only-the-feature"></a>
 
-**Implement a defined task**
+### After planning
 
-> Work on the 〈lock the account after five failed sign-ins〉 task.
+**Authorize a task in a checked plan**
+
+> I reviewed 〈account-lock-plan.md at revision 9ac31ef〉. Implement only the 〈lock the account after five failed sign-ins〉 task in that plan.
 > Start from its task document and check the currently applicable requirements, design and decisions.
 > Follow the task document's actions and completion checks, and continue through verification.
 
-The agent first states which task it is. Documents of other areas and shared contracts can be edited when covered by the authorized scope and ownership/integration rules. Uncovered changes remain proposals; changes to another writer's files go through that owner or the agreed merge process. The completion report lists the checks actually run and their results.
+This request explicitly authorizes the specified part of the reviewed plan. The agent confirms the task, version and prerequisites and proceeds without asking again. Documents of other areas and shared contracts can be edited when covered by the authorized scope and ownership/integration rules. Uncovered changes remain proposals. Changes to another writer's files go through that owner or the agreed merge process. The completion report lists the checks actually run and their results.
 
 **Fix a defect**
 
 > Fix 〈the lock notice not appearing after failed sign-ins〉.
 > Report the cause and affected scope first, then after the fix check 〈before lock, at lock and after unlock〉.
 
-The agent finds the related requirement from the symptom and reuses applicable definitions and verification. The correction itself does not become a separate requirement. One writer handling one compact item without management records can use a single work document that also serves as its overview, subject to the [compact documentation conditions](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change). Distinguish project context, expected behavior, approach, steps and failures that still stand there; the commit message carries the actual verification. Additional independent items or concurrent writers require a separate overview. See the [small correction without existing documents](docs/EXAMPLE_WEB_PROJECT.md#small-correction-without-existing-management-documents).
+The agent finds the related requirement from the symptom and reuses applicable definitions and verification. If the correction falls outside existing approval, the agent presents the checked repair plan and waits for approval. The correction itself does not become a separate requirement.
+
+One writer handling one compact item without management records can use a single work document that also serves as its overview, subject to the [compact documentation conditions](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change). Distinguish project context, expected behavior, approach, steps and failures that still stand there. The commit message carries the actual verification. Additional independent items or concurrent writers require a separate overview. See the [small correction without existing documents](docs/EXAMPLE_WEB_PROJECT.md#small-correction-without-existing-management-documents).
 
 **Revise the plan during development**
 
@@ -276,7 +286,7 @@ The agent reports each run's result and spend, and what so few runs can and cann
 
 ## Implementation decisions and changes
 
-You decide the goals, priorities, constraints and execution scope. Within that scope, the agent investigates technical details and performs detailed planning, implementation and verification.
+You decide the goals, priorities and constraints. You may approve all or part of a checked plan. The agent records [your decision](docs/APPROVALS.md#preparing-and-recording-one-decision) with its basis, version and limits. After a handoff or compaction, the agent confirms that the approval still applies. A general request to resume cannot supply missing approval.
 
 When you delegate judgment, the agent records the [subject and limits](docs/APPROVALS.md#decision-requests-and-delegated-judgment), then records its choice and rationale within them. Delegated choices and routine implementation decisions need no repeated approval. A new specification version or plan prompts a coverage check against the actual delegation.
 
@@ -297,6 +307,8 @@ For long-running or memory-intensive work, the agent checks the execution host's
 ### Context and subagents
 
 Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks.
+
+Before approval, subagents can help with research, analysis and planning. The main agent checks the plan, user approval and readiness [before assigning implementation](docs/COLLABORATION.md#before-assigning-product-work).
 
 Keeping the context small never lowers what a result must meet. The requirements, completion criteria and checks stay the same whether the work stays in one context, is compacted or is split across subagents. A subagent's result is checked against its brief before it is used, and parallel results are checked again once combined. When too little room remains to judge a check, it is recorded and run in the next context or by a fresh subagent, never skipped.
 
@@ -348,13 +360,14 @@ These rules pay off in work long enough for the context to fill up and be compac
 
 In these situations the agent stops the affected work and asks for a decision or input. Unaffected work continues.
 
+- **Implementation needs approval.** The checked plan or the part about to start lacks clear user approval.
 - **The request alone cannot fix the outcome.** "Improve this" with no target, where the agent would have to choose the result for you.
 - **A material commitment exceeds existing authority.** Behavior or acceptance criteria, interfaces other systems rely on, data collection, retention or deletion, security or permission boundaries, cost, external services or delivery promises, or the assumptions behind an earlier decision. The agent presents the before and after and asks for a decision.
 - **A high-risk boundary is reached.** Production deployment, production data changes, destructive operations, secret access and final customer acceptance. Ordinary implementation approval is not enough; a human decision naming the subject, version and effect is needed.
 - **Essential input is missing.** Actual edit overlap with another writer needs coordination, the intended item is unclear among several candidates, or a scope/behavior choice cannot be resolved from available sources.
 - **The basis is unreliable.** Uncertain authority provenance, an ownership conflict, or contradictory current evidence.
 
-The agent does not ask about the following. Unknown filenames or test commands, splitting or reordering tasks, starting the next task in the same scope, or approval of planning completion itself. A clear fix request is its own scope decision, so the agent does not ask "shall I proceed?" again.
+The agent finds filenames and test commands when possible. Within the approved scope it chooses technical details, splits or reorders tasks, starts the next ready task, fixes ordinary defects and runs planned checks without asking again.
 
 ## Verification and completion
 
@@ -364,7 +377,7 @@ Look for three things in a result report:
 2. **Observed results:** what was checked, against which version and environment, and what passed or failed.
 3. **Remaining work:** unrun checks, unresolved issues, required decisions and next actions.
 
-Planning completion, implementation, verification, customer acceptance and project closure are distinct. Prepared documents or existing code do not by themselves establish working behavior or customer acceptance. Failed, unrun and partial checks are reported as such. Once decided, the project's build, test and check commands and where each runs (locally or in CI) are recorded in its root entry file. Shared verification environments, such as staging, are recorded in the overview, and verification results refer to both.
+Plan writing, planning checks, user approval, implementation, product verification, customer acceptance and project closure are distinct. Prepared documents or existing code do not by themselves establish working behavior or customer acceptance. Failed, unrun and partial checks are reported as such. Once decided, the project's build, test and check commands and where each runs (locally or in CI) are recorded in its root entry file. Shared verification environments, such as staging, are recorded in the overview, and verification results refer to both.
 
 Checks run against the subject the claim names and are chosen from the intended result and the failure they must detect. A result from a stand-in — a fixture, a copied sample, a mock — is evidence about that stand-in, and element existence alone cannot establish readability in the rendered product. For UI and graphics, a representative result in the actual product is checked before a shared treatment is extended, and [product assumptions](docs/DEVELOPMENT_METHOD.md#testing-product-assumptions) such as enjoyment or usability get a planned check before dependent work expands. See [verification and completion](docs/WORKFLOW.md#verification-and-completion).
 
@@ -393,7 +406,7 @@ The policy requires these to be kept distinct. A report or commit message carrie
 | BROWSER_VERIFIED | Confirmed through a real browser or user interface. | Live-environment data and configuration. |
 | LIVE_ENV_VERIFIED | Confirmed in the live environment or one equivalent to it. | Customer acceptance. |
 
-**Beyond verification.** Planning complete means the planning completion checks passed; it is not authority to execute. CUSTOMER_ACCEPTED means the authorized customer explicitly accepted a specific candidate version; it does not complete handover or maintenance obligations. CLOSED always names what was closed: an open item, a release or the project. Project closure means all contributing work and the acceptance, delivery, handover and maintenance obligations are settled.
+**Beyond verification.** The agent verifies the written plan. The user decides whether to authorize implementation. CUSTOMER_ACCEPTED means the authorized customer explicitly accepted a specific candidate version. Handover and maintenance obligations remain separate. CLOSED identifies the open item, release or project that was closed. Project closure means all contributing work and the acceptance, delivery, handover and maintenance obligations are settled.
 
 A subject examined without passing, one that cannot be checked because a required input is missing, one needing rework and one the criteria do not apply to each carry their own disposition and stay out of pass counts. When a later check overturns an earlier pass, the pass is withdrawn explicitly, and the overturning finding stays in the owning document as a failure that still stands. See [verification and completion](docs/WORKFLOW.md#verification-and-completion) and [verification reuse](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification).
 

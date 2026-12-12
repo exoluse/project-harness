@@ -97,12 +97,11 @@ hide a failure, change actual readiness or establish integration success.
 
 ## Subagent delegation
 
-The accountable agent may start subagents without separate user authorization
-when delegation serves the current request, and chooses their capability under
-[model selection](CONTEXT_EFFICIENCY.md#model-selection-and-delegation).
-Delegation is a working method, not a default. It adds no authority. Delegated
-work stays within the accountable agent's current scope. Edits, product-code
-execution, external effects and high-risk actions keep their own requirements.
+Delegation adds no authority. The accountable agent may delegate work already
+permitted by the current request without separate permission to use a subagent.
+Choose its capability under [model selection](CONTEXT_EFFICIENCY.md#model-selection-and-delegation).
+Edits, product-code execution, external effects and high-risk actions keep
+their own requirements.
 Writing subagents follow the [collaboration basis](#collaboration-basis) with
 non-overlapping ownership. This includes the one-writer limit per working tree
 in [concurrent writers](#concurrent-writers). Where subagents share a checkout,
@@ -114,6 +113,25 @@ The accountable agent orchestrates. It keeps the request and its requirements,
 the breakdown and its dependencies, decisions, integration, the work state and
 the completion checks. It delegates work whose detail it does not need to keep.
 Its own context follows [working context](CONTEXT_EFFICIENCY.md#working-context).
+
+### Before assigning product work
+
+Before approval, the main agent may delegate authorized research, code and
+document analysis, requirements work, design review, plan drafting and review,
+or independent checks for omissions and contradictions. Limit the brief to
+those outputs. Neither agent may start [implementation](WORKFLOW.md#when-implementation-starts)
+for the unapproved scope.
+
+Before launching or redirecting a subagent for implementation, the main
+agent must check the proposed assignment.
+
+- Confirm the written plan passed its [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready).
+- Confirm [user approval](APPROVALS.md#implementation-plan-approval) covers the intended outputs and actions.
+- Confirm [work-item readiness](WORKFLOW.md#scope-decisions-and-work-item-readiness).
+
+Link the plan and approval in the implementation brief. The subagent checks
+those limits before acting and returns gaps to the main agent. Parallelism,
+available capacity and speed never justify starting early.
 
 ### When to delegate
 

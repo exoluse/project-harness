@@ -45,9 +45,11 @@ Explicit spawn models were exercised; project-scoped pinning was not.
 ## Context and subagents
 
 Apply [working context](docs/CONTEXT_EFFICIENCY.md#working-context) and
-[subagent delegation](docs/COLLABORATION.md#subagent-delegation). A spawned
-agent starts from its first message unless the spawn asks to fork the thread's
-history; when to fork is decided under
+[subagent delegation](docs/COLLABORATION.md#subagent-delegation).
+Before spawning or redirecting a Codex agent for implementation, apply the
+[assignment checks](docs/COLLABORATION.md#before-assigning-product-work).
+A spawned agent starts from its first message unless the spawn asks to
+fork the thread's history. Decide when to fork under
 [when to delegate](docs/COLLABORATION.md#when-to-delegate).
 A finished agent stays open and counts against
 `agents.max_concurrent_threads_per_session` until it is closed, so close each

@@ -181,7 +181,7 @@ A focused rerun can test the diagnosis. The original failures stand until a
 check of their scope passes; state what the later execution actually
 establishes.
 
-Once the relevant required checks pass, proceed with the work. Repeat or broaden
+Once the relevant required checks pass, proceed within current authority. Repeat or broaden
 checks only when changed inputs, unresolved failures, uncertain evidence or
 project controls justify it. Recording a result or handing off work alone does
 not justify another full run.
@@ -303,6 +303,9 @@ finish and report one part before starting the next.
 Compaction rebuilds the working state; it is not a prose summary. Afterwards,
 compare the result with the checkpoint and the owning records. Restore
 anything lost from them, the code or the commit history.
+Before resuming implementation after compaction, handoff or a new session,
+check [approval coverage and currentness](APPROVALS.md#coverage-and-currentness)
+in the owning records. A context summary cannot supply a missing decision.
 
 Replace a context with a fresh one when any of these holds:
 
@@ -318,9 +321,9 @@ compact or continue instead.
 
 The accountable agent replaces a subagent itself. For the main session, a tool
 may give the agent no way to compact or to start a fresh session. Then make the
-checkpoint current and recommend the step to the user once. A recommendation
-does not stop the work: without a reply, continue in small steps and rely on
-the tool's automatic compaction, which stays enabled. A fresh session
+checkpoint current and recommend the step to the user once. While waiting,
+continue authorized work in small steps and rely on the tool's automatic
+compaction, which stays enabled. A fresh session
 continues from the resumption state.
 
 ## Context lifecycle tools

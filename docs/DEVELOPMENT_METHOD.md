@@ -15,11 +15,12 @@ for a bounded correction. Sprints are optional.
 
 | Stage | Inputs | Deliverables and exit criteria |
 |---|---|---|
-| Discovery | User objective, sources, current project | Problem, boundaries, stakeholders, constraints and unresolved questions are identified. |
+| Discovery | User objective, sources, current project | Identify the problem, boundaries, stakeholders, constraints and unresolved questions. Establish or update the project overview for project document work. |
 | Requirements | Discovery and attributable evidence | Outcomes, acceptance criteria, priorities and trace are clear enough for the requested scope. |
 | Design | Versioned requirements and constraints | Components, interfaces, data, alternatives, risks and requirement coverage are described. |
-| Planning | Original scope sources, requirements, design and current progress | Source coverage, detailed work, integration order and verification pass the planning completion checks; unresolved prerequisites have an explicit disposition. |
-| Implementation | Concrete scope decision, ready inputs and permissions | Covered work is implemented; the plan shows what remains, and the commit message states what was done. |
+| Planning | Original scope sources, requirements, design and current progress | Write the implementation and verification plans. Check source coverage, detail, integration order, feasibility, outstanding prerequisites and verification. |
+| Implementation plan approval | Checked plan and key decisions | The user explicitly authorizes implementation of an identified scope under [Approvals](APPROVALS.md#implementation-plan-approval). |
+| Implementation | Approved scope, ready inputs and permissions | Covered work is implemented. The plan shows what remains, and the commit message states what was done. |
 | Verification | Candidate version, criteria and check environment | Actual results, applicability and limits are stated for the declared [verification kinds](WORKFLOW.md#verification-kinds); failures that still stand stay in their owning documents. |
 | Acceptance | Candidate and applicable verification | The authorized customer gives attributable acceptance or feedback for the stated candidate. |
 | Delivery | Release scope, operational prerequisites and permits | Delivery is performed within authority; the release inventory records the deployed version and applicable post-delivery checks. |
@@ -34,27 +35,34 @@ every row.
 ## Stage-by-stage or continuous execution
 
 Honor the user's stopping point. Requirements-only, design-only, planning-only
-and verification-only requests end with those outputs and findings. The request
-authorizes writing its document outputs and relevant document checks; no
-placeholder project, PLAN or TASK record is needed.
+and verification-only requests end with those outputs and findings.
+A planning-only request ends after the agent's checks and report, without
+seeking permission to implement.
 
-Under a full-workflow request, continue across ready stages within the actual
-decision and permissions under [Approvals](APPROVALS.md). Do not add a separate
-approval of planning completion.
+For a product request, confirm the goal and investigate sources and existing
+work. Write the [project documents](DATA_MODEL.md#document-organization)
+as each stage is reached. Reuse current definitions and applicable checks.
+Continue through planning, then follow
+[implementation plan approval](APPROVALS.md#implementation-plan-approval).
+Even a full-workflow request must wait for any missing approval.
+After approval, carry ready work through implementation, verification and
+reporting within scope. Apply acceptance, delivery and closure as required.
 
 ## Planning complete and execution ready
 
-The development plan and its linked specifications/tasks are the primary basis
-for implementation. Planning must make the intended work executable and
-checkable, resolving details that affect the outcome. Select the planning depth
-below and apply its completion checks; the detailed procedure is the default,
-and compact planning covers one bounded correction.
-Failed required planning checks mean the plan needs work; classify remaining
-unknowns by their actual effect rather than treating their disclosure as a pass.
+Distinguish three outcomes for the same scope.
 
-Execution readiness is governed by
-[coverage and currentness](APPROVALS.md#coverage-and-currentness). Planning
-completion alone cannot create consent or turn missing evidence into a pass.
+| Outcome | Who establishes it and how |
+|---|---|
+| Plan written | The agent documents the applicable requirements, design, implementation steps and planned verification at the selected depth. |
+| Plan verified | The agent confirms the plan passes its completion checks. This includes resolving omissions, contradictions and consequential unknowns, checking dependencies and feasibility, and assessing whether planned checks can detect relevant failures. |
+| Implementation approved | The user reviews the checked plan and explicitly authorizes the covered work under [Approvals](APPROVALS.md#implementation-plan-approval). |
+
+Planning completion requires the first two outcomes. A failed check leaves
+the affected plan incomplete. Product checks remain planned until run.
+Implementation follows the approved plan and its linked specifications
+and tasks. Before starting, also confirm
+[execution readiness](APPROVALS.md#coverage-and-currentness).
 
 ### Choosing planning depth
 
@@ -73,29 +81,32 @@ Use compact planning only for one bounded correction. Its expected behavior
 is already established by a requirement, contract or other attributable
 source, one coherent set of work and checks covers the outcome, and no
 consequential scope or design unknown remains. File count alone decides
-neither way. A project rule that each unit needs an approved plan does not
-exclude compact planning for such a correction; a compact plan can be the plan
-presented for approval.
+neither way. Compact planning shortens the document and review. The same
+approval rule applies.
 
-For compact work, use the existing work document and linked definitions under
-[compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change):
+Apply the same depth criteria to standalone refactoring or test work. A
+local refactor or regression test within an approved task can stay in that
+task under [existing approval](APPROVALS.md#coverage-and-currentness).
 
-1. Before editing, state the expected result and affected paths. Describe the
+For compact work, use or create the work document under
+[compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
+
+1. Before implementation, state the expected result and affected paths. Describe the
    chosen approach and ordered edit/check steps. Name actual check commands or
    targets and their environment; reference existing details.
 2. Compare that short plan with the governing inputs and affected consumers.
+   Check for omissions, conflicts, dependencies and feasibility.
    Confirm that the checks can detect the relevant wrong result under
    [claim-based verification](WORKFLOW.md#claim-based-verification).
    Fix the gaps found; keep unresolved prerequisites in the same work note.
-3. Perform covered work when ready. Report actual results and limits, and put
-   them in the commit message; a failure that still stands stays in the work
-   note. A planning-only request stops before execution.
+3. For implementation, confirm [approval covers the short plan](APPROVALS.md#implementation-plan-approval)
+   and check readiness. Report actual results and limits after execution.
+   Put them in the commit message and keep standing failures in the work note.
 
-Use existing authority and readiness under [Approvals](APPROVALS.md#coverage-and-currentness).
-Do not add an eligibility report, separate planning-review log, coverage matrix
-or another proceed request. Unchanged linked definitions need no ceremonial edit.
-The first two steps establish compact planning completion; product checks remain
-planned until run. The [unknown dispositions](#planning-completion-checks) still apply.
+The first two steps establish compact planning completion. The
+[unknown dispositions](#planning-completion-checks) still apply. Do not add
+an eligibility report, separate planning-review log or coverage matrix.
+Unchanged linked definitions need no ceremonial edit.
 
 If a detailed trigger appears, expand only affected planning before that work
 starts. Preserve useful analysis and evidence. Changing depth alone needs no approval.
@@ -163,10 +174,10 @@ a gap. Keep the requested stopping point and actual implementation authority.
 7. **Audit from the sources and hand off.** Apply all completion checks below
    against the original inputs, linked definitions and candidate plan. Repair
    omissions and check their effects. Keep unresolved findings and remaining
-   execution prerequisites in the plan as open questions. Put the reviewed
-   versions and coverage result in the commit message. Report completion only
-   for the scope that passed; a narrower completed subset does not complete the
-   original request.
+   execution prerequisites in the plan as open questions. Report the reviewed
+   versions and coverage result and include them in any commit message.
+   Report completion only for the scope that passed. A narrower completed
+   subset does not complete the original request.
 
 ### Required implementation detail
 
@@ -240,8 +251,7 @@ boundaries. See the [worked example](EXAMPLE_WEB_PROJECT.md#detailed-planning-ex
 For detailed planning, perform these distinct checks; compact plans use the
 review under [choosing planning depth](#choosing-planning-depth). Rereading only
 the plan or asking generally whether anything is missing is insufficient.
-These checks may be done by one writer
-and do not require repeated approval or a fixed number of review rounds.
+One writer can run these checks. No fixed number of review rounds is required.
 
 | Check | Passing condition |
 |---|---|
@@ -312,9 +322,10 @@ observed user experience.
 
 Apply the [unknown dispositions](#planning-completion-checks) when the assumption
 can change required behavior, acceptance or the approach. Calling it a hypothesis
-does not make an incomplete implementation plan complete. Bounded investigation
-may proceed within its own authority. Record what the experiment establishes
-and its limits; [verification](WORKFLOW.md#verification-and-completion) still
+does not make an incomplete implementation plan complete. Apply the
+[implementation boundary](WORKFLOW.md#when-implementation-starts) to experiments.
+Record what the experiment establishes and its limits.
+[Verification](WORKFLOW.md#verification-and-completion) still
 distinguishes agent review, observed use and customer acceptance.
 
 ## Existing project intake and reverse engineering
@@ -539,10 +550,10 @@ Assign required corrections under [fixes across work-item boundaries](WORKFLOW.m
    of change notes. Mark uncovered commitments as proposed until an actual
    decision covers them. Identify affected and reusable work; version history
    keeps the prior version.
-4. Reuse current authority for covered refinements; obtain one actual owner
-   decision for a material delta. Do not ask again for the same scope under
-   different record labels.
-5. Implement covered work when its real prerequisites are ready.
+4. Recheck affected planning and dependencies. Reuse approval for covered
+   refinements. For a [material change](APPROVALS.md#material-changes),
+   present the revised plan and obtain approval only for the affected scope.
+5. Implement approved work when its real prerequisites are ready.
 6. Verify changed outputs and affected dependencies. Reuse applicable evidence,
    and state the applicability assessment in the commit message.
 7. Update remaining obligations and the current position under the
@@ -599,8 +610,8 @@ planning/readiness assessment when needed. Use the
 | Observed behavior leaves a material outcome undecided, such as whether a missing API total means zero or an error | Show the source conflict, alternatives and affected work to the decision owner. Do not invent the contract to finish the plan. Continue independent covered work. |
 | A local coding choice changes while behavior, contracts and checks remain valid | Choose within the established constraints without another approval. Update instructions only where the choice changes their facts or dependent work. |
 
-Plan only the experiment needed to answer the question; it does not require a
-finished design for the dependent feature. Its execution still needs matching
-authority and applicable security controls. An experiment's result establishes
-only what it exercised, not product acceptance. Reuse unaffected planning and
+Plan only the experiment needed to answer the question. Its execution needs
+matching authority under the [implementation boundary](WORKFLOW.md#when-implementation-starts)
+and applicable security controls. Its result establishes only what it exercised.
+Product acceptance remains separate. Reuse unaffected planning and
 verification instead of restarting the whole project for a local discovery.

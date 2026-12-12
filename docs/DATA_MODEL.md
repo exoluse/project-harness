@@ -269,7 +269,8 @@ current basis easy to find:
 
 - the scoped outcome;
 - the relevant requirement and design sections;
-- the current decided scope and input versions;
+- the current decided scope, input versions and any applicable
+  [plan approval](APPROVALS.md#preparing-and-recording-one-decision);
 - the completion checks;
 - the next action or blocker.
 
@@ -335,19 +336,18 @@ Naming a check does not run it; see
 **Execution mode.** Record what the work may presently produce: analysis and
 specification only, review output only, or implementation and its checks.
 
-The mode states the consequence of the actual decision recorded under
-[Approvals](APPROVALS.md#preparing-and-recording-one-decision).
-State the decided limits directly or link their owning definition;
-a reference to the originating conversation is unnecessary.
-The mode is not a permission the item grants itself; widening it is a separate decision. Where the item and the actual decision disagree, the
-decision governs and the item is corrected.
+Derive the mode from the [decision in force](APPROVALS.md#preparing-and-recording-one-decision).
+While approval is pending, keep the affected scope in preparation or review
+and point to the missing decision. For implementation, link the approval
+covering the work. A mode cannot grant permission. Correct it if it differs
+from the actual decision.
 
 **Authorized sub-scopes.** A long-running item can hold several scopes
 authorized at different times. Keep the item's own mode at the narrowest
 current standing, and record each authorized sub-scope separately:
 
 - what it covers;
-- the applicable scope decision or its owning definition;
+- the applicable decision, including the plan approval for implementation;
 - its own write scope and exclusions;
 - its completion checks.
 
@@ -420,9 +420,9 @@ The plan owns this position for a single plan. An overview may own navigation
 across plans or [areas](#area-overviews); it links each plan's position.
 A standalone work item may hold its own position without a separate plan.
 
-Link the current item's execution mode, immediate next action, prerequisites
-and blockers instead of restating them. Link any release, acceptance or closure
-conditions in their owning records; the commit history holds the last
+Link the current item's execution mode, applicable decision, immediate next
+action, prerequisites and blockers instead of restating them. Link any release,
+acceptance or closure conditions in their owning records. The commit history holds the last
 checkpoint's evidence. While work is uncommitted, also keep its starting state
 and handoff notes, with their check results, here until the commit. This holds
 for a finished item too, after the position has moved on. The document that
@@ -726,7 +726,8 @@ An independently managed requirement or shared definition still has its own
 owner under [item boundaries](#independent-items-and-supporting-detail).
 Existing owners and required contractual files retain their roles.
 
-The work note holds what the
+The work note holds or links the [implementation decision](APPROVALS.md#preparing-and-recording-one-decision).
+It also holds what the
 [compact procedure](DEVELOPMENT_METHOD.md#choosing-planning-depth) records
 before and during the work. Keep it once the work is done, marked DONE, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only). Link existing
