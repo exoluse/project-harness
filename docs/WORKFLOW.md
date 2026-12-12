@@ -123,19 +123,32 @@ stay with their owners and are linked.
 | BLOCKED | Work cannot start or continue until a named prerequisite, input or decision arrives, including a pause. Link where the blocker is recorded; a parent-specific question may stay in the task under [open items](DATA_MODEL.md#open-items). |
 | IMPLEMENTED | The task's changes are made, but its completion checks have not all run. Link what keeps a check from running. |
 | DONE | The task's declared completion checks passed on an identified version. Uncommitted work counts once it is [identified](#reproducible-evidence); DONE does not wait for a commit. |
-| CANCELLED | An actual owner decision cancelled the task or excluded it from scope. The plan or work note that holds the task records that decision. |
+| CANCELLED | An actual owner decision cancelled the task or excluded it from scope. That decision is recorded where the task is owned. |
 
 DONE covers only the task's own completion checks. It does not establish a
 plan's outcome, another verification kind, acceptance or closure. A failed
 completion check returns the task to IN_PROGRESS, or to BLOCKED when the
 correction belongs to [another item](#fixes-across-work-item-boundaries).
 
-Keep a DONE or CANCELLED task's document under
+CANCELLED means the task will not be completed. It is kept and never counts
+as done. Effects it already made stay under
+[cancellation](APPROVALS.md#cancellation-withdrawal-and-resumption). A
+requirement it served is unmet until another task delivers what remains,
+unless an authorized decision also cancelled that requirement or removed it
+from the approved scope. [Completion claims](#completion-claims) keeps task,
+plan and requirement completion apart.
+
+A task is owned by its section of the plan or by its own file, under
+[plans and tasks](DATA_MODEL.md#plans-and-tasks). Record its state only there.
+Where a designated [external tracker](DATA_MODEL.md#external-work-trackers)
+owns task status, the state lives in the tracker instead and the Markdown
+owner carries none.
+Keep a DONE or CANCELLED task under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only), which also
 says where its check results go. Never delete it for being finished.
 A later check that overturns DONE follows
-[pass withdrawal](#pass-withdrawal). The task then returns, in its own
-document, to the state the evidence supports.
+[pass withdrawal](#pass-withdrawal). The task then returns, where it is
+owned, to the state the evidence supports.
 
 Where a designated tracker cannot express a state, such as IMPLEMENTED versus
 DONE in a tracker with only open and closed, the mapping names the states it
@@ -299,9 +312,11 @@ the current instructions before the next action relies on them.
    - Put a changed result in the commit message, unless it is a failure that
      still stands. Until that commit it stays in the handoff notes at the
      [resumption position](DATA_MODEL.md#resumption-state).
+   - Set the [standing](#check-status) of each planned check that ran.
    - When work moves, move that position and its reading links.
-   - Mark a finished task DONE in its own document, and keep the document and
-     the plan's link to it.
+   - Mark a finished task DONE where it is owned, in its plan section or its
+     own file, and keep it. A plan keeps its link to a task file without
+     repeating the state.
      [Current state only](DEVELOPMENT_METHOD.md#current-state-only) names what
      stays.
    - Reference blockers instead of copying their current state.
@@ -389,6 +404,32 @@ Where none is recorded, report the command and environment actually used, and
 state that the project has not decided them. Track that under the
 [open-item lifecycle](#open-item-lifecycle) once a verification claim,
 dependent work or handoff relies on it. Do not invent one.
+
+### Check status
+
+**Keep each planned check's standing readable where the check is owned.** That
+owner is the area's verification document. Where the area has none, it is the
+work note or single work document under
+[compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
+A task's own completion checks need no mark: its [state](#task-states) shows
+them, IMPLEMENTED while one has not run and DONE once all pass.
+
+| Standing | Meaning | What the owner holds |
+|---|---|---|
+| Planned | Defined and not yet due. | The definition. |
+| Not run | Due but not run. | What keeps it from running. |
+| Failed | Run, and failing now. | The failure, while it still stands. |
+| Passed | Run and passing on an identified version. | The mark only. |
+
+The checked version and the result of a passed check go in the commit message,
+or in the handoff notes at the [position](DATA_MODEL.md#resumption-state)
+while the work is uncommitted. A check with no stated standing is planned,
+never passed. A mark alone is not evidence. When the subject of a passed
+check changes, set its mark back to planned until the check runs again, under
+[verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification). The mark
+is current state, not history: it carries no date, result or run log.
+[Dispositions short of a pass](#dispositions-short-of-a-pass) keep their own
+labels.
 
 ### Reproducible evidence
 
@@ -578,7 +619,7 @@ acceptance did not hold.
   failure that still stands.
 - Correct every document that still claims the withdrawn result.
 - Return work that was allowed to start or close on that basis to its state
-  before it; a DONE task reopens in its own document, and one deleted under
+  before it; a DONE task reopens where it is owned, and one deleted under
   an earlier rule returns from version history. Where a decision
   rested on it, do so under
   [cancellation and resumption](APPROVALS.md#cancellation-withdrawal-and-resumption).
@@ -595,6 +636,17 @@ record of what was done, so additional scope becomes a new task that links the s
 contracts. Update those owners where their criteria change. Changed subjects or
 criteria need applicable new checks; an overturned result follows
 [pass withdrawal](#pass-withdrawal).
+
+Adding work to a finished plan removes the plan's finished mark until the
+added work is done and the plan's completion criteria pass for it. The earlier
+tasks keep their states, and their evidence covers what it checked and nothing
+added later. Earlier [plan approval](APPROVALS.md#implementation-plan-approval)
+does not cover the addition.
+
+Updating a finished task's text for a later decision changes no evidence.
+Where the change alters behavior, scope or checks that its DONE state rested
+on, that change is new work, and the earlier pass covers only what it checked
+under [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
 
 ### Test cleanup
 
@@ -634,14 +686,20 @@ progress from titles, labels or file counts alone.
 3. Start from the [project overview](DATA_MODEL.md#document-organization) and
    applicable [area overviews](DATA_MODEL.md#area-overviews), then read the
    owning requirement, design, plan, task, verification and open-item records
-   for the scope. Take finished work from the task states those records
-   show, which keep DONE and CANCELLED tasks. Take passed checks from the
-   commit messages since the scope's baseline, or from the handoff notes at
-   the position while the work is uncommitted. Read designated
-   [external tracker](DATA_MODEL.md#external-work-trackers) state where it
-   owns work status. If the tracker is unreachable, report that state as
-   unknown rather than reusing a Markdown copy.
-4. Under [summary ownership](DATA_MODEL.md#summary-ownership-and-updates),
+   for the scope. Take each task's state from where it is owned: its plan
+   section or task file, or the designated
+   [external tracker](DATA_MODEL.md#external-work-trackers) where it owns
+   work status. If the tracker is unreachable, report that state as unknown
+   rather than reusing a Markdown copy.
+4. Take evidence of passed checks separately from task states:
+   - for committed work, from the commit messages since the scope's baseline;
+   - for uncommitted work, from the handoff notes at its
+     [position](DATA_MODEL.md#resumption-state);
+   - without Git, from the checks kept at that position.
+
+   A state label is not evidence. Report a DONE task whose checked version
+   and result cannot be identified as DONE without linked evidence.
+5. Under [summary ownership](DATA_MODEL.md#summary-ownership-and-updates),
    owning records prevail over overview or plan summaries. Report the owning
    fact and list the disagreement as a discrepancy.
 
@@ -656,8 +714,8 @@ coverage judgments.
 |---|---|
 | Basis | Scope, overview version/commit, date, dirty work, records read and records not read or not resolvable. |
 | Stage summary | Derive the current stage and active work from owning records reached through the overview. Identify stale copied summaries as discrepancies. |
-| Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus its tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the commit messages. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
-| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan. Also count: with its planned work finished, meaning every task is DONE or CANCELLED in its plan or task document, committed or not; with evidence of each verification kind; accepted. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
+| Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus its tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the [evidence sources](#scope-and-basis) for committed and uncommitted work. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
+| Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan; with every task they need DONE; with their plan's completion criteria passed; with evidence of each verification kind; accepted. List CANCELLED tasks on their own line, never as done. Apply the [completion claims](#completion-claims) below. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
 | Gaps and discrepancies | Requirements without covering design or work. Work, contracts or verification missing their requirement/source trace under the item-boundary rules. Unresolved paths, section links, retained IDs or tracker references. Summaries that contradict owning records. Evidence whose subject version predates later changes to that subject. Open items past their needed-by point. |
 | Blockers and next action | Real blockers under the [open-item lifecycle](#open-item-lifecycle), affected scope, and the next action for each. |
 
@@ -666,6 +724,31 @@ trace its owning sections and linked sources. Missing separate role files are
 not a gap under those rules. If no independent requirement was established, report the
 bounded outcome and its evidence. In that case, do not count it as full
 feature/requirement coverage or invent a requirement to fill the report.
+
+### Completion claims
+
+Keep these claims apart. None establishes the one below it.
+
+| Claim | What establishes it |
+|---|---|
+| A task is done | Its own completion checks passed on an identified version. |
+| A task is cancelled | An owner decision that it will not be completed. The task is kept. |
+| A plan has no task left to do | Every task in it is DONE or CANCELLED. This completes nothing by itself. |
+| A plan is complete | Its own completion criteria pass, integration checks included, and the tasks those criteria need are DONE. |
+| A requirement is met | The tasks it needs are DONE and its acceptance criteria are verified. |
+| The product is verified | The declared [verification kinds](#verification-kinds) passed for the candidate version. |
+| The customer accepted | Attributable acceptance of a stated candidate. |
+| The project is closed | [Closure preparation](#closure-preparation) is satisfied. |
+
+A CANCELLED task never counts toward completion. Where a requirement is still
+in scope and a task it needs is CANCELLED, report the requirement as unmet,
+unless another DONE task delivers what the cancelled one was to deliver. Name
+that replacing task.
+
+Where an authorized decision cancelled the requirement itself or removed it
+from the approved scope, take it and its tasks out of the denominator. State
+that decision and the scope it left. Cancelling a task alone changes no
+denominator.
 
 Progress numbers describe record states, not effort or schedule. State what
 each count measures; a task-completion ratio is not a requirement-level

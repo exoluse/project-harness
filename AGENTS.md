@@ -193,20 +193,25 @@ Do not narrate discussions or the sequence of past changes.
 
 Project documents hold only what later work needs and cannot recover from the
 code or version history. These are the decisions in force, open questions that
-block work, failures that still stand and the current position. Requirements,
+block work, failures that still stand, the standing of planned checks and the
+current position. Requirements,
 designs, contracts, plans and tasks count as decisions. Update them in place
 under [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only).
 Delete a decision once a later decision overturns it and an open question
 once its answer is in its owner. Never delete a task or plan because it is
 finished or cancelled; keep it, marked with its state, so other writers can
 see what was done. The commit message carries the starting state, checks
-run and their results, investigation results and handoff notes. Version
+run and their results, investigation results and handoff notes; until that
+commit they stay at the resumption position. Version
 history carries the past; link a commit where current work depends on it.
 
 - A task whose changes are made is IMPLEMENTED while a completion check has
   not run, and DONE once all pass, committed or not. A failed check comes
   first: the task returns to IN_PROGRESS, or to BLOCKED where another item
   must correct it.
+- A CANCELLED task never counts as done. A plan with no task left to do is
+  complete only when its own criteria pass, under
+  [completion claims](docs/WORKFLOW.md#completion-claims).
 - Keep those [task states](docs/WORKFLOW.md#task-states) distinct from the
   [verification kinds](docs/WORKFLOW.md#verification-kinds) STATIC_VERIFIED,
   INTEGRATION_VERIFIED, BROWSER_VERIFIED and LIVE_ENV_VERIFIED, from

@@ -137,8 +137,17 @@ shared design can support several features. State cross-area dependencies and
 the relevant input versions.
 
 When adding a new area, add its index entry and relevant dependency links.
-Adding a feature to an existing area changes the overview only where that
-area's scope line changes.
+Otherwise update the overview only when something it owns changes:
+
+- an area's scope line;
+- a dependency between areas;
+- a shared contract or shared document;
+- document paths or navigation, including a separate plan added to an area;
+- an ownership boundary between areas;
+- a project-wide decision or convention.
+
+A feature added to an area, a task state change or progress alone changes
+none of these.
 When scope changes, update the owning detail, affected links and overview
 summary, keeping the decisions and evidence that still apply. New work uses
 these boundaries even when earlier work lives in a large file; reference that
@@ -166,8 +175,9 @@ Keep each current fact in one owning location, within a file as well as across f
   items own unresolved questions until their answer is in its owner.
 
 Designated tracker ownership follows [external work trackers](#external-work-trackers).
-[Compact work](#minimum-documentation-for-a-small-change) may keep otherwise
-missing definitions in separate sections of one work document.
+A [compact correction](#minimum-documentation-for-a-small-change) keeps its
+note in its area's plan, and its check definitions there too where the area
+has no verification document.
 
 Use links for current navigation. Overviews and parent plans link work and its
 [resumption position](#resumption-state); they do not repeat child statuses,
@@ -237,7 +247,8 @@ A plan organizes an outcome across work items. It defines:
 - overall completion criteria.
 
 A project can use general, backend or screen implementation plans.
-Plans link to the owning task files. API contracts and screen specifications
+A plan holds its tasks as sections, and links any task that has its own file.
+API contracts and screen specifications
 are inputs to plans, not plans themselves. Preserve established project
 meanings where they differ.
 
@@ -248,27 +259,40 @@ the plan's work ends, the plan stays, with its work marked finished, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 A task is a concrete output that the actual work assigns and completes as a
-separate unit. Implementation steps serving that output may stay in its file.
-Its owning task file follows the project's path convention and records:
+separate unit. It has one owner, in one of two forms:
+
+- a section of its area's plan, with a stable anchor. This is the default.
+- its own file, where it is planned, assigned or delivered separately under
+  [related work](#related-work-and-supporting-detail). The plan then links
+  the file and does not repeat its state.
+
+Having its own completion state is no reason for a file. Implementation steps
+serving the output stay with the task. In either form, the task records as far
+as the work needs them:
 
 - the expected output, and the accountable writer or that it is unassigned;
 - the affected paths and logical resources, and the inputs the work reads;
-- parent plan and input links, and prerequisites;
+- the requirement and design sections it serves, its other input links and
+  its prerequisites; a task file also links its parent plan;
 - current [state](WORKFLOW.md#task-states), ordered actions and concrete
   completion checks;
-- the current execution mode and the declared stop conditions.
+- the current execution mode with the approval that covers it, and the
+  declared stop conditions.
+
+The plan's [resumption state](#resumption-state) points at the current task
+by its anchor or path.
 
 Supply or link the implementation details and verification scenarios required
 by the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth).
 Resolve ownership before concurrent execution. These are content requirements,
-not mandatory headings or front matter. A task file stays after the task is
-done or cancelled, marked with that state, under
+not mandatory headings or front matter. A task stays where it is owned after
+it is done or cancelled, marked with that state, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 ### Starting or resuming from the task
 
-Use the task document as the entry point. Its opening description makes the
-current basis easy to find:
+Use the task's owning section or file as the entry point. Its opening
+description makes the current basis easy to find:
 
 - the scoped outcome;
 - the relevant requirement and design sections;
@@ -373,19 +397,22 @@ permission to continue past it.
 ### Plans, tasks and their files
 
 **Requirements and boundaries.** Plans and tasks reference the requirements
-they cover; the relationship can be many-to-many. Keep plan and task
-definitions in their respective files, with local sections allowed under
-[compact documentation](#minimum-documentation-for-a-small-change). Split
-further on actual output, assignment and completion boundaries under the
-[boundary criteria](#independent-items-and-supporting-detail).
+they cover; the relationship can be many-to-many. Keep each task definition
+with its one owner, a plan section or a task file. Split a task into its own
+file only on the planned, assigned or delivered boundaries under
+[related work](#related-work-and-supporting-detail).
 
-**Where status lives.** Keep task definitions and execution status in their
-owning files. Passed check results are in commit messages, and failures that
-still stand in the verification documents. Plans hold order, dependencies and
+**Where status lives.** Keep each task's definition and execution status with
+its owner and nowhere else. A plan that links a task file does not repeat its
+state; a parent plan does not repeat a child plan's task states. Where a
+designated [external tracker](#external-work-trackers) owns task status, it
+replaces the Markdown state. Passed check results are in commit messages, or
+in the handoff notes until the commit, and failures that still stand in the
+verification documents. Plans hold order, dependencies, their own tasks and
 navigation links. Apply
 [summary ownership and updates](#summary-ownership-and-updates) instead of
 copying detailed task states into each parent. A task shared by several plans
-retains one canonical path, one owning file and one writer.
+retains one canonical path, one owner and one writer.
 
 Assess completion of the planned outcome against its scope and criteria, using
 task outcomes and applicable combined verification. Planning itself ends when
@@ -693,7 +720,8 @@ a real separate work boundary.
 
 Expected behavior and acceptance criteria belong to the requirement. Planned
 checks and failures that still stand belong to the verification document
-referencing it; passed results go to the commit message. Do not duplicate
+referencing it; passed results go to the commit message, or to the handoff
+notes until the commit. Do not duplicate
 authoritative definitions or evidence. A failed check is a result, not by
 itself a new tracked item.
 
@@ -706,12 +734,13 @@ when separately managed; requirements do not replace every other identity.
 | Situation | Required treatment |
 |---|---|
 | Login and search have distinct requirements, even with the same owner | Separate requirement sections, each in its own area's requirements document; the overview lists the areas. |
-| Search results must be exportable as a file in addition to being searchable | A separate export requirement linked to the search requirement and relevant work. |
+| Search results must be exportable as a file in addition to being searchable | A separate export requirement section in the same area's requirements document, linked to the search requirement and relevant work. |
 | An empty search result must display a count of zero | A condition/acceptance detail in the search requirement, unless separately managed acceptance requires an acceptance-criterion item. |
 | One requirement has input examples, rationale and parent-specific acceptance details | Sections of that requirement; no new file or identity for each explanation. |
 | A fix restores the specified search count, or a regression test checks it | Reference the existing search requirement from the change/work and checks; no new requirement solely for the fix or test. |
 | An acceptance criterion is separately tracked with its own disposition | Its own acceptance-criterion file, linked to the parent requirement. |
-| A backend plan includes tasks managed as separate outputs | Each task has its own file under the project path convention; the plan contains links and sequence/dependency information. |
+| A plan's tasks are carried out by the area's own writer | Sections of the plan, each with its state. No task files. |
+| A backend plan includes tasks assigned or delivered separately | Each such task has its own file under the project path convention; the plan links it and holds sequence/dependency information. |
 | Several plans cover the same requirement | Reference the same owning requirement section rather than copy its definition. |
 | A small correction restores an existing requirement | Reuse the requirement's linked files and put changed detail in its owners. Keep change trace in the work note only while the change is in progress; the commit message carries the results. |
 | A bounded correction has no management definitions to reuse | Under the conditions below, one work document can own the correction's missing definitions and serve as its overview. |
@@ -731,10 +760,19 @@ the correction. Where the project has no documents at all, the conditions furthe
 below apply instead.
 Update another owning definition only when its facts or instructions change.
 
-The note holds the correction's local approach, steps and planned checks. A
-check worth keeping and a failure that still stands go to the area's
-verification document; passing results go to the commit message.
-Do not create the area's other documents solely for the correction.
+The note holds the correction's local approach and steps. Its check
+definitions and any failure that still stands have one owner:
+
+- where the area has a verification document, that document owns them and the
+  note links them;
+- where the area has none, the note owns them. Do not create a verification,
+  requirements or design document solely for one correction;
+- where the project has no documents at all, the single work document below
+  owns them.
+
+Never record the same check or failure in two places. Passing results go to
+the commit message, or to the handoff notes while the work is uncommitted,
+under [check status](WORKFLOW.md#check-status).
 An independently managed requirement or shared definition still has its own
 owner under [item boundaries](#independent-items-and-supporting-detail).
 Existing owners and required contractual files retain their roles.
@@ -760,7 +798,7 @@ the overview when all of these hold:
   needs its own owner.
 - No project or contractual rule requires a separate overview.
 
-Use the work item's canonical path; no additional overview file is needed.
+Name it as its area's plan, such as `user/user-plan.md`; no additional overview file is needed.
 Keep its bounded objective, baseline and analysis limits near the start. Record only the document root, path conventions and ownership context
 actually needed. Hold known check commands and environments here only while the
 project has no root instruction file to own them.
@@ -944,7 +982,7 @@ the affected scope and reusable evidence.
 | Current instructions and navigation | Apply [current-state updates](WORKFLOW.md#updating-current-work-state) to affected states, execution modes, prerequisites, next actions and summaries. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
 | Planning detail and omissions | Apply selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth): source coverage, executable work, scenarios, concrete verification and honest unknown dispositions. Valid paths and links alone do not establish an adequate plan. |
 | Open-item trace | Verify affected open items' [content](#open-items), owning references and [lifecycle disposition](WORKFLOW.md#open-item-lifecycle). Delete closed items only after incorporating answers and reassessing dependents. |
-| Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). Unrun checks are not success. |
+| Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions, the standing of planned checks and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). Unrun checks are not success. |
 | Document quality | Content agrees with inputs. Markdown structure and applicable format/contract requirements hold. |
 
 The [document checker](CONTEXT_EFFICIENCY.md#document-checker) can supply link
@@ -1035,8 +1073,8 @@ The tracker supplies any issue number; do not add a harness sequence.
 Tracker identity does not replace a Markdown document's canonical path.
 
 Some such items need a detailed Markdown definition, such as task implementation
-detail. That document uses its own semantic path and links the tracker key.
-The tracker owns status and assignment; the document owns the detailed definition.
+detail. That definition, a plan section or a task file, links the tracker key.
+The tracker owns status and assignment; the Markdown owns the detailed definition.
 
 Requirements, acceptance criteria, design and decisions stay in versioned
 Markdown, and passed-check evidence in commit messages. Where the project

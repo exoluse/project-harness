@@ -116,6 +116,22 @@ one plan. Apply it only to the parts actually approved. Include shared and
 integration work only where covered. An approved part can start independently
 when its inputs are ready. Hold work that depends on an unapproved change.
 
+Approval attaches to the plan version and scope the user reviewed, not to the
+file that holds it. Content added later to an approved or finished plan
+document is not covered. A new feature section, a task that adds scope and a
+[compact correction](DATA_MODEL.md#minimum-documentation-for-a-small-change)
+section each need their own approval. Record each against the sub-scope it
+covers under [what the task declares](DATA_MODEL.md#what-the-task-declares).
+
+The reverse also holds. Moving a task from a plan section into its own file,
+merging plans, moving sections or reordering work changes no approved scope
+and needs no new approval. Neither does a task split out of approved scope,
+or a supporting step found while doing it. Fixing an ordinary defect in work
+that an approval still covers stays inside it, also when a
+[withdrawn pass](WORKFLOW.md#pass-withdrawal) reopens a finished task against
+unchanged criteria. A correction requested separately, after that work is
+finished, is new work with its own plan and approval.
+
 ## Material changes
 
 Compare the proposed action with the actual authorized scope and conditions.
@@ -193,8 +209,8 @@ work only when it remains authorized and outside the requested stop boundary.
    in progress; report an operation that cannot be stopped safely and its known
    effects. A stop request does not prove that an operation has stopped or that
    earlier effects have been undone.
-2. In the existing plan or work note, record the owner's cancellation, pause or
-   withdrawal as the decision in force. Record the affected scope and version,
+2. Where the work is owned, in its plan section, task file or work note, record
+   the owner's cancellation, pause or withdrawal as the decision in force. Record the affected scope and version,
    effects that remain in place and any condition for resumption. Leave code,
    product documents and evidence in place.
 3. Cancellation, pause or withdrawal alone does not authorize deletion, rollback

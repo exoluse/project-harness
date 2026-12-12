@@ -72,8 +72,8 @@ That short work note can contain:
 |---|---|
 | Outcome | Link the requirement and API contract. Preserve valid zero; keep established loading/error behavior. |
 | Steps and boundary | Identify formatter/caller paths, inspect affected consumers, remove the incorrect fallback and run the relevant component checks. The API and persistent data remain outside the change. |
-| Planned checks | Name the actual runner and environment. Render totals 0, 1 and 17, including 17 with only ten returned rows; expect the displayed total to remain 0, 1 and 17. Reuse existing cases and add missing regression coverage only. |
-| Results after execution | Put the tested candidate, commands, observed results and limits in the commit message. Keep a failure that still stands here. |
+| Planned checks | The user area's verification document owns them, and the note links them. Name the actual runner and environment. Render totals 0, 1 and 17, including 17 with only ten returned rows; expect the displayed total to remain 0, 1 and 17. Reuse existing cases and add missing regression coverage only. |
+| Results after execution | Put the tested candidate, commands, observed results and limits in the commit message, and mark the checks passed in the verification document. Keep a failure that still stands there, not in this note. |
 
 Before editing, compare those steps and checks with the source contract and
 affected consumers. A missing/null total outside that contract needs
@@ -113,7 +113,7 @@ Prepare one work document that also serves as the overview under
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
 Its path below is illustrative:
 
-| Owning section in `project-docs/user/search-count-task.md` | Bounded content |
+| Owning section in `project-docs/user/user-plan.md` | Bounded content |
 |---|---|
 | Project context | Bounded objective, intake revision and analysis limits, document root, path conventions and ownership context actually used, and observed check commands/environment while the project has no root instruction file to own them. Other features remain outside this analysis. |
 | Work and evidence | Current basis and writer, source/expected behavior, approach, steps and checks, unresolved findings and failures that still stand, as described below. Keep each definition once; no separate overview or eligibility report is needed. |
@@ -204,7 +204,7 @@ test result.
 
 The count correction has a [clear goal](APPROVALS.md#clear-implementation-requests).
 Suppose no earlier approval covers it. Show the user the checked plan in
-`project-docs/user/search-count-task.md` at revision `a12bc34`. Highlight the
+`project-docs/user/user-plan.md` at revision `a12bc34`. Highlight the
 formatter change, the unchanged API and the zero, nonzero and pagination
 checks. Wait for [approval](APPROVALS.md#implementation-plan-approval).
 
@@ -229,8 +229,8 @@ revise the affected requirements, design, plans and checks. Seek approval
 for the checked change, including affected consumers. Independent approved
 search work continues.
 
-When the API task finishes, keep its file marked DONE and put the results in
-the commit message. Move the plan's resumption point to the next task.
+When the API task finishes, keep it marked DONE where it is owned and put the
+results in the commit message. Move the plan's resumption point to the next task.
 A new session follows the [current instructions](WORKFLOW.md#updating-current-work-state)
 to the approval and checks coverage before starting. If the record shows
 only a request to build sign-in, recover the decision or ask for the

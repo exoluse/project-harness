@@ -160,7 +160,7 @@ Start dependent work after its input has been checked.
 
 A brief is the subagent's whole context. It carries:
 
-- the task, by its task path or a short label, and the objective;
+- the task, by its path or anchor or a short label, and the objective;
 - the scope and exclusions, and the paths it may write, or none;
 - the requirements, constraints, decisions and contracts that apply, by link;
 - the files and sections to start from;

@@ -92,8 +92,9 @@ For compact work, write the work note in its area's plan under
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
 
 1. Before implementation, state the expected result and affected paths. Describe the
-   chosen approach and ordered edit/check steps. Name actual check commands or
-   targets and their environment; reference existing details.
+   chosen approach and ordered edit/check steps. Name the actual check commands
+   or targets and their environment, or link them where the area's verification
+   document holds them; reference existing details.
 2. Compare that short plan with the governing inputs and affected consumers.
    Check for omissions, conflicts, dependencies and feasibility.
    Confirm that the checks can detect the relevant wrong result under
@@ -101,7 +102,10 @@ For compact work, write the work note in its area's plan under
    Fix the gaps found; keep unresolved prerequisites in the same work note.
 3. For implementation, confirm [approval covers the short plan](APPROVALS.md#implementation-plan-approval)
    and check readiness. Report actual results and limits after execution.
-   Put them in the commit message and keep standing failures in the work note.
+   Put them in the commit message. Keep a standing failure with the one owner
+   that [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change)
+   names: the area's verification document, or the work note where the area
+   has none.
 
 The first two steps establish compact planning completion. The
 [unknown dispositions](#planning-completion-checks) still apply. Do not add
@@ -441,6 +445,7 @@ code or version history:
 - open questions that block work;
 - failures that still stand;
 - the current position of work that spans sessions or may outlast its context;
+- the [standing](WORKFLOW.md#check-status) of each planned check;
 - finished and cancelled tasks and plans, marked with their state, so other
   writers can see what was done.
 
@@ -454,12 +459,12 @@ link the commit or version where current work depends on it.
 
 | Content | Handling |
 |---|---|
-| Checks run and their results, the starting state and handoff notes | Put them in the commit message when the work is committed, and report them until then. While work that has a [current position](DATA_MODEL.md#resumption-state) is uncommitted, keep the starting state and handoff notes there until the commit. The handoff notes include the check results and failed approaches the next session or context needs. Without Git, keep all of them there instead. |
+| Checks run and their results, the starting state and handoff notes | Put them in the commit message when the work is committed, and report them until then. While work that has a [current position](DATA_MODEL.md#resumption-state) is uncommitted, keep the starting state and handoff notes there until the commit. The handoff notes include the check results and failed approaches the next session or context needs. Without Git, keep all of them there instead. The owner of a planned check shows only its [standing](WORKFLOW.md#check-status). |
 | History | Write none: no change notes or dated entries; no reopening, withdrawal or amendment notes; no session diaries, history files or archive snapshots. |
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the owner's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |
-| A finished or cancelled task | Keep its document and never delete it. Set its state to DONE once its completion checks pass, or to CANCELLED once the plan or work note that holds it records its cancellation. Its scope, steps and completion checks stay readable, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. A finished document is not frozen: when a later decision changes something it states, update it in place like any other document, without a change note. Move any decision later work still needs to its owner and link it from the task. |
-| Finished work in a plan | Keep the plan and never delete it or its finished steps. Mark a step that the plan itself holds as done there. A task with its own file shows its state in that file, and the plan keeps its link without repeating the state. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan's work as finished or cancelled and move lasting decisions to their owner. A finished plan can still be updated in place, and new work in the area adds to it. The overview keeps its link to the plan and links those owners. |
+| A finished or cancelled task | Keep it where it is owned, in its plan section or its own file, and never delete it. Set its state to DONE once its completion checks pass, or to CANCELLED once its cancellation is recorded where it is owned. A cancelled task [never counts as done](WORKFLOW.md#completion-claims). Its scope, steps and completion checks stay readable, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. A finished task is not frozen: when a later decision changes something it states, update it in place like any other document, without a change note. A change to what its checks verified is [new work](WORKFLOW.md#adding-scope-to-finished-work). Move any decision later work still needs to its owner and link it from the task. |
+| Finished work in a plan | Keep the plan and never delete it or its finished steps. Mark a step that the plan itself holds as done there. A task with its own file shows its state in that file, and the plan keeps its link without repeating the state. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan's work as finished or cancelled and move lasting decisions to their owner. Having no task left to do does not by itself meet those criteria. A finished plan can still be updated in place, and new work in the area adds to it under [adding scope to finished work](WORKFLOW.md#adding-scope-to-finished-work). The overview keeps its link to the plan and links those owners. |
 | Investigation, survey and review results | Put them in the commit message or the report. Keep only what they produce: a decision, work for a gap, an open question or a failure that still stands. Keep no reading lists. Describe current code only where no design owns that behavior yet, as at [intake](#existing-project-intake-and-reverse-engineering). |
 | An answered open question | Put the answer in its owning definitions, then delete the question under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle). |
 | A failure | Keep it while it still stands or a decision in force rests on it. A failed check stands until a later check of its scope passes, or until an actual owner decision removes its subject from scope. The same holds for a finding that overturned a pass and for an incident not yet repaired. |
@@ -545,7 +550,7 @@ Assign required corrections under [fixes across work-item boundaries](WORKFLOW.m
    dependencies, effort/schedule, verification and delivery.
 3. Update affected owning definitions into a reviewable current version. Keep
    requirements, design, plans, tasks and verification in their owning files
-   or the sections allowed by compact documentation.
+   or sections.
    Implementers must not have to reconstruct current instructions from a chain
    of change notes. Mark uncovered commitments as proposed until an actual
    decision covers them. Identify affected and reusable work; version history

@@ -123,7 +123,7 @@ Work that changes the cost of such a path requires a passing load test on the ac
 
 ## What documents record
 
-**Start with the overview for the whole project, or the task document for work already identified.** Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks and failures that still stand. Passing results go to the commit message. Plans manage order, dependencies and resumption positions. Overviews and parent plans link these owners without repeating task statuses or pass counts.
+**Start with the overview for the whole project, or the task's own section or file for work already identified.** A task lives in its area's plan as a section, or in its own file when it is planned, assigned or delivered separately. Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks, each marked planned, not run, failed or passed, and failures that still stand. Passing results go to the commit message, and stay in the handoff notes until that commit. Plans manage order, dependencies and resumption positions. Overviews and parent plans link these owners without repeating task statuses or pass counts.
 
 Work spanning sessions, or likely to outlast its context, uses a resumption record linking the current item, next item and first owning sections to read. Read execution mode, next action and blockers from the work item, and checkpoint results from the commit message. Check [current instructions](docs/WORKFLOW.md#updating-current-work-state) when switching, resuming or handing off. A task status change alone requires no overview edit. Derive progress reports from the owners when requested; a kept report is a deliverable at its basis version, not a current status record.
 
@@ -139,7 +139,7 @@ Write documents around the decisions in force. State the decided outcome, scope 
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
-Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. A feature added later adds sections to the same documents. A separate file is made only for what is planned, assigned or delivered separately: for example, an area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. One bounded correction of established behavior is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change); no folder or file named after the correction is made. Existing owners stay in place and are updated only when their facts change.
+Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. A feature added later adds sections to the same documents. A separate file is made only for what is planned, assigned or delivered separately: for example, an area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. One bounded correction of established behavior is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change); no folder or file named after the correction is made. Its checks and any failure that still stands belong to the area's verification document, or stay in that section where the area has none. Existing owners stay in place and are updated only when their facts change.
 
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
 
@@ -197,7 +197,7 @@ In a small project with a single area, the first line can simply be "tell me the
 
 > Create a new task in the 〈authentication area〉.
 > Content: 〈notify an administrator when an unlock is requested〉. It belongs to the 〈account lockout〉 requirement.
-> Create a descriptive file under the area's path conventions and link it in that plan's task list.
+> Add it as a task section in that area's plan.
 > Define the task only; do not implement it.
 
 If the behavior is not in any requirement, the agent reports that a requirement change comes first.
@@ -208,9 +208,9 @@ If the behavior is not in any requirement, the agent reports that a requirement 
 
 **Authorize a task in a checked plan**
 
-> I reviewed 〈account-lock-plan.md at revision 9ac31ef〉. Implement only the 〈lock the account after five failed sign-ins〉 task in that plan.
-> Start from its task document and check the currently applicable requirements, design and decisions.
-> Follow the task document's actions and completion checks, and continue through verification.
+> I reviewed 〈auth-plan.md at revision 9ac31ef〉. Implement only the 〈lock the account after five failed sign-ins〉 task in that plan.
+> Start from that task in its plan and check the currently applicable requirements, design and decisions.
+> Follow the task's actions and completion checks, and continue through verification.
 
 This request explicitly authorizes the specified part of the reviewed plan. The agent confirms the task, version and prerequisites and proceeds without asking again. Documents of other areas and shared contracts can be edited when covered by the authorized scope and ownership/integration rules. Uncovered changes remain proposals. Changes to another writer's files go through that owner or the agreed merge process. The completion report lists the checks actually run and their results.
 
@@ -286,7 +286,7 @@ The agent reports each run's result and spend, and what so few runs can and cann
 
 ## Implementation decisions and changes
 
-You decide the goals, priorities and constraints. You may approve all or part of a checked plan. The agent records [your decision](docs/APPROVALS.md#preparing-and-recording-one-decision) with its basis, version and limits. After a handoff or compaction, the agent confirms that the approval still applies. A general request to resume cannot supply missing approval.
+You decide the goals, priorities and constraints. You may approve all or part of a checked plan. The agent records [your decision](docs/APPROVALS.md#preparing-and-recording-one-decision) with its basis, version and limits. Approval covers the plan version and scope you reviewed, not the file. A feature, task or correction added to that document later needs its own approval, while splitting, merging or reordering the same scope does not. After a handoff or compaction, the agent confirms that the approval still applies. A general request to resume cannot supply missing approval.
 
 When you delegate judgment, the agent records the [subject and limits](docs/APPROVALS.md#decision-requests-and-delegated-judgment), then records its choice and rationale within them. Delegated choices and routine implementation decisions need no repeated approval. A new specification version or plan prompts a coverage check against the actual delegation.
 
@@ -395,7 +395,7 @@ These figures show what the context rules cost, not whether they help. Their eff
 
 The policy requires these to be kept distinct. A report or commit message carries the actual method, environment, subject version, result and limits alongside each label, so the label alone is never the judgment. The definitions are in [task states](docs/WORKFLOW.md#task-states) and [verification and completion](docs/WORKFLOW.md#verification-and-completion).
 
-**Task states.** A task is PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED (changes made, completion checks not all run), DONE (its own completion checks passed, committed or not) or CANCELLED. DONE does not mean acceptance or closure. A done or cancelled task's document stays, marked with that state.
+**Task states.** A task is PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED (changes made, completion checks not all run), DONE (its own completion checks passed, committed or not) or CANCELLED. DONE does not mean acceptance or closure. A done or cancelled task stays where it is recorded, marked with that state. A cancelled task never counts as done: the requirement it served is unmet until another task delivers it, unless you also cancelled that requirement or removed it from scope. A plan whose tasks are all done is complete only once its own completion criteria pass, integration checks included.
 
 **Verification kinds.** These are separate kinds, not steps on one scale. A browser check does not imply an integration check.
 
@@ -414,11 +414,11 @@ A subject examined without passing, one that cannot be checked because a require
 
 After taking the "lock the account after five failed sign-ins" task through verification, the report looks roughly like this.
 
-> **Scope addressed**: `project-docs/auth/account-lock-task.md` under `project-docs/auth/account-lock.md`. Lock counter, lock response and lock notice text. Other tasks in `project-docs/auth/account-lock-plan.md` untouched.
+> **Scope addressed**: `project-docs/auth/auth-plan.md#account-lock` under `project-docs/auth/auth-requirement.md#account-lock`. Lock counter, lock response and lock notice text. Other tasks in `project-docs/auth/auth-plan.md` untouched.
 >
-> **Actually verified**: commit 9f3e21a, local Node 20 environment. `npm test`: 47 passed. Before-lock, at-lock and after-unlock scenarios confirmed by integration tests: INTEGRATION_VERIFIED. No browser check performed. Task state: IMPLEMENTED, because contract test `project-docs/auth/lock-response-check.md` cannot run yet.
+> **Actually verified**: commit 9f3e21a, local Node 20 environment. `npm test`: 47 passed. Before-lock, at-lock and after-unlock scenarios confirmed by integration tests: INTEGRATION_VERIFIED. No browser check performed. Task state: IMPLEMENTED, because contract test `project-docs/auth/auth-verification.md#lock-response` cannot run yet.
 >
-> **Remaining**: `project-docs/auth/account-lock-api.md` still lacks the lock-status response field, recorded as `project-docs/auth/lock-response-question.md`, follow-up by minsu, needed before the next integration. Unlock notification is out of scope. The lock counter adds a write on each failed sign-in, so the sign-in load test runs at the integration item in `project-docs/auth/account-lock-plan.md`. Next action: run contract test `project-docs/auth/lock-response-check.md` once `project-docs/auth/account-lock-api.md` is updated.
+> **Remaining**: `project-docs/auth/account-lock-api.md` still lacks the lock-status response field, recorded as `project-docs/auth/lock-response-question.md`, follow-up by minsu, needed before the next integration. Unlock notification is out of scope. The lock counter adds a write on each failed sign-in, so the sign-in load test runs at the integration item in `project-docs/auth/auth-plan.md`. Next action: run contract test `project-docs/auth/auth-verification.md#lock-response` once `project-docs/auth/account-lock-api.md` is updated.
 
 Three things to check in such a report: whether what was checked is stated as a command and environment, whether any unrun check is hidden, and whether each blocker has an owner and a next action.
 
