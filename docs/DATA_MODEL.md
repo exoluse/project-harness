@@ -454,7 +454,8 @@ Link the current item's execution mode, applicable decision, immediate next
 action, prerequisites and blockers instead of restating them. Link any release,
 acceptance or closure conditions in their owning records. The commit history holds the last
 checkpoint's evidence. While work is uncommitted, also keep its starting state
-and handoff notes, with their check results, here until the commit. This holds
+and handoff notes, with their check results, here until the commit. They
+leave the document in that commit, whose message carries them. This holds
 for a finished item too, after the position has moved on. The document that
 holds the position, a plan or a standalone item, is their only place until
 that commit. Without Git, keep the latest checks here too.
@@ -780,8 +781,10 @@ Existing owners and required contractual files retain their roles.
 The work note holds or links the [implementation decision](APPROVALS.md#preparing-and-recording-one-decision).
 It also holds what the
 [compact procedure](DEVELOPMENT_METHOD.md#choosing-planning-depth) records
-before and during the work. Keep it once the work is done, marked DONE, under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only). Link existing
+before and during the work. Once the work is done, mark it DONE. Once a
+commit holds it in that state, remove it the next time the plan is edited,
+under [current state only](DEVELOPMENT_METHOD.md#current-state-only), which
+also says what stays behind. Link existing
 verification records instead of copying them. Task declarations still apply;
 references to existing instructions satisfy them.
 
@@ -805,9 +808,10 @@ project has no root instruction file to own them.
 The normal identity, path and validation rules still apply.
 Entry links point to this document;
 its owned sections satisfy overview references without duplicating task state.
-When the work is done, keep its work sections, marked DONE, under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only).
-The project context keeps serving as the overview.
+When the work is done, mark its work sections DONE and remove them by the
+same rule, under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
+The check definitions and the expected behavior that only this document owns
+stay. The project context keeps serving as the overview.
 
 When authorized work expands beyond these conditions, establish a separate
 overview before starting the affected work. Transfer current shared context,
@@ -982,7 +986,7 @@ the affected scope and reusable evidence.
 | Current instructions and navigation | Apply [current-state updates](WORKFLOW.md#updating-current-work-state) to affected states, execution modes, prerequisites, next actions and summaries. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
 | Planning detail and omissions | Apply selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth): source coverage, executable work, scenarios, concrete verification and honest unknown dispositions. Valid paths and links alone do not establish an adequate plan. |
 | Open-item trace | Verify affected open items' [content](#open-items), owning references and [lifecycle disposition](WORKFLOW.md#open-item-lifecycle). Delete closed items only after incorporating answers and reassessing dependents. |
-| Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions, the standing of planned checks and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). Unrun checks are not success. |
+| Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions, the standing of planned checks and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). A finished correction note that a commit already holds is due for removal under that rule. Unrun checks are not success. |
 | Document quality | Content agrees with inputs. Markdown structure and applicable format/contract requirements hold. |
 
 The [document checker](CONTEXT_EFFICIENCY.md#document-checker) can supply link

@@ -83,7 +83,9 @@ report or separate review log is needed. Unchanged requirement, design and
 overview files need no edit. Confirm
 [approval of the compact plan](#2-prepare-one-concrete-implementation-decision)
 before editing the formatter or adding tests. Once the work is done, mark
-the note DONE and keep it under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
+the note DONE. Once a commit holds the finished note, remove it the next time
+the plan is edited, under
+[current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 A new feature such as exporting search results uses detailed planning.
 Add sections to the area's requirements, design, plan and verification
@@ -141,7 +143,9 @@ Project entry links lead to this work document. It is the next session's entry p
   checks run. Keep failures that still stand and unrun checks here, separate
   from planned checks.
 
-When the correction is done, mark the work sections DONE and keep them; the
+When the correction is done, mark the work sections DONE. Once a commit holds
+them, remove them the next time the document is edited, keeping the check
+definitions and expected behavior that only this document owns. The
 project context keeps serving as the overview. This needs no additional overview, requirement, design,
 plan or verification file merely to fill those roles. Suppose scope expands to a new export requirement or to work
 assigned to several writers. In that case, establish a separate overview under

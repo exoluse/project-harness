@@ -145,7 +145,9 @@ owns task status, the state lives in the tracker instead and the Markdown
 owner carries none.
 Keep a DONE or CANCELLED task under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only), which also
-says where its check results go. Never delete it for being finished.
+says where its check results go. Never delete it for being finished. The one
+exception that rule names is a finished compact correction's note. Once a
+commit holds it, it leaves its plan the next time the plan is edited.
 A later check that overturns DONE follows
 [pass withdrawal](#pass-withdrawal). The task then returns, where it is
 owned, to the state the evidence supports.
@@ -619,8 +621,9 @@ acceptance did not hold.
   failure that still stands.
 - Correct every document that still claims the withdrawn result.
 - Return work that was allowed to start or close on that basis to its state
-  before it; a DONE task reopens where it is owned, and one deleted under
-  an earlier rule returns from version history. Where a decision
+  before it; a DONE task reopens where it is owned. A correction note already
+  removed, or a task deleted under an earlier rule, returns from version
+  history. Where a decision
   rested on it, do so under
   [cancellation and resumption](APPROVALS.md#cancellation-withdrawal-and-resumption).
 - Record what would restore it: which check, at what scope, by whom.
@@ -845,8 +848,9 @@ access keep the decisions and controls that
 failure evidence and recovery decisions in the incident's record; attempts need
 no log. Once a check of the repair passes, move recovery decisions still in
 force to their owners and delete the incident record, unless an external
-process requires an incident report. Preserve the repair's plan and tasks
-under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
+process requires an incident report. Handle the repair's plan and tasks, or
+its correction note where it was planned compactly, under
+[current state only](DEVELOPMENT_METHOD.md#current-state-only).
 The commit message carries the repair's verification.
 
 ## Starting over

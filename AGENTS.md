@@ -191,16 +191,19 @@ work and required external records keep their normal rules.
 State current decisions directly, with only the rationale needed to apply them.
 Do not narrate discussions or the sequence of past changes.
 
-Project documents hold only what later work needs and cannot recover from the
-code or version history. These are the decisions in force, open questions that
-block work, failures that still stand, the standing of planned checks and the
-current position. Requirements,
+Project documents hold what a reader needs to know where the work stands now,
+and nothing that only records how it got there. These are the decisions in
+force, open questions that block work, failures that still stand, the standing
+of planned checks, the current position and each area's tasks and plans with
+their states. Requirements,
 designs, contracts, plans and tasks count as decisions. Update them in place
 under [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only).
 Delete a decision once a later decision overturns it and an open question
 once its answer is in its owner. Never delete a task or plan because it is
 finished or cancelled; keep it, marked with its state, so other writers can
-see what was done. The commit message carries the starting state, checks
+see what was done. A finished compact correction's note is not such a task:
+once a commit holds it, remove it the next time its plan is edited. The
+commit message carries the starting state, checks
 run and their results, investigation results and handoff notes; until that
 commit they stay at the resumption position. Version
 history carries the past; link a commit where current work depends on it.

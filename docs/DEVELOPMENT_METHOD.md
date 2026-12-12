@@ -438,16 +438,24 @@ changed outputs and affected dependencies.
 
 ### Current state only
 
-Project documents hold only what later work needs and cannot recover from the
-code or version history:
+Project documents hold what a reader needs to know where the work stands
+now. They hold nothing that only records how it got there; version history
+carries that. What stands now is:
 
 - decisions in force, with any reason that still governs current work;
 - open questions that block work;
 - failures that still stand;
 - the current position of work that spans sessions or may outlast its context;
 - the [standing](WORKFLOW.md#check-status) of each planned check;
-- finished and cancelled tasks and plans, marked with their state, so other
-  writers can see what was done.
+- the tasks and plans of each area with their states, finished and cancelled
+  ones included, so other writers can see what the area has delivered and
+  what it dropped.
+
+A document should not grow merely because time passes. A finished
+[compact correction](DATA_MODEL.md#minimum-documentation-for-a-small-change)
+adds no delivered scope: it restores behavior the area's definitions already
+state. Its working note is therefore not part of what stands now, while an
+area's tasks stay because they show what the area delivered.
 
 Requirements, designs, contracts, plans and tasks are decisions.
 State their decided outcome, scope and constraints directly.
@@ -463,8 +471,9 @@ link the commit or version where current work depends on it.
 | History | Write none: no change notes or dated entries; no reopening, withdrawal or amendment notes; no session diaries, history files or archive snapshots. |
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the owner's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |
-| A finished or cancelled task | Keep it where it is owned, in its plan section or its own file, and never delete it. Set its state to DONE once its completion checks pass, or to CANCELLED once its cancellation is recorded where it is owned. A cancelled task [never counts as done](WORKFLOW.md#completion-claims). Its scope, steps and completion checks stay readable, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. A finished task is not frozen: when a later decision changes something it states, update it in place like any other document, without a change note. A change to what its checks verified is [new work](WORKFLOW.md#adding-scope-to-finished-work). Move any decision later work still needs to its owner and link it from the task. |
+| A finished or cancelled task | Keep it where it is owned, in its plan section or its own file, and never delete it. A compact correction's note follows its own row below. Set its state to DONE once its completion checks pass, or to CANCELLED once its cancellation is recorded where it is owned. A cancelled task [never counts as done](WORKFLOW.md#completion-claims). Its scope, steps and completion checks stay readable, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. A finished task is not frozen: when a later decision changes something it states, update it in place like any other document, without a change note. A change to what its checks verified is [new work](WORKFLOW.md#adding-scope-to-finished-work). Move any decision later work still needs to its owner and link it from the task. |
 | Finished work in a plan | Keep the plan and never delete it or its finished steps. Mark a step that the plan itself holds as done there. A task with its own file shows its state in that file, and the plan keeps its link without repeating the state. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan's work as finished or cancelled and move lasting decisions to their owner. Having no task left to do does not by itself meet those criteria. A finished plan can still be updated in place, and new work in the area adds to it under [adding scope to finished work](WORKFLOW.md#adding-scope-to-finished-work). The overview keeps its link to the plan and links those owners. |
+| A finished compact correction's note | Mark it DONE and keep it until a commit holds the note in that state. After that, remove it the next time its plan is edited, together with its approval record. Make no commit only to remove it. Whatever the note alone owns and still stands stays in the plan: a check definition, the expected behavior it verifies, a failure. Before removing it, repair any link to its anchor, a tracker item's included. A [withdrawn pass](WORKFLOW.md#pass-withdrawal) brings the note back from version history. The plan file itself is never deleted. Without Git, keep the note, since no history holds it. A cancelled correction's note is a cancelled task and stays, as the row above says. |
 | Investigation, survey and review results | Put them in the commit message or the report. Keep only what they produce: a decision, work for a gap, an open question or a failure that still stands. Keep no reading lists. Describe current code only where no design owns that behavior yet, as at [intake](#existing-project-intake-and-reverse-engineering). |
 | An answered open question | Put the answer in its owning definitions, then delete the question under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle). |
 | A failure | Keep it while it still stands or a decision in force rests on it. A failed check stands until a later check of its scope passes, or until an actual owner decision removes its subject from scope. The same holds for a finding that overturned a pass and for an incident not yet repaired. |
