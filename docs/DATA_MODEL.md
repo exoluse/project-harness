@@ -720,22 +720,10 @@ before and during the work. Delete it once the work is done, under
 verification records instead of copying them. Task declarations still apply;
 references to existing instructions satisfy them.
 
-Create no file for compact work that no existing work document covers and
-that one session finishes. State in the session what the work note would hold.
-Report the result with its starting state, changed paths and check results;
-the commit message carries them. Finished work needs no document merely
-because no commit was requested. Write that content into a work document as
-soon as any of these holds:
-
-- the work will not finish in this session or context, including a pause or
-  cancellation that leaves edits in place;
-- the tree already held other uncommitted work when this work started;
-- another writer or a separate checker needs it;
-- a prerequisite, open question or failure remains;
-- a project rule or contract requires a recorded plan.
-
-That document is a standalone item that holds its own
-[position](#resumption-state).
+Compact work that no existing work document covers gets a new work document
+before its first edit, even when one session finishes it. Stating the note in
+the session does not replace that document. It is a standalone item that
+holds its own [position](#resumption-state).
 
 Reuse the overview and its folder/path conventions where they exist.
 If no management records exist to reuse, one work document may also serve as

@@ -98,9 +98,7 @@ declaring the implementation plan complete.
 Assume one writer owns this correction, the inspected sources establish its
 expected behavior, and no shared definition or additional independently managed
 output needs introducing. No project or delivery rule requires separate files.
-If one session finishes the correction, state the plan in the session and
-create no file, whether or not a commit was requested. Suppose instead that
-the work will outlast the session. Then prepare one work document that also serves as the overview under
+Prepare one work document that also serves as the overview under
 [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
 Its path below is illustrative:
 

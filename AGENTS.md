@@ -143,7 +143,7 @@ A clear implementation or fix request supplies its scope decision under
 scope on the work item under
 [what the task declares](docs/DATA_MODEL.md#what-the-task-declares).
 [Compact work](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change)
-that needs no document states it in the session. Then perform the covered
+states it in its work document. Then perform the covered
 edits and checks without a second proceed response. Execution also needs ready
 prerequisites under
 [coverage and currentness](docs/APPROVALS.md#coverage-and-currentness).

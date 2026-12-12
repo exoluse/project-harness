@@ -74,9 +74,7 @@ State what the checkout inspection established, and carry it into the commit mes
 Without these facts, a later session cannot separate this item's diff from work
 it inherited. While the work is uncommitted, keep them with its
 [current position](DATA_MODEL.md#resumption-state) until the commit; this
-needs no separate document. Compact work that has no document reports them
-instead, under
-[compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
+needs no separate document.
 
 This establishes the starting state and its limits. It grants no authority and
 does not replace [work-item readiness](#scope-decisions-and-work-item-readiness)
