@@ -302,8 +302,9 @@ rules and links the commit that closed the earlier item instead of restoring it.
 
 ## Updating current work state
 
-When advancing to another task or plan, resuming work, or handing it off, align
-the current instructions before the next action relies on them.
+Keep the [current position](DATA_MODEL.md#resumption-state) accurate at each
+step boundary. Update it before a handoff or deliberate context reset.
+When switching or resuming work, align the instructions before relying on them.
 
 1. Read the selected work item's actual state, execution mode, prerequisites,
    next action and evidence. Resolve superseded instructions in their owner under
@@ -325,13 +326,23 @@ the current instructions before the next action relies on them.
 3. Change parent or entry documents only when their own scope, dependencies or
    navigation change. Where one repeats a child's state, next action or result,
    replace that text with a link to its owner instead of updating it, under
-   [summary ownership](DATA_MODEL.md#summary-ownership-and-updates).
+   [summary ownership](DATA_MODEL.md#summary-ownership-and-updates). A task
+   state change alone needs no separate report or note.
+4. Before removing handoff notes at commit, keep any still-needed constraint,
+   decision or unfinished action in its owner. Link evidence where the next
+   action depends on it.
 
-A task state change alone requires no parent update, separate status report
-or note; version history carries it under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only).
-Follow owning records before dependent work; reducing duplicate text does not
-remove a prerequisite.
+Check the route from the project entry when the position changes and before
+handoff. Using the linked documents alone, identify the objective, stopping
+point and work already done. Locate the next permitted action or blocker and
+the remaining checks. If any answer depends on memory, a diff or a session
+summary, correct the owning documents before handing off.
+
+On resumption, compare the recorded position with the actual checkout, including
+uncommitted changes, and any effects an interrupted step may have had.
+Confirm [readiness](#scope-decisions-and-work-item-readiness) and check the
+evidence supporting the next step. Resolve discrepancies before repeating
+an action or continuing dependent work.
 
 ## Fixes across work-item boundaries
 

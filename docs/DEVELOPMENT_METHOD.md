@@ -97,6 +97,8 @@ For compact work, write the work note in its area's plan under
    document holds them; reference existing details.
 2. Compare that short plan with the governing inputs and affected consumers.
    Check for omissions, conflicts, dependencies and feasibility.
+   Follow the [document walkthrough](#building-from-scratch) for this correction
+   against its stated baseline.
    Confirm that the checks can detect the relevant wrong result under
    [claim-based verification](WORKFLOW.md#claim-based-verification).
    Fix the gaps found; keep unresolved prerequisites in the same work note.
@@ -207,13 +209,41 @@ required even when this checklist does not name them.
 | Delivery and maintenance | Applicable build/package, rollout order, migration/recovery, documentation and handover work, with specific external permissions kept separate from planning. |
 | Verification | Normal, boundary, failure, access and regression scenarios as applicable; concrete inputs, expected results, method, environment and task coverage, including integrated behavior. |
 
-Detail is sufficient when another implementer can follow the linked plan
-without inventing required behavior, public contracts, data effects or material
-verification criteria. Resolve consequential algorithms and ordering rules;
-routine local coding choices may remain with the implementer. Do not prescribe
-every line of code or copy specifications into every task. Compact work uses
-the short procedure above and linked definitions under
-[minimum documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change).
+Resolve consequential algorithms and ordering rules. Routine local coding
+choices may remain with the implementer. Keep each definition in its owner
+and link it from the work that uses it.
+
+### Building from scratch
+
+Check the plan by walking through the build using only the current project
+documents. Start at the [project entry](DATA_MODEL.md#project-instruction-files)
+and follow the overview to the relevant plans and their linked definitions.
+Set aside the conversation, session memory, commit history and product code
+when deciding what the documents explain.
+
+- For a whole project, assume an empty product tree and only the declared
+  external inputs. Include shared foundations and every area, even parts
+  already delivered.
+- For a bounded change, start from the declared baseline. Identify the
+  version, interfaces and guarantees the change relies on. Limit the claim
+  to that scope.
+
+1. Identify what the project must do and how to recognize success and failure.
+   Find the first action, the environment setup steps and required versions.
+   Locate the source of each external input.
+2. Follow the work in dependency order. Trace each required component, asset,
+   configuration and initial data set to its creation steps or declared input.
+   Check that each consumer can use its provider's output as specified.
+3. Trace how the parts connect across areas. Find how to build, start and
+   use the product. For each required outcome, locate the check, its inputs
+   and its expected result. For a command that does not yet exist, find the
+   work that creates it.
+
+The plan is incomplete wherever the reader must invent required behavior,
+contracts, data effects or verification criteria. For example, a link to a
+working service cannot supply its missing contract. Fill gaps in the owning
+documents and repeat the affected part of the walkthrough. This review
+creates no product files and runs no product checks.
 
 ### Coverage and working structure
 
@@ -262,6 +292,7 @@ One writer can run these checks. No fixed number of review rounds is required.
 | Original inputs to inventory | Each relevant request, requirement, supporting condition, constraint and decision in the inspected sources is represented. Check the originals independently of the drafted inventory; report any unavailable source and its impact. |
 | Inventory to implementation and verification | Every included obligation/acceptance detail has concrete design, work and check coverage. Each work item traces back to scope or a justified supporting need; exclusions/deferments respect actual authority. No unexplained empty cells or umbrella task titles stand in for detail. |
 | Scenario walkthrough | Follow normal, alternate, boundary and failure flows through the affected components and task handoffs. Applicable checklist details have definitions, compatible contracts and expected results; include interactions between requirements. |
+| [Build from the documents](#building-from-scratch) | A new agent can trace the entire planned scope from the stated starting point to a working, integrated result and its checks. No step assumes an undocumented product artifact or decision. |
 | Executability and order | Each task states outputs, edit boundaries, actions, inputs, prerequisites and completion checks. Dependencies have providers and readiness conditions; order is feasible and integration work is assigned or explicitly unassigned pending execution. Check scheduling identifies where task, integration and release evidence is obtained, with resource limits for costly checks and representative product inspection where applicable. |
 | Unknowns and decisions | Apply the disposition rules below; consequential scope/design unknowns are resolved for any scope claimed complete. Remaining prerequisites have resolution actions, owners, timing and affected dependents. |
 | Document consistency | Apply [document validation](DATA_MODEL.md#document-validation), including links to owning definitions and consistency with source versions. Planning coverage is not reported as passed product testing. |
@@ -356,9 +387,11 @@ attributable product documents. Distinguish:
 | Contradiction or unknown | Conflicting sources, missing information and affected conclusions. |
 | Proposed target | Explicit desired change and its difference from the current implementation. |
 
-This recording recovers definitions that no owner holds. Later planning links
-those definitions and records only gaps against them; it does not survey the
-code again into its plan.
+Recover missing definitions in their owners. For a whole-project plan,
+include how to create and connect the retained parts in the
+[build order](#building-from-scratch). Link current definitions and finished
+work where sufficient. Evidence that a component exists cannot explain how
+to build it.
 
 Code is not proof of the original business intent, correctness or acceptance.
 Tests found in the repository are not tests that have passed. Do not turn
@@ -445,7 +478,7 @@ carries that. What stands now is:
 - decisions in force, with any reason that still governs current work;
 - open questions that block work;
 - failures that still stand;
-- the current position of work that spans sessions or may outlast its context;
+- the [current position](DATA_MODEL.md#resumption-state) of active project work;
 - the [standing](WORKFLOW.md#check-status) of each planned check;
 - the tasks and plans of each area with their states, finished and cancelled
   ones included, so other writers can see what the area has delivered and
@@ -564,8 +597,11 @@ Assign required corrections under [fixes across work-item boundaries](WORKFLOW.m
    of change notes. Mark uncovered commitments as proposed until an actual
    decision covers them. Identify affected and reusable work; version history
    keeps the prior version.
-4. Recheck affected planning and dependencies. Reuse approval for covered
-   refinements. For a [material change](APPROVALS.md#material-changes),
+4. Recheck affected planning and dependencies. Keep the
+   [build order](#building-from-scratch) usable from the current definitions
+   after a change, including when earlier steps have been superseded.
+   Reuse approval for covered refinements. For a
+   [material change](APPROVALS.md#material-changes),
    present the revised plan and obtain approval only for the affected scope.
 5. Implement approved work when its real prerequisites are ready.
 6. Verify changed outputs and affected dependencies. Reuse applicable evidence,

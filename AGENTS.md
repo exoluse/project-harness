@@ -74,7 +74,7 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Establish scope, interpret delegation, change commitments, cancel or resume | Relevant [Approvals](docs/APPROVALS.md) criteria, including [delegated judgment](docs/APPROVALS.md#decision-requests-and-delegated-judgment), and the actual request/decision. |
 | Start/transition work, change a task's state, resolve open items or close a release | Relevant [Workflow](docs/WORKFLOW.md) procedure, including [task states](docs/WORKFLOW.md#task-states) and [closure preparation](docs/WORKFLOW.md#closure-preparation), and owning project records. |
 | Start or supervise long-running or memory-intensive work | [Monitor available memory](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory) on the execution host before and during the run. |
-| Resume work, move its position or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state), [current work state](docs/WORKFLOW.md#updating-current-work-state) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
+| Start documented project work, move its position, resume or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state), [current work state](docs/WORKFLOW.md#updating-current-work-state) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
 | Record a disposition short of PASS, or withdraw an overturned pass | [Dispositions](docs/WORKFLOW.md#dispositions-short-of-a-pass) or [pass withdrawal](docs/WORKFLOW.md#pass-withdrawal), and the owning verification records. |
 | Report project progress or requirement trace coverage | [Status and trace reporting](docs/WORKFLOW.md#status-and-trace-reporting) and the owning project records. |
 | Produce a report the project owes on a schedule | [Recurring reports](docs/WORKFLOW.md#recurring-reports) and the source that owns each figure. |
@@ -93,6 +93,11 @@ ends at the first `## ` heading, to choose the sections for the work.
 ## Document organization
 
 Project documents follow the [Information model](docs/DATA_MODEL.md).
+
+Write for a different agent starting a new session with no memory of the work.
+The current documents alone must tell that agent how to
+[build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch)
+and [continue from the actual stopping point](docs/DATA_MODEL.md#resumption-state).
 
 - Keep one project overview linking the independently managed items.
 - Give each business area its own requirements, design, plan and verification

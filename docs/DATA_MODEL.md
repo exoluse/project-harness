@@ -19,7 +19,7 @@ does not apply is not required reading.
 | Document one bounded correction of established behavior | [Minimum documentation for a small change](#minimum-documentation-for-a-small-change) |
 | Write or update an overview, plan or task | [Document organization](#document-organization), [Plans and tasks](#plans-and-tasks), [Summary ownership and updates](#summary-ownership-and-updates) |
 | Record or follow up an unresolved question | [Open items](#open-items) |
-| Resume work that spans sessions, or record where it stands | [Resumption state](#resumption-state) |
+| Start, update or resume documented work | [Resumption state](#resumption-state) |
 | Several teams, shared paths or an external tracker | [Area overviews](#area-overviews), [Path checks](#path-checks-and-verification-reuse), [External work trackers](#external-work-trackers) |
 | Check documents before a completion claim | [Document validation](#document-validation), then the sections its rows name for the changed content |
 | Keep a consumer-required name, write project or subtree instruction files, or adopt or sync the harness copy | [Required-name exceptions](#required-name-exceptions), [Project instruction files](#project-instruction-files), [Harness copy](#harness-copy), [Path-scoped instruction files](#path-scoped-instruction-files) |
@@ -441,24 +441,30 @@ boundaries and shared paths visible to concurrent writers.
 
 ### Resumption state
 
-Work that spans sessions, or may outlast its context, keeps one navigation
-record naming its current item, the next item in the sequence, and the first
-owning sections to read.
-Place it near the start of its owning document or link it from the opening.
+Keep a resumption position from the first step of documented project work,
+even when one session should suffice. Put it at the start of its owning
+document or link it from there. A single item's opening can serve as its
+position. Before tasks exist, use the current stage document.
 
 The plan owns this position for a single plan. An overview may own navigation
 across plans or [areas](#area-overviews); it links each plan's position.
 A standalone work item may hold its own position without a separate plan.
 
-Link the current item's execution mode, applicable decision, immediate next
-action, prerequisites and blockers instead of restating them. Link any release,
-acceptance or closure conditions in their owning records. The commit history holds the last
-checkpoint's evidence. While work is uncommitted, also keep its starting state
-and handoff notes, with their check results, here until the commit. They
-leave the document in that commit, whose message carries them. This holds
-for a finished item too, after the position has moved on. The document that
-holds the position, a plan or a standalone item, is their only place until
-that commit. Without Git, keep the latest checks here too.
+Point to the current item, the first sections to read and any next item in
+sequence. Link the item's state, execution mode, applicable decision, next
+action, prerequisites and blockers. Link any release, acceptance or closure
+conditions in their owning records.
+
+Within the item, identify the first unfinished step and what remains to
+check. Point to the relevant actions and check definitions. For a partial
+step, identify what is already in place and how to check any uncertain effect
+before retrying. Where work must wait, name what would allow it to continue.
+
+Keep the starting state and handoff notes, including check results, only
+at the position until the work is committed. This applies even when the
+position has moved on to another item. Move them to the commit message in
+that commit, preserving [current instructions](WORKFLOW.md#updating-current-work-state)
+in their owners. Without Git, keep the notes and latest checks here.
 If this document owns one of those facts, keep it once and link its section.
 A short ordered reading list is enough; no second status table is needed.
 
@@ -983,8 +989,8 @@ the affected scope and reusable evidence.
 | Existing and required-name files | Preserve established names, IDs and externally required identities. Index required-name deliverables by actual path and consumer constraint. Create no duplicate ordinary-name copies. |
 | Area overviews and trackers | Root and area entries resolve and hold only their owned content. Tracker-owned information has no parallel Markdown record. Tracker references carry resolvable keys/links. Record relied-on state with its decision, or in the commit message for completion or handoff. |
 | Links and trace | Overview and item/section links reach intended owners. Requirements, design, work and evidence cover the requested stage. No required link points to a removed path or anchor. Version-dependent references identify source version and path. Resolution alone does not establish meaning or coverage. |
-| Current instructions and navigation | Apply [current-state updates](WORKFLOW.md#updating-current-work-state) to affected states, execution modes, prerequisites, next actions and summaries. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
-| Planning detail and omissions | Apply selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth): source coverage, executable work, scenarios, concrete verification and honest unknown dispositions. Valid paths and links alone do not establish an adequate plan. |
+| Current instructions and navigation | Apply [current-state updates](WORKFLOW.md#updating-current-work-state) and follow the resumption route for active work. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
+| Planning detail and omissions | Apply the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth), including the [walkthrough from the documented starting point](DEVELOPMENT_METHOD.md#building-from-scratch). Check source coverage, executable work, scenarios, concrete verification and unknown dispositions. |
 | Open-item trace | Verify affected open items' [content](#open-items), owning references and [lifecycle disposition](WORKFLOW.md#open-item-lifecycle). Delete closed items only after incorporating answers and reassessing dependents. |
 | Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions, the standing of planned checks and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). A finished correction note that a commit already holds is due for removal under that rule. Unrun checks are not success. |
 | Document quality | Content agrees with inputs. Markdown structure and applicable format/contract requirements hold. |

@@ -4,11 +4,49 @@ This illustrative workflow uses ordinary project documents under
 [AGENTS.md](../AGENTS.md). The decisions and results below are examples, not
 real approvals or verification evidence for this repository.
 
+## A new app from an empty folder
+
 For a **new web app**, start with the goal, research and project overview.
 Write the area's requirements and design, then its detailed implementation
 plan and verification scenarios. Check the plan and present it with the key
 decisions. Until the user approves, even generating the app skeleton or
-assigning the sign-in screen to another agent must wait.
+assigning the search script to another agent must wait.
+
+Consider a small offline page that counts matching names. These are excerpts
+from the documents a new agent reaches through the project entry and overview.
+
+| Owner | What the reader finds |
+|---|---|
+| Project entry | Open `index.html` directly in Firefox 140 with JavaScript enabled. No server, packages or build step. |
+| Search requirement | Show the count on load and after every edit. An empty query matches everyone. Show zero when nothing matches. |
+| Search design | Use the fixed names `Ada`, `Alan` and `Bea`. Match a literal prefix, ignoring ASCII letter case. Preserve spaces. |
+| Search plan, markup | Create `index.html` with an empty text input labelled “Name prefix” and a live status region. Give them IDs `prefix` and `count`. |
+| Search plan, behavior | Create `search.js` beside the page with the names and matching rule. Load it as a deferred script. Render the decimal count on load and on each `input` event. |
+| Search verification | Open the page as specified in the entry. Inspect the input name and live status role in the browser accessibility tree. Check the displayed counts below. |
+
+Enter each query in the empty field. Expect 3 on load and after each clear.
+
+| Query | Count | What it checks |
+|---|---:|---|
+| `a` | 2 | Both matching names count. |
+| `AD` | 1 | Case does not affect the match. |
+| `da` | 0 | A match inside a name does not count. |
+| A space followed by `A` | 0 | The leading space matters. |
+| `.` | 0 | A dot is literal. |
+
+Try the [walkthrough](DEVELOPMENT_METHOD.md#building-from-scratch) with
+“use the existing directory” in place of the fixed names. Nothing supplies
+that directory in an empty folder. The walkthrough catches a missing input
+even if every link resolves.
+
+Now suppose the user approved implementing the checked search plan, including
+both files and the browser check. The session ends after the markup is
+written. The plan points to the search task, marked IN_PROGRESS. Its next
+action is to create `search.js`, then wire it into the page and run the
+linked browser check. The handoff notes identify the starting revision and
+the uncommitted edit to `index.html`. A new agent
+checks the approval and actual files before continuing. If the script already
+exists, reconcile that change before writing it.
 
 ## 1. Recover the current specification
 

@@ -258,7 +258,7 @@ the tool's own measurement, and never present an estimate as a measurement.
 A check may be deferred, never dropped. When too little room remains to read
 and judge a check's results, choose one of these:
 
-- record the remaining checks and their commands at the resumption state, and
+- link the remaining checks and their commands from the current item and
   run them in the next context;
 - hand the run to a fresh subagent, and judge its result against the
   completion criteria.
@@ -269,13 +269,10 @@ IMPLEMENTED, not DONE, under [task states](WORKFLOW.md#task-states).
 ### Checkpoints, compaction and replacement
 
 The checkpoint is the [resumption state](DATA_MODEL.md#resumption-state) with
-the owning records it links. Keep no separate checkpoint file or log. A
-compaction or a replacement ends a context as the end of a session does, so
-work that may outlast its context keeps a resumption state.
-
-Keep the checkpoint current at each step boundary, and again before a
-compaction or replacement that the agent or the user starts. A fresh agent
-must be able to continue from it without the conversation:
+the owning records it links. Keep no separate checkpoint file or log.
+Apply [current-state updates](WORKFLOW.md#updating-current-work-state) at
+each step boundary and before a planned compaction or replacement.
+Make sure a fresh agent can find all of the following without the conversation.
 
 - the objective, and any requirement changed since it was set;
 - the current item, its state and the next step;
@@ -300,9 +297,10 @@ where it edits files. Committing as a checkpoint still needs a matching
 request. Keep such work small enough for one context. Where it may not fit,
 finish and report one part before starting the next.
 
-Compaction rebuilds the working state; it is not a prose summary. Afterwards,
-compare the result with the checkpoint and the owning records. Restore
-anything lost from them, the code or the commit history.
+After compaction, compare the result with the checkpoint. Recover current
+instructions from the owning documents and check the actual work against them
+under [current-state updates](WORKFLOW.md#updating-current-work-state).
+Recover any missing evidence from the artifacts and commit history.
 Before resuming implementation after compaction, handoff or a new session,
 check [approval coverage and currentness](APPROVALS.md#coverage-and-currentness)
 in the owning records. A context summary cannot supply a missing decision.
