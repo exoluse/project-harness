@@ -6,6 +6,14 @@ failures, blockers or verification limits.
 
 ## Maintaining policy guidance
 
+When reviewing or changing this harness, rank findings by their effect on
+project work. Consider project startup, resuming across sessions, concurrent
+work, the reliability of evidence and the stability of rules. Give wording
+differences lower priority when they have no such effect.
+
+In the harness repository, write guidance and commit messages in English.
+[README.ko.md](../README.ko.md) is the Korean edition of [README.md](../README.md).
+
 Keep always-needed boundaries and reading triggers in AGENTS.md. Maintain each
 detailed rule in its owning document, using the entry map to locate it. Adapters
 route to that policy and add only necessary tool-specific guidance. READMEs
@@ -46,6 +54,23 @@ the obligation is always reachable before the affected action. Restate it only
 where the owning section changes what it means. This is a way to say the same
 thing in less text, not permission to drop an obligation whose only statement
 is here.
+
+### Testing guidance with subagents
+
+When testing a change to this harness in a fixture project, isolate the
+effect of the edit from the effect of requiring a fresh read.
+
+1. Start both runs from the same fixture state. Use the edited harness copy
+   in one run. Build the control copy by running `git show HEAD:<file>`
+   in the harness repository for each file tracked at HEAD.
+2. Give both subagents the same brief. Require each to read three files in
+   full before starting the task. These are the fixture's project entry file,
+   `harness/AGENTS.md` and the relevant adapter under `harness/`.
+3. Score each run using only the fixture's files and Git state. Do not use
+   the subagent's report for scoring.
+
+See the [Claude Code observation](../CLAUDE.md#context-and-subagents)
+on which instructions a subagent may inherit.
 
 ### Document checker
 
@@ -219,18 +244,33 @@ requirements, completion criteria or the checks it must pass under
 
 ### What a context holds
 
+Classify each part of a request by who needs it. The same user can prefer
+replies in Korean across projects and require English for one project's
+deliverables. Only the first is a personal preference.
+
 | Kind | Examples | Where it lives |
 |---|---|---|
-| Shared | Objective, requirements, constraints, decisions in force, contracts, task state, completion criteria | The project entry, overview and owning records. Load the sections the current step needs. |
-| Private | Exploration, hypotheses, debugging, failed attempts, raw tool output | The context that produced it. It does not pass to another agent unless that agent inherits the context. |
-| Lasting | Verified facts, reusable fixes, decisions and their reasons, known pitfalls | Owning records under [current state only](DEVELOPMENT_METHOD.md#current-state-only), and commit messages. A recurring pitfall becomes a constraint or a writer rule. |
+| Personal preference | Reply language, explanation style | The current context. Personal memory if the user and the tool's settings permit storage. |
+| Project knowledge | Goals, requirements, constraints, contracts, decisions, approvals, task state, next actions and checks | The [owning project documents](DATA_MODEL.md#summary-ownership-and-updates) or [designated tracker](DATA_MODEL.md#external-work-trackers) for the information it owns. |
+| Temporary work | Exploration, hypotheses, debugging and raw tool output | Keep the exploration in the current context. Preserve findings later work needs under the [checkpoint rules](#checkpoints-compaction-and-replacement). |
+
+Keep verified facts, reusable fixes, reasons for decisions and check evidence
+where [current state only](DEVELOPMENT_METHOD.md#current-state-only) assigns
+them. A recurring pitfall becomes a constraint or a writer rule.
+
+Private notes, even in Markdown, cannot override project records or establish
+approval, current state or a pass. If a note is the only source or conflicts
+with a record, check the original decision or applicable evidence. Where the
+basis remains unclear, report the gap and its impact. Put verified corrections
+in the owning records within the authorized scope. In a report-only review,
+describe the needed correction without editing.
 
 - Route information by need. Name the files and sections to read, link the
   sources, and retrieve more when a step needs it.
 - Do not paste whole documents or earlier conversation into a context.
 - Never drop requirements, security constraints, compatibility conditions or
   completion criteria to save space.
-- Keep an unverified hypothesis private, or record it as an
+- Keep an unverified hypothesis in the current context, or record it as an
   [open item](WORKFLOW.md#open-item-lifecycle). It never enters an owning
   record as fact.
 - Before a context ends, move what later work needs to its owner.

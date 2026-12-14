@@ -6,6 +6,13 @@ once per session; a current supplied/read copy counts. Use its
 requested scope and read applicable detailed rules before acting. All shared
 authority, documentation, ownership, verification and safety requirements apply.
 
+Apply the [project knowledge rules](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds)
+to Codex memories. Treat project details recalled from memory or found in
+private notes as leads to check in the owning records.
+
+Last checked: 2026-12-14 against OpenAI's [Memories documentation](https://learn.chatgpt.com/docs/customization/memories).
+Only the terminology was checked. Memory behavior was not exercised.
+
 ## Model tiers
 
 Apply [model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation)

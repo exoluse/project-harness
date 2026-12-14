@@ -371,6 +371,45 @@ Record what the experiment establishes and its limits.
 [Verification](WORKFLOW.md#verification-and-completion) still
 distinguishes agent review, observed use and customer acceptance.
 
+## Comparing project documents and code
+
+Start with the project goal and the question being asked. Compare the affected
+behavior and its dependencies in both directions if any condition below applies.
+
+- The user asks to analyze existing behavior.
+- A conclusion or next step relies on behavior that lacks coverage from
+  the plan's declared baseline, [applicable evidence](CONTEXT_EFFICIENCY.md#reuse-and-verification)
+  or both.
+- Relevant code or documentation has changed since the version covered by the evidence.
+
+For behavior delivered by an earlier task, use its tested version as the
+baseline. The results of its passing completion checks supply evidence only
+for what they covered. If no condition applies, reuse the evidence without
+repeating the comparison.
+
+When comparing, use the versions under review.
+
+1. **Documents to code.** Follow each relevant requirement and acceptance
+   criterion through the design or contract to the code, configuration and
+   checks that implement or exercise it. Identify missing or divergent paths.
+2. **Code to documents.** Trace the behavior you find, including side effects
+   and failure paths, back to its governing decision or contract. Distinguish
+   undocumented behavior from a confirmed requirement or defect.
+3. **Observed results.** Compare available execution evidence with both the
+   implementation and the intended outcome. Distinguish what you read, what
+   was run and what the results actually establish.
+
+For material findings, cite the versions, document sections, code locations
+and evidence another reader can check. State what remains unknown when a
+source or check is missing. Respect [source designations](#non-authoritative-inputs)
+and apply [input precedence](#input-precedence) to disagreements. Never
+silently change a requirement to match code or infer permission to fix a gap.
+For a review alone, report findings without edits.
+
+Keep the [document walkthrough](#building-from-scratch) independent. Code
+cannot fill a missing step in that check. A report confined to recorded
+[status](WORKFLOW.md#status-and-trace-reporting) needs no new code survey.
+
 ## Existing project intake and reverse engineering
 
 Record the intake commit, or keep a versioned copy without Git, and identify
@@ -384,8 +423,9 @@ decision or scheduled for replacement. Such material is designated under
 [non-authoritative inputs](#non-authoritative-inputs) rather than treated as a
 source of requirements.
 
-Recover requirements and design from code, configuration, tests, interfaces and
-attributable product documents. Distinguish:
+Use the [comparison](#comparing-project-documents-and-code) to recover
+requirements and design from code, configuration, tests, interfaces and
+attributable product documents. Keep the following statements distinct.
 
 | Kind of statement | How to record it |
 |---|---|

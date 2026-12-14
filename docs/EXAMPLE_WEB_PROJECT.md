@@ -86,9 +86,16 @@ For this planning-only request, check the plan and report coverage and gaps.
 Stop there. The verification document holds planned checks. Report actual
 results when those checks run and include them in the commit message.
 
-For example, finding pagination code supports “the current implementation has a
-pagination path.” It does not establish that pagination is a confirmed business
-requirement or that its tests pass. Keep proposed behavior separate.
+For example, [compare the search documents and code](DEVELOPMENT_METHOD.md#comparing-project-documents-and-code).
+Suppose the requirement calls for the total across all pages. Follow the
+API's `total` to the display. If the formatter counts only the returned rows,
+flag the mismatch. With 17 matches and ten rows on the page, expect 17.
+The displayed count remains unverified until the check runs.
+
+In the reverse direction, suppose the code sets the page size to ten.
+Only a private note says the customer requires that size. Report ten as the
+setting found in code. The requirement stays unconfirmed until you find an
+authoritative source. Keep proposed behavior separate.
 
 ### Compact planning example
 

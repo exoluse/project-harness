@@ -11,6 +11,10 @@ session, so it stays in context after compaction:
 
 @AGENTS.md
 
+Apply the [project knowledge rules](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds)
+to Claude Code auto memory and private notes. A personal `MEMORY.md` cannot
+serve as the project's handoff.
+
 ## Model tiers
 
 Apply [model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation)
@@ -63,6 +67,13 @@ Last checked: 2026-12-07 against the Claude Code
 [subagents](https://code.claude.com/docs/en/sub-agents) and
 [context window](https://code.claude.com/docs/en/context-window) documentation.
 Documentation reviewed; forks and `/context` were not exercised.
+
+Last checked: 2026-12-07 by observation in one Claude Code session.
+Subagents inherited `AGENTS.md` and `CLAUDE.md` as loaded at session start.
+All three trials after edits in that session tested the original wording.
+This behavior was not checked against official documentation. Follow the
+[fixture procedure](docs/CONTEXT_EFFICIENCY.md#testing-guidance-with-subagents)
+when testing changes to this harness.
 
 Claude Code compacts automatically by default as a conversation nears its
 auto-compact window. `autoCompactEnabled: false` in a settings file,

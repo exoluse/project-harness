@@ -333,13 +333,19 @@ When switching or resuming work, align the instructions before relying on them.
    action depends on it.
 
 Check the route from the project entry when the position changes and before
-handoff. Using the linked documents alone, identify the objective, stopping
-point and work already done. Locate the next permitted action or blocker and
-the remaining checks. If any answer depends on memory, a diff or a session
-summary, correct the owning documents before handing off.
+handoff or completion of documented work. Using the linked project records
+alone, locate the objective, decisions in force, stopping point and work
+already done. Identify the next permitted action or blocker and remaining checks.
+If an answer depends on the current conversation,
+[personal memory or private notes](CONTEXT_EFFICIENCY.md#what-a-context-holds),
+a diff or a session summary, correct the owning records first. Where evidence
+or editing authority is missing, report the gap and who can resolve it.
+Leave the affected handoff incomplete.
 
 On resumption, compare the recorded position with the actual checkout, including
 uncommitted changes, and any effects an interrupted step may have had.
+Apply the [conditions for comparing documents and code](DEVELOPMENT_METHOD.md#comparing-project-documents-and-code)
+to the next step.
 Confirm [readiness](#scope-decisions-and-work-item-readiness) and check the
 evidence supporting the next step. Resolve discrepancies before repeating
 an action or continuing dependent work.

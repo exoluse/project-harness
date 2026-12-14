@@ -123,7 +123,11 @@ Work that changes the cost of such a path requires a passing load test on the ac
 
 **Existing projects** start from their actual progress. The agent distinguishes implemented behavior from remaining work and uses existing documents, IDs and version history, keeping behavior observed in code, inferred intent, requirements confirmed by the customer and open unknowns apart from each other.
 
+**When analyzing existing behavior**, the agent [checks the documents and code in both directions](docs/DEVELOPMENT_METHOD.md#comparing-project-documents-and-code). It traces the relevant requirements to the implementation and checks what decisions support the behavior it finds. It reports discrepancies and distinguishes code inspection from results observed during execution.
+
 ## What documents record
+
+**Separate [personal preferences and project knowledge](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds).** You may prefer replies in Korean while your project requires deliverables in English. Keep decisions, approvals and next steps in the documents or designated tracker that own them. A new writer must be able to find them without anyone's private notes or agent memory.
 
 **Start with the overview for the whole project, or the task's own section or file for work already identified.** A task lives in its area's plan as a section, or in its own file when it is planned, assigned or delivered separately. Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks, each marked planned, not run, failed or passed, and failures that still stand. Passing results go to the commit message, and stay in the handoff notes until that commit. Plans manage order, dependencies and resumption positions. Overviews and parent plans link these owners without repeating task statuses or pass counts.
 

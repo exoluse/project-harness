@@ -66,6 +66,7 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Author or check project documents | Apply the relevant Information model sections for [identity scope](docs/DATA_MODEL.md#identity-scope), item boundaries, canonical paths, references, required names and validation. |
 | Apply the harness to a project, sync its harness copy or maintain its entry instructions | [Harness copy](docs/DATA_MODEL.md#harness-copy), [project instruction files](docs/DATA_MODEL.md#project-instruction-files) and, for a subtree, [path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files). |
 | Split an overview, coordinate shared document paths or use an external tracker | [Area overviews](docs/DATA_MODEL.md#area-overviews), [path checks](docs/DATA_MODEL.md#path-checks-and-verification-reuse) or [external work trackers](docs/DATA_MODEL.md#external-work-trackers). |
+| Analyze a project or base a conclusion or next step on existing behavior | Apply the [conditions for comparing project documents and code](docs/DEVELOPMENT_METHOD.md#comparing-project-documents-and-code). |
 | Prepare stage outputs or recover an existing project | Relevant [Development method](docs/DEVELOPMENT_METHOD.md) stage sections and [existing-project intake](docs/DEVELOPMENT_METHOD.md#existing-project-intake-and-reverse-engineering). |
 | Resolve conflicting inputs or rank competing sources | [Input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence) and any precedence the owning project records. |
 | Treat material as communication-only, superseded or to be replaced | [Non-authoritative inputs](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs) and the designation recorded in the owning overview or plan. |
@@ -98,6 +99,11 @@ Write for a different agent starting a new session with no memory of the work.
 The current documents alone must tell that agent how to
 [build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch)
 and [continue from the actual stopping point](docs/DATA_MODEL.md#resumption-state).
+
+Keep [personal preferences, project knowledge and temporary work](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds)
+separate. Never save project knowledge in an agent's persistent memory or
+private notes, even as a second copy. Verify recalled project claims against
+current sources before relying on them.
 
 - Keep one project overview linking the independently managed items.
 - Give each business area its own requirements, design, plan and verification
