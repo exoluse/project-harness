@@ -6,7 +6,7 @@
 
 **Agents evolve. Projects continue.**
 
-Project Harness helps software teams keep working as models, tools and people change. Developers and AI agents share customer requirements, design decisions, implementation plans and verification criteria through the project's own documents.
+Project Harness gives developers and AI agents a shared way to **start a new project or continue an existing one**. As models, tools and people change, the project documents retain the requirements, design decisions, implementation plans and verification criteria.
 
 This repository provides policies and guidance for agents. There is no separate harness application to install; each product supplies its own build and test environment.
 
@@ -17,21 +17,20 @@ This repository provides policies and guidance for agents. There is no separate 
 
 ## Purpose
 
-Imagine a new developer and a different model taking over the [order and returns app](#codex-and-claude-code-in-practice) a year later. Someone proposes raising the advance refund limit by one won. From the project documents alone, the developer should be able to tell which items would qualify for an earlier refund and which checks to rerun.
+- **For a new project**, identify who will use it and what problem it should solve. Document the requirements, design, implementation sequence and verification criteria so another developer or agent can [build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch).
+- **For an existing project**, compare the documents with the code to see what is complete and what remains. Record current decisions and verification status so the next contributor can [pick up where work stopped](docs/DATA_MODEL.md#resumption-state) without the previous conversation.
 
 | Principle | How it works in practice |
 |---|---|
-| Model independence | Every model follows the same customer requirements and design constraints. |
-| Tool independence | Tools share project rules and have their own startup instructions. |
-| Session independence | A fresh session starts from project documents without chat history or agent memory. |
-| Lasting knowledge | Teams record current decisions and their rationale alongside related requirements and tasks. |
-| Continuity of work | The next contributor can find completed work, blockers, pending checks and next steps. |
+| Model independence | Every model follows the same requirements and design constraints. |
+| Tool independence | Teams keep shared project rules separate from tool instructions. |
+| Session independence | Work can start without chat history or agent memory. |
+| Lasting knowledge | Each area records current decisions and the reasons behind them. |
+| Continuity of work | The next contributor can see progress, blockers and next steps. |
 | Consistent quality | Everyone checks actual results against the same completion criteria. |
-| Adaptability | A new model can revisit a design, spot a missed defect or propose a better implementation. |
+| Adaptability | New models can help improve existing designs and implementations. |
 
-**Another agent should be able to use the current documents alone to [build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch) or [pick up where work stopped](docs/DATA_MODEL.md#resumption-state).**
-
-The risk of the work determines how much detail to include in the design, implementation sequence, failure handling and verification plan. Independently managed items have separate documents with stable paths. Agents check that earlier decisions and results still apply before reusing them.
+[See how Codex and Claude Code worked together](#codex-and-claude-code-in-practice)
 
 </details>
 
@@ -46,12 +45,17 @@ The risk of the work determines how much detail to include in the design, implem
 
 Entry guidance is available for [Codex](CODEX_START_PROMPT.md) and [Claude](CLAUDE.md). When adopting the harness in another project, inspect its existing policies and documents before integrating the relevant guidance.
 
-A first request can look like this. You do not need to specify every document name or path yourself.
+You can start with either request below without choosing document names or paths in advance.
 
-> Use this harness to plan an administrator user-management feature.
-> Administrators should be able to search users and export search results as CSV.
-> Existing code and requirements are at [source location].
-> Keep the existing login and permission model. For now, prepare requirements, design and a detailed plan only.
+**Starting a new project**
+
+> I want to build a service that helps 〈users〉 solve 〈problem〉.
+> Define the scope and features for the first release, then prepare the design and a plan for implementation and verification.
+
+**Continuing an existing project**
+
+> Compare the documents with the code to see what has been implemented and verified.
+> Plan the work and checks needed to achieve 〈change goal〉 while preserving existing functionality.
 
 If the goal is still unclear, start with discovery and requirements. The agent prepares evidence and options for decisions that need your input.
 
@@ -477,9 +481,9 @@ The policy does not guarantee development speed or token savings. Results depend
 
 ## Codex and Claude Code in practice
 
-Codex and Claude Code took turns building a web app for **orders, shipping, returns and settlement** across two sellers. Each session started with memory off and no chat history. The only handoff material was Markdown in `project-docs/`.
+Codex and Claude Code built a **marketplace web app** together. Each session started with memory off and no chat history. All handoffs used only Markdown files in `project-docs/`.
 
-Each tool wrote requirements for six business areas. Codex built the order module and handed it to Claude Code, which tested it and built the returns ledger. A fresh Codex session then tested the ledger.
+Each tool wrote requirements for six business areas. During implementation, they took turns working in the same folder and tested each other's code.
 
 ### Documents from the trial
 
@@ -612,61 +616,24 @@ project-docs/
 
 | Area | Rating | Evidence |
 |---|---|---|
-| Handoffs | Excellent | A fresh session recovered the transaction from documents alone. |
-| Consistency | Good | Item IDs and amounts matched across 12 areas. |
-| Policy changes | Good | All five affected areas adopted the new terms. |
+| Handoffs | Excellent | A fresh session resumed work from the documents alone. |
+| Consistency | Good | Shared data stayed consistent across 12 business areas. |
+| Policy changes | Good | All five affected areas adopted the revised rules. |
 | Defect detection | Excellent | Peer tests exposed a bug and confirmed the fix. |
 | Ease of use | Fair | Reviewing rules and updating documents took extra work. |
 
-### Missing terms left just one decision open
+Codex left one decision open where the documents lacked guidance and continued with the rest of the work. Its peer tests caught a defect that Claude Code's own tests had missed.
 
-Two Codex sessions received identical order records. Only one received the advance refund terms. The session without them calculated the order total and standard refunds but left advance refund eligibility open. The other applied the **₩16,625 inclusive limit** to two items that met all other conditions.
+| Module tests | Peer tests | HTTP tests | Passed after the fix |
+|---:|---:|---:|---:|
+| 25 | 24 | 7 | **56/56** |
 
-| Item | Paid after coupon | When to request a refund |
-|---|---:|---|
-| A1 | ₩16,625 | On confirmed pickup |
-| A2 | ₩16,626 | After inspection approval |
-
-Claude Code updated the documents for returns, refunds, settlement, payouts and operations. A fresh Codex session used only the current project documents and incident record to recalculate **₩33,251 in refunds** and a **₩75,846 balance**.
-
-### Peer tests caught a one-won discrepancy the original tests missed
-
-Codex tested the returns ledger with a different coupon amount. The buyer paid ₩16,626 for an item. Two identical notifications reported a successful ₩16,625 refund before the app had even sent a request. The ledger skipped the amount comparison because there was no request. The integrator separated the two checks and reran the same tests.
-
-| Test scope | Passed | Result |
-|---|---:|---|
-| Ledger tests by Claude Code | 15/15 | The missing comparison went undetected. |
-| Peer tests by Codex | 15/16 → **16/16** | The fixed ledger flagged the discrepancy once. |
-| Full suite after the fix | **56/56** | 25 author tests, 24 peer tests and 7 HTTP tests. |
-
-**Keeping business knowledge in the project lets the next agent pick up the work across tools and sessions.** The documents helped one session decide when to withhold judgment and another check whether the code followed the rules.
-
-[Case study (PDF, Korean)](docs/examples/marketplace-collaboration.ko.pdf) · The local simulation used one synthetic order and variations on it. No real payments or transfers took place.
+[Case study (PDF, Korean)](docs/examples/marketplace-collaboration.ko.pdf) · The trial ran locally with synthetic data.
 
 <details>
-<summary>View the documents and the running app</summary>
+<summary>View the running app</summary>
 
-**Codex** · Two rows from `project-docs/order/order-requirement.md`, with headings translated.
-
-```markdown
-| Unit ID | Price | Coupon | Paid |
-|---|---:|---:|---:|
-| M7KQ-H-A-1 | 17,900 | 1,275 | 16,625 |
-| M7KQ-H-A-2 | 17,900 | 1,274 | 16,626 |
-```
-
-**Claude Code** · Four columns from `project-docs/returns/returns-requirement.md`, with headings translated.
-
-| Return ID | Unit ID | Package ID | Tracking ID |
-|---|---|---|---|
-| RTN-7K-A1 | M7KQ-H-A-1 | BOX-H7X | INV-H7X |
-| RTN-7K-A2 | M7KQ-H-A-2 | BOX-H7Y | INV-H7Y |
-
-In the first experiment, the coordinator supplied Markdown to each session. During implementation, the CLIs took turns reading and writing handoff documents in the same folder.
-
-**Running app** · Change the order terms and replay 17 events to see how refunds, inventory and each seller’s settlement change.
-
-![Order M7KQ in the running app, showing ₩33,251 refunded, a ₩75,846 balance, one dispute and one item restocked.](assets/marketplace-order.png)
+![Order dashboard in the marketplace app](assets/marketplace-order.png)
 
 </details>
 
