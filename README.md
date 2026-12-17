@@ -12,6 +12,9 @@ This repository provides policies and guidance for agents. There is no separate 
 
 [Getting started](#getting-started) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion) · [Case study](#codex-and-claude-code-in-practice)
 
+<details>
+<summary><strong>Overview</strong> · What the harness helps track</summary>
+
 ## Purpose
 
 The framework helps you keep track of four things throughout a project:
@@ -22,6 +25,11 @@ The framework helps you keep track of four things throughout a project:
 - **What a change affects:** related requirements and work that need updates.
 
 Planning depth matched to risk, separate documents for independent items, stable document paths, and the agent's own judgment and verification are core principles. Existing content is reused after checking that it still applies.
+
+</details>
+
+<details>
+<summary><strong>Quick start</strong> · Setup and first request</summary>
 
 ## Getting started
 
@@ -71,6 +79,11 @@ project-docs/
 ```
 
 Do not number new documents or items. Identify documents by their full project-root-relative paths, and referenced sections by paths with stable fragments. New ordinary filenames use lowercase English subject words joined by hyphens, with no fixed word count. Leave mutable versions, states and dates out of names, and put the full title in the body. Research, guides, reviews and reports follow the same [path rules](docs/DATA_MODEL.md#document-paths). Resolve name conflicts by making the subject or role more specific. Connect features through document links.
+
+</details>
+
+<details>
+<summary><strong>Workflow</strong> · From requirements to handoff</summary>
 
 ## Development flow
 
@@ -125,6 +138,11 @@ Work that changes the cost of such a path requires a passing load test on the ac
 
 **When analyzing existing behavior**, the agent [checks the documents and code in both directions](docs/DEVELOPMENT_METHOD.md#comparing-project-documents-and-code). It traces the relevant requirements to the implementation and checks what decisions support the behavior it finds. It reports discrepancies and distinguishes code inspection from results observed during execution.
 
+</details>
+
+<details>
+<summary><strong>Documents</strong> · Recording and resuming work</summary>
+
 ## What documents record
 
 **Separate [personal preferences and project knowledge](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds).** You may prefer replies in Korean while your project requires deliverables in English. Keep decisions, approvals and next steps in the documents or designated tracker that own them. A new writer must be able to find them without anyone's private notes or agent memory.
@@ -150,6 +168,11 @@ Each business area has its own requirements, design, plan and verification docum
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
 
 Documents use project-root-relative paths such as `project-docs/user/user-requirement.md` as identity, without separate numbering. Preserve paths when titles change; repair incoming links during authorized moves or renames. Relationships come from actual links, not similar names. Identify reviewed or tested versions by their commit/version and path. See [item identity](docs/DATA_MODEL.md#item-identity).
+
+</details>
+
+<details>
+<summary><strong>Examples</strong> · Requests for each stage</summary>
 
 ## Example requests
 
@@ -290,6 +313,11 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 
 The agent reports each run's result and spend, and what so few runs can and cannot show.
 
+</details>
+
+<details>
+<summary><strong>Approvals and changes</strong> · Who decides what</summary>
+
 ## Implementation decisions and changes
 
 You decide the goals, priorities and constraints. You may approve all or part of a checked plan. The agent records [your decision](docs/APPROVALS.md#preparing-and-recording-one-decision) with its basis, version and limits. Approval covers the plan version and scope you reviewed, not the file. A feature, task or correction added to that document later needs its own approval, while splitting, merging or reordering the same scope does not. After a handoff or compaction, the agent confirms that the approval still applies. A general request to resume cannot supply missing approval.
@@ -375,6 +403,11 @@ In these situations the agent stops the affected work and asks for a decision or
 
 The agent finds filenames and test commands when possible. Within the approved scope it chooses technical details, splits or reorders tasks, starts the next ready task, fixes ordinary defects and runs planned checks without asking again.
 
+</details>
+
+<details>
+<summary><strong>Results</strong> · Task status and verification</summary>
+
 ## Verification and completion
 
 Look for three things in a result report:
@@ -429,6 +462,11 @@ After taking the "lock the account after five failed sign-ins" task through veri
 Three things to check in such a report: whether what was checked is stated as a command and environment, whether any unrun check is hidden, and whether each blocker has an owner and a next action.
 
 The policy does not guarantee development speed or token savings. Results depend on planning quality, the project and how the guidance is applied.
+
+</details>
+
+<details>
+<summary><strong>Case study</strong> · Codex and Claude Code</summary>
 
 ## Codex and Claude Code in practice
 
@@ -625,6 +663,11 @@ In the first experiment, the coordinator supplied Markdown to each session. Duri
 
 </details>
 
+</details>
+
+<details>
+<summary><strong>References</strong> · Policies and examples by topic</summary>
+
 ## Detailed documentation
 
 This README explains the harness for people using it. Agents apply the relevant detailed rules through the [shared policy's reading guide](AGENTS.md#startup-and-context).
@@ -640,6 +683,13 @@ This README explains the harness for people using it. Agents apply the relevant 
 | Working context, reuse and verification | [Context efficiency](docs/CONTEXT_EFFICIENCY.md) |
 | A worked project flow | [Web project example](docs/EXAMPLE_WEB_PROJECT.md) |
 
+</details>
+
+<details>
+<summary><strong>License</strong> · Apache License 2.0</summary>
+
 ## License
 
 This project is licensed under the [Apache License, Version 2.0](LICENSE).
+
+</details>
