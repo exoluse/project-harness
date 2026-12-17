@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-![Small AI agents busy all around a workbench: reading, building with blocks, coding, pinning notes to a planning board, carrying books, sketching and watering a plant, while one naps.](assets/project-harness-agents.webp)
+![Three robots study a shared blueprint, fit the last block into an arch bridge and test it with a cart carrying a yellow rubber duck.](assets/project-harness-bridge.webp)
 
 **A working framework for managing software projects with AI agents, connecting customer requirements to detailed plans, implementation and verification.**
 
