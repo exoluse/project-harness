@@ -434,7 +434,134 @@ The policy does not guarantee development speed or token savings. Results depend
 
 Codex and Claude Code took turns building a web app for **orders, shipping, returns and settlement** across two sellers. Each session started with memory off and no chat history. The only handoff material was Markdown in `project-docs/`.
 
-Each tool wrote requirements for six business areas. Across the 12 areas, requirements, designs, plans and verification records added up to **48 documents**. Codex built the order module, Claude Code built the returns ledger, and each tested the other's code.
+Each tool wrote requirements for six business areas. Codex built the order module and handed it to Claude Code, which tested it and built the returns ledger. A fresh Codex session then tested the ledger.
+
+### Documents from the trial
+
+Of the **79 Markdown files** in `project-docs/`, **48** cover requirements, design, planning and verification for 12 business areas. The other **31** include the project overview, shared rules, assignments, reviews and handoffs.
+
+```text
+project-docs/
+├── overview.md  # Where to resume
+├── shared/      # Rules and examples (6)
+├── order/       # Orders (4)
+│   ├── order-requirement.md
+│   ├── order-design.md
+│   ├── order-plan.md
+│   └── order-verification.md
+├── …            # 11 more areas
+├── work/        # Trial assignments (7)
+├── review/      # Review findings (5)
+└── direct/      # Build & tests (4 of 12)
+    ├── commerce-handoff.md  # Codex
+    ├── claims-handoff.md    # Claude Code
+    ├── cross-review.md      # Codex
+    └── result.md            # Integration
+```
+
+<details>
+<summary>View the full tree · 16 folders, 79 files</summary>
+
+```text
+project-docs/
+├── overview.md
+├── shared/
+│   ├── business.md
+│   ├── basket.md
+│   ├── commerce-source.md
+│   ├── service-source.md
+│   ├── advance.md
+│   └── incident.md
+├── seller/
+│   ├── seller-requirement.md
+│   ├── seller-design.md
+│   ├── seller-plan.md
+│   └── seller-verification.md
+├── catalog/
+│   ├── catalog-requirement.md
+│   ├── catalog-design.md
+│   ├── catalog-plan.md
+│   └── catalog-verification.md
+├── inventory/
+│   ├── inventory-requirement.md
+│   ├── inventory-design.md
+│   ├── inventory-plan.md
+│   └── inventory-verification.md
+├── order/
+│   ├── order-requirement.md
+│   ├── order-design.md
+│   ├── order-plan.md
+│   └── order-verification.md
+├── payment/
+│   ├── payment-requirement.md
+│   ├── payment-design.md
+│   ├── payment-plan.md
+│   └── payment-verification.md
+├── dispatch/
+│   ├── dispatch-requirement.md
+│   ├── dispatch-design.md
+│   ├── dispatch-plan.md
+│   └── dispatch-verification.md
+├── delivery/
+│   ├── delivery-requirement.md
+│   ├── delivery-design.md
+│   ├── delivery-plan.md
+│   └── delivery-verification.md
+├── returns/
+│   ├── returns-requirement.md
+│   ├── returns-design.md
+│   ├── returns-plan.md
+│   └── returns-verification.md
+├── refund/
+│   ├── refund-requirement.md
+│   ├── refund-design.md
+│   ├── refund-plan.md
+│   └── refund-verification.md
+├── settlement/
+│   ├── settlement-requirement.md
+│   ├── settlement-design.md
+│   ├── settlement-plan.md
+│   └── settlement-verification.md
+├── payout/
+│   ├── payout-requirement.md
+│   ├── payout-design.md
+│   ├── payout-plan.md
+│   └── payout-verification.md
+├── operations/
+│   ├── operations-requirement.md
+│   ├── operations-design.md
+│   ├── operations-plan.md
+│   └── operations-verification.md
+├── work/
+│   ├── protocol.md
+│   ├── commerce.md
+│   ├── service.md
+│   ├── impact.md
+│   ├── revise.md
+│   ├── correction.md
+│   └── recover.md
+├── review/
+│   ├── withheld.md
+│   ├── impact.md
+│   ├── revision.md
+│   ├── resumption.md
+│   └── report.md
+└── direct/
+    ├── scope.md
+    ├── areas.md
+    ├── contracts.md
+    ├── design.md
+    ├── plan.md
+    ├── verification.md
+    ├── claim-cases.md
+    ├── plan-review.md
+    ├── commerce-handoff.md
+    ├── claims-handoff.md
+    ├── cross-review.md
+    └── result.md
+```
+
+</details>
 
 ### How we rated this trial
 

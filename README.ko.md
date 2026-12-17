@@ -434,7 +434,134 @@ flowchart LR
 
 판매자 두 곳의 **주문·배송·반품·정산 웹앱**을 만들면서 Codex와 Claude Code가 번갈아 작업했습니다. 두 도구는 매번 메모리를 끈 새 세션에서 시작했습니다. 이전 대화 없이 `project-docs/`의 Markdown으로만 업무를 인계했습니다.
 
-두 도구가 각각 6개 업무의 요구사항을 맡았습니다. 12개 업무에 요구사항·설계·계획·검증 문서를 4개씩 작성해 **총 48개**를 남겼습니다. Codex는 거래 모듈을, Claude Code는 반품 원장을 구현한 뒤 서로의 코드를 검증했습니다.
+두 도구가 각각 6개 업무의 요구사항을 맡았습니다. Codex가 거래 모듈을 구현해 넘기자 Claude Code가 이를 검증하고 반품 원장을 구현했습니다. 이어서 새 Codex 세션이 반품 원장을 검증했습니다.
+
+### 프로젝트에 남긴 문서
+
+`project-docs/`에 남긴 Markdown 문서 **79개** 중 **48개**는 12개 업무별로 작성한 요구사항·설계·계획·검증 문서입니다. 나머지 **31개**에는 프로젝트 개요, 공통 규칙, 업무 배정과 인계, 검토 결과 등을 담았습니다.
+
+```text
+project-docs/
+├── overview.md  # 개요와 재개 위치
+├── shared/      # 공통 규칙·예시 (6개)
+├── order/       # 주문 (4개)
+│   ├── order-requirement.md
+│   ├── order-design.md
+│   ├── order-plan.md
+│   └── order-verification.md
+├── …            # 같은 구조의 11개 업무
+├── work/        # 실험 절차·배정 (7개)
+├── review/      # 특약 검토·재개 (5개)
+└── direct/      # 구현·검증 (12개 중 4개)
+    ├── commerce-handoff.md  # Codex
+    ├── claims-handoff.md    # Claude Code
+    ├── cross-review.md      # Codex
+    └── result.md            # 통합 결과
+```
+
+<details>
+<summary>전체 트리 보기 · 폴더 16개, 문서 79개</summary>
+
+```text
+project-docs/
+├── overview.md
+├── shared/
+│   ├── business.md
+│   ├── basket.md
+│   ├── commerce-source.md
+│   ├── service-source.md
+│   ├── advance.md
+│   └── incident.md
+├── seller/
+│   ├── seller-requirement.md
+│   ├── seller-design.md
+│   ├── seller-plan.md
+│   └── seller-verification.md
+├── catalog/
+│   ├── catalog-requirement.md
+│   ├── catalog-design.md
+│   ├── catalog-plan.md
+│   └── catalog-verification.md
+├── inventory/
+│   ├── inventory-requirement.md
+│   ├── inventory-design.md
+│   ├── inventory-plan.md
+│   └── inventory-verification.md
+├── order/
+│   ├── order-requirement.md
+│   ├── order-design.md
+│   ├── order-plan.md
+│   └── order-verification.md
+├── payment/
+│   ├── payment-requirement.md
+│   ├── payment-design.md
+│   ├── payment-plan.md
+│   └── payment-verification.md
+├── dispatch/
+│   ├── dispatch-requirement.md
+│   ├── dispatch-design.md
+│   ├── dispatch-plan.md
+│   └── dispatch-verification.md
+├── delivery/
+│   ├── delivery-requirement.md
+│   ├── delivery-design.md
+│   ├── delivery-plan.md
+│   └── delivery-verification.md
+├── returns/
+│   ├── returns-requirement.md
+│   ├── returns-design.md
+│   ├── returns-plan.md
+│   └── returns-verification.md
+├── refund/
+│   ├── refund-requirement.md
+│   ├── refund-design.md
+│   ├── refund-plan.md
+│   └── refund-verification.md
+├── settlement/
+│   ├── settlement-requirement.md
+│   ├── settlement-design.md
+│   ├── settlement-plan.md
+│   └── settlement-verification.md
+├── payout/
+│   ├── payout-requirement.md
+│   ├── payout-design.md
+│   ├── payout-plan.md
+│   └── payout-verification.md
+├── operations/
+│   ├── operations-requirement.md
+│   ├── operations-design.md
+│   ├── operations-plan.md
+│   └── operations-verification.md
+├── work/
+│   ├── protocol.md
+│   ├── commerce.md
+│   ├── service.md
+│   ├── impact.md
+│   ├── revise.md
+│   ├── correction.md
+│   └── recover.md
+├── review/
+│   ├── withheld.md
+│   ├── impact.md
+│   ├── revision.md
+│   ├── resumption.md
+│   └── report.md
+└── direct/
+    ├── scope.md
+    ├── areas.md
+    ├── contracts.md
+    ├── design.md
+    ├── plan.md
+    ├── verification.md
+    ├── claim-cases.md
+    ├── plan-review.md
+    ├── commerce-handoff.md
+    ├── claims-handoff.md
+    ├── cross-review.md
+    └── result.md
+```
+
+</details>
 
 ### 이번 실험의 평가
 
