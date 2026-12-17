@@ -4,27 +4,34 @@
 
 ![Three robots study a shared blueprint, fit the last block into an arch bridge and test it with a cart carrying a yellow rubber duck.](assets/project-harness-bridge.webp)
 
-**A working framework for managing software projects with AI agents, connecting customer requirements to detailed plans, implementation and verification.**
+**Agents evolve. Projects continue.**
 
-A new agent should be able to use the project documents alone to build the planned scope from scratch or pick up where development stopped. Neither should require the previous conversation or the agent's memory.
+Project Harness helps software teams keep working as models, tools and people change. Developers and AI agents share customer requirements, design decisions, implementation plans and verification criteria through the project's own documents.
 
 This repository provides policies and guidance for agents. There is no separate harness application to install; each product supplies its own build and test environment.
 
 [Getting started](#getting-started) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion) · [Case study](#codex-and-claude-code-in-practice)
 
 <details>
-<summary><strong>Overview</strong> · What the harness helps track</summary>
+<summary><strong>Overview</strong> · Seven principles for continuity</summary>
 
 ## Purpose
 
-The framework helps you keep track of four things throughout a project:
+Imagine a new developer and a different model taking over the [order and returns app](#codex-and-claude-code-in-practice) a year later. Someone proposes raising the advance refund limit by one won. From the project documents alone, the developer should be able to tell which items would qualify for an earlier refund and which checks to rerun.
 
-- **What to build:** customer requirements and the conditions for satisfying them.
-- **How to build it:** design, implementation order, failure handling and verification methods at the depth the work needs.
-- **Where the work stands:** completed work, observed results, blockers and next actions.
-- **What a change affects:** related requirements and work that need updates.
+| Principle | How it works in practice |
+|---|---|
+| Model independence | Every model follows the same customer requirements and design constraints. |
+| Tool independence | Tools share project rules and have their own startup instructions. |
+| Session independence | A fresh session starts from project documents without chat history or agent memory. |
+| Lasting knowledge | Teams record current decisions and their rationale alongside related requirements and tasks. |
+| Continuity of work | The next contributor can find completed work, blockers, pending checks and next steps. |
+| Consistent quality | Everyone checks actual results against the same completion criteria. |
+| Adaptability | A new model can revisit a design, spot a missed defect or propose a better implementation. |
 
-Planning depth matched to risk, separate documents for independent items, stable document paths, and the agent's own judgment and verification are core principles. Existing content is reused after checking that it still applies.
+**Another agent should be able to use the current documents alone to [build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch) or [pick up where work stopped](docs/DATA_MODEL.md#resumption-state).**
+
+The risk of the work determines how much detail to include in the design, implementation sequence, failure handling and verification plan. Independently managed items have separate documents with stable paths. Agents check that earlier decisions and results still apply before reusing them.
 
 </details>
 
