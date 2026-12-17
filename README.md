@@ -445,7 +445,6 @@ Each tool wrote requirements for six business areas. Across the 12 areas, requir
 | Policy changes | Good | All five affected areas adopted the new terms. |
 | Defect detection | Excellent | Peer tests exposed a bug and confirmed the fix. |
 | Ease of use | Fair | Reviewing rules and updating documents took extra work. |
-| Autonomy | Needs work | An integrator assigned tasks and coordinated handoffs. |
 
 ### Missing terms left just one decision open
 
