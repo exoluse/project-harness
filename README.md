@@ -432,19 +432,49 @@ The policy does not guarantee development speed or token savings. Results depend
 
 ## Codex and Claude Code in practice
 
-The two tools built a local web app for **orders, shipping, returns and settlement** across two sellers. Each session started with memory off. The tools handed off work through Markdown in `project-docs/` without sharing chat history.
+Codex and Claude Code took turns building a web app for **orders, shipping, returns and settlement** across two sellers. Each session started with memory off and no chat history. The only handoff material was Markdown in `project-docs/`.
 
-### Documents produced
+Each tool wrote requirements for six business areas. Across the 12 areas, requirements, designs, plans and verification records added up to **48 documents**. Codex built the order module, Claude Code built the returns ledger, and each tested the other's code.
 
-Codex wrote requirements for six areas from onboarding to dispatch. Claude Code reused the order IDs across six more areas from delivery to support. Each of the 12 areas had requirements, a design, a plan and a verification document, for **48 area documents**.
+### How we rated this trial
 
-| Item and price | Refund method | Result |
+| Area | Rating | Evidence |
 |---|---|---|
-| A1 · ₩16,625 | Advance refund | Dispute open, stock on hold |
-| A2 · ₩16,626 | After review | Restocked, settlement down ₩16,594 |
+| Handoffs | Excellent | A fresh session recovered the transaction from documents alone. |
+| Consistency | Good | Item IDs and amounts matched across 12 areas. |
+| Policy changes | Good | All five affected areas adopted the new terms. |
+| Defect detection | Excellent | Peer tests exposed a bug and confirmed the fix. |
+| Ease of use | Fair | Reviewing rules and updating documents took extra work. |
+| Autonomy | Needs work | An integrator assigned tasks and coordinated handoffs. |
+| Speed and token use | Unrated | No comparison run without the harness. |
+
+### Missing terms left just one decision open
+
+Two Codex sessions received identical order records. Only one received the advance refund terms. The session without them calculated the order total and standard refunds but left advance refund eligibility open. The other applied the **₩16,625 inclusive limit** to two items that met all other conditions.
+
+| Item | Paid after coupon | When to request a refund |
+|---|---:|---|
+| A1 | ₩16,625 | On confirmed pickup |
+| A2 | ₩16,626 | After inspection approval |
+
+Claude Code updated the documents for returns, refunds, settlement, payouts and operations. A fresh Codex session used only the current project documents and incident record to recalculate **₩33,251 in refunds** and a **₩75,846 balance**.
+
+### Peer tests caught a one-won discrepancy the original tests missed
+
+Codex tested the returns ledger with a different coupon amount. The buyer paid ₩16,626 for an item. Two identical notifications reported a successful ₩16,625 refund before the app had even sent a request. The ledger skipped the amount comparison because there was no request. The integrator separated the two checks and reran the same tests.
+
+| Test scope | Passed | Result |
+|---|---:|---|
+| Ledger tests by Claude Code | 15/15 | The missing comparison went undetected. |
+| Peer tests by Codex | 15/16 → **16/16** | The fixed ledger flagged the discrepancy once. |
+| Full suite after the fix | **56/56** | 25 author tests, 24 peer tests and 7 HTTP tests. |
+
+**Keeping business knowledge in the project lets the next agent pick up the work across tools and sessions.** The documents helped one session decide when to withhold judgment and another check whether the code followed the rules.
+
+[Case study (PDF, Korean)](docs/examples/marketplace-collaboration.ko.pdf) · The local simulation used one synthetic order and variations on it. No real payments or transfers took place.
 
 <details>
-<summary>View order and return excerpts</summary>
+<summary>View the documents and the running app</summary>
 
 **Codex** · Two rows from `project-docs/order/order-requirement.md`, with headings translated.
 
@@ -464,23 +494,11 @@ Codex wrote requirements for six areas from onboarding to dispatch. Claude Code 
 
 In the first experiment, the coordinator supplied Markdown to each session. During implementation, the CLIs took turns reading and writing handoff documents in the same folder.
 
-</details>
-
-### Working application
-
-Codex built the order module and Claude Code built the returns ledger. Users can change order terms and replay 17 events to see how refunds, stock and settlement amounts change.
+**Running app** · Change the order terms and replay 17 events to see how refunds, inventory and each seller’s settlement change.
 
 ![Order M7KQ in the running app, showing ₩33,251 refunded, a ₩75,846 balance, one dispute and one item restocked.](assets/marketplace-order.png)
 
-### Test results
-
-| Module | Peer | HTTP | Passed after fix |
-|---:|---:|---:|---:|
-| 25 | 24 | 7 | **56 / 56** |
-
-Claude Code tested the order module. Codex tested the ledger and found that it **missed a one-won discrepancy** in a refund notification. The integrator fixed the ledger and reran the same test.
-
-[Case study (PDF, Korean)](docs/examples/marketplace-collaboration.ko.pdf) · The local simulation used one synthetic order, with no real payments or transfers.
+</details>
 
 ## Detailed documentation
 
