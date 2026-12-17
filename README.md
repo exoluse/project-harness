@@ -10,7 +10,7 @@ A new agent should be able to use the project documents alone to build the plann
 
 This repository provides policies and guidance for agents. There is no separate harness application to install; each product supplies its own build and test environment.
 
-[Getting started](#getting-started) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion)
+[Getting started](#getting-started) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion) · [Case study](#codex-and-claude-code-in-practice)
 
 ## Purpose
 
@@ -429,6 +429,58 @@ After taking the "lock the account after five failed sign-ins" task through veri
 Three things to check in such a report: whether what was checked is stated as a command and environment, whether any unrun check is hidden, and whether each blocker has an owner and a next action.
 
 The policy does not guarantee development speed or token savings. Results depend on planning quality, the project and how the guidance is applied.
+
+## Codex and Claude Code in practice
+
+The two tools built a local web app for **orders, shipping, returns and settlement** across two sellers. Each session started with memory off. The tools handed off work through Markdown in `project-docs/` without sharing chat history.
+
+### Documents produced
+
+Codex wrote requirements for six areas from onboarding to dispatch. Claude Code reused the order IDs across six more areas from delivery to support. Each of the 12 areas had requirements, a design, a plan and a verification document, for **48 area documents**.
+
+| Item and price | Refund method | Result |
+|---|---|---|
+| A1 · ₩16,625 | Advance refund | Dispute open, stock on hold |
+| A2 · ₩16,626 | After review | Restocked, settlement down ₩16,594 |
+
+<details>
+<summary>View order and return excerpts</summary>
+
+**Codex** · Two rows from `project-docs/order/order-requirement.md`, with headings translated.
+
+```markdown
+| Unit ID | Price | Coupon | Paid |
+|---|---:|---:|---:|
+| M7KQ-H-A-1 | 17,900 | 1,275 | 16,625 |
+| M7KQ-H-A-2 | 17,900 | 1,274 | 16,626 |
+```
+
+**Claude Code** · Four columns from `project-docs/returns/returns-requirement.md`, with headings translated.
+
+| Return ID | Unit ID | Package ID | Tracking ID |
+|---|---|---|---|
+| RTN-7K-A1 | M7KQ-H-A-1 | BOX-H7X | INV-H7X |
+| RTN-7K-A2 | M7KQ-H-A-2 | BOX-H7Y | INV-H7Y |
+
+In the first experiment, the coordinator supplied Markdown to each session. During implementation, the CLIs took turns reading and writing handoff documents in the same folder.
+
+</details>
+
+### Working application
+
+Codex built the order module and Claude Code built the returns ledger. Users can change order terms and replay 17 events to see how refunds, stock and settlement amounts change.
+
+![Order M7KQ in the running app, showing ₩33,251 refunded, a ₩75,846 balance, one dispute and one item restocked.](assets/marketplace-order.png)
+
+### Test results
+
+| Module | Peer | HTTP | Passed after fix |
+|---:|---:|---:|---:|
+| 25 | 24 | 7 | **56 / 56** |
+
+Claude Code tested the order module. Codex tested the ledger and found that it **missed a one-won discrepancy** in a refund notification. The integrator fixed the ledger and reran the same test.
+
+[Case study (PDF, Korean)](docs/examples/marketplace-collaboration.ko.pdf) · The local simulation used one synthetic order, with no real payments or transfers.
 
 ## Detailed documentation
 
