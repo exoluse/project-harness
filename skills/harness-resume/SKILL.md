@@ -1,28 +1,48 @@
 ---
 name: harness-resume
-description: Resume interrupted Project Harness work or identify where to continue after a session change. Recover the next authorized action and remaining checks for the requested workstream.
+description: Resume interrupted Project Harness work or check where it stopped. Use for read-only status and next-step questions after an interruption as well as requests to continue.
 ---
 
 # Resume project work
 
 Start at the target project's entry for this tool. Follow it to the governing
-`AGENTS.md`, tool adapter and project overview. Read the named sections
-below from the harness location recorded there.
+`AGENTS.md`, tool adapter and project overview.
 
-1. Use **Resumption state** in `docs/DATA_MODEL.md` to locate the requested
-   area's current position in its plan, task or stage document.
+## Read before reporting status or continuing
+
+Even for a read-only question, open and read all three sections in the
+project's harness copy before assessing the work.
+
+- `docs/DATA_MODEL.md` — **Resumption state**
+- `docs/WORKFLOW.md` — **Updating current work state**
+- `docs/APPROVALS.md` — **Coverage and currentness**
+
+Current text already supplied or read in this session counts.
+For each remaining section, find the line numbers of its heading and the
+next heading of the same or higher level. Include that next heading in
+the read so you can see where the section ends. For a line count, use
+`next heading line - start line + 1`. If the result cuts off earlier,
+keep reading until you reach that heading or the end of the file.
+
+If a section remains unavailable, name it and leave the affected judgment
+unverified. Do not proceed with work that depends on it.
+
+## Establish the next authorized action
+
+1. Locate the requested area's current position in its plan, task or
+   stage document.
    Read the records it points to in order. Before a plan exists, use the
    current stage document. If the pointer is missing, check the owners
    before asking for anything the project cannot establish.
-2. Apply **Updating current work state** in `docs/WORKFLOW.md`. Compare the
-   position with the actual checkout, dirty paths, prior effects and evidence.
-   Check what an interrupted action already did before repeating it.
+2. Compare the position with the actual checkout, dirty paths, prior effects
+   and evidence. Check what an interrupted action already did before
+   repeating it.
 3. Identify the first unfinished step, outstanding checks and blockers.
-   Confirm **Coverage and currentness** in `docs/APPROVALS.md` and work-item
-   readiness before continuing implementation. A request to resume cannot
-   supply a missing plan approval.
+   Check the current decision against the proposed action and confirm
+   work-item readiness. A request to resume cannot supply a missing plan approval.
 
-For a status request, report the position, evidence and next action without
-editing. For a continuation request, proceed within the established scope.
+For status only, inspect the records and checkout without editing files or
+running product code. Report the position, evidence and next action.
+For a continuation request, proceed within the established scope.
 If blocked, follow the governing policy's recording rule and identify what
 would let the affected work continue.

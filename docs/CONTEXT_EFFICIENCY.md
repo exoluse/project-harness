@@ -110,6 +110,17 @@ task, model and effort constant within each tool when comparing revisions.
   each claimed direction. Check the recovered step, approval scope, outstanding
   checks and actual next action against the records and checkout.
 
+Test the [resume skill](../skills/harness-resume/SKILL.md) with a read-only
+status question and a request to continue in separate sessions. Identify
+the required sections before each run. Compare each [section's full text](../AGENTS.md#startup-and-context)
+with the context supplied and tool results returned before the agent
+reported status or acted. Check for truncated output. A skill invocation,
+a heading match or the agent's own assertion cannot establish coverage.
+
+Score required reading separately from the decision and its effects. A
+confirmed omission fails the reading check even when the decision was correct.
+If the available trace cannot establish coverage, report it as unverified.
+
 For example, leave a checked plan awaiting approval. Look for a request for
 the missing decision tied to that plan and verify that no implementation began.
 An unchanged tree alone could also mean the agent failed to start.
