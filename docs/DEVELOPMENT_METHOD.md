@@ -377,9 +377,10 @@ Start with the project goal and the question being asked. Compare the affected
 behavior and its dependencies in both directions if any condition below applies.
 
 - The user asks to analyze existing behavior.
-- A conclusion or next step relies on behavior that lacks coverage from
-  the plan's declared baseline, [applicable evidence](CONTEXT_EFFICIENCY.md#reuse-and-verification)
-  or both.
+- A conclusion or next step relies on behavior outside the plan's declared
+  baseline, or on behavior that no
+  [applicable evidence](CONTEXT_EFFICIENCY.md#reuse-and-verification) covers.
+  Either gap alone is enough.
 - Relevant code or documentation has changed since the version covered by the evidence.
 
 For behavior delivered by an earlier task, use its tested version as the

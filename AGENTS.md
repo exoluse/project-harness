@@ -244,6 +244,12 @@ current evidence and ownership conflicts. Stop globally only for a global
 condition; unrelated drafts or stale records do not stop valid work. Keep
 failures visible, and never hide a newer failure behind an older success.
 
+When documented work stops on a blocker, record it before reporting, even if
+nothing else changed. Put it in the plan or task document that owns the work,
+[where its state and next action are kept](docs/DATA_MODEL.md#resumption-state).
+Name what would let the work continue. This record is not implementation and
+needs no plan approval.
+
 Track unresolved questions and findings through the
 [open-item lifecycle](docs/WORKFLOW.md#open-item-lifecycle); a label cannot
 remove a blocker. Trace material changes under the

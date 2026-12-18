@@ -167,6 +167,13 @@ A brief is the subagent's whole context. It carries:
 - dependencies, acceptance criteria and the expected output;
 - a context budget where useful, such as the files to read or the report length.
 
+Do not rely on a subagent to open the detailed rules the policy routes to. At
+lower [reasoning effort](CONTEXT_EFFICIENCY.md#work-and-capability) an agent
+often acts on its brief and the loaded policy alone, and a weaker model more
+so. Name the rule sections its work must apply among the sections to start
+from, or state the obligation in the brief. The accountable agent applies the
+rules the brief leaves out.
+
 Scale the brief to the work. A small read-only search needs only a few lines:
 what to find, where to look and what to return. Never shorten a brief by
 dropping requirements, security constraints, compatibility conditions or

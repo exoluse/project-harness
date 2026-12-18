@@ -37,6 +37,16 @@ Last checked: 2026-09-29 against the Claude Code
 and [model configuration](https://code.claude.com/docs/en/model-config) documentation.
 Documentation reviewed; model switching and delegation were not exercised.
 
+The Agent tool also takes an `effort` option. Set it with the model under
+[work and capability](docs/CONTEXT_EFFICIENCY.md#work-and-capability).
+
+Last checked: 2026-12-18 by observation in one Claude Code session.
+Subagents started without `effort` ran Sonnet 5.5 at medium and Opus 5.5 at
+xhigh. With `effort` set, each ran at the level given. On one small fixture
+task, both models read the detailed rules at xhigh. At medium, Sonnet read
+almost none and Opus read selected sections. Each combination ran three
+times. This behavior was not checked against official documentation.
+
 To pin a project's main session under its
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
 the project's `.claude/settings.json`. The `--model` flag and the

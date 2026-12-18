@@ -29,6 +29,10 @@ Do not achieve a shorter entry by making required detail optional or adding
 another summary that readers must always load. Use the policy-maintenance
 Git/diff trace; no separate review record or numeric length target is required.
 
+A change that alters what an agent does in project work needs a
+[fixture trial](#testing-guidance-with-subagents). A change that leaves that
+behavior unchanged needs none.
+
 ### How guidance is written
 
 An agent reads a rule immediately before the action it governs. Write guidance
@@ -57,20 +61,35 @@ is here.
 
 ### Testing guidance with subagents
 
-When testing a change to this harness in a fixture project, isolate the
-effect of the edit from the effect of requiring a fresh read.
+A fixture trial runs a fresh agent on a fixture project and judges what it
+produces. For example, a change to which documents an agent writes, when it
+stops for approval or what counts as done needs one. A wording or link fix
+and a dated tool fact need none.
+
+Where the trial cannot run, report the change as untested. Put the runs, the
+model and its reasoning effort, what was scored and the limits in the commit
+message.
+
+In the trial, isolate the effect of the edit from the effect of requiring a
+fresh read.
 
 1. Start both runs from the same fixture state. Use the edited harness copy
    in one run. Build the control copy by running `git show HEAD:<file>`
    in the harness repository for each file tracked at HEAD.
-2. Give both subagents the same brief. Require each to read three files in
-   full before starting the task. These are the fixture's project entry file,
-   `harness/AGENTS.md` and the relevant adapter under `harness/`.
+2. Give both subagents the same brief, model and reasoning effort. A
+   difference in either can pass for the effect of the edit. Require each to
+   read three files in full before starting the task. These are the fixture's
+   project entry file, `harness/AGENTS.md` and the relevant adapter under
+   `harness/`. Where the change is in a detailed rule, require the section it
+   changes as well. A subagent may otherwise never open that section. Tell
+   each that any policy already loaded came from another directory and that
+   the fixture's copies govern.
 3. Score each run using only the fixture's files and Git state. Do not use
    the subagent's report for scoring.
 
 See the [Claude Code observation](../CLAUDE.md#context-and-subagents)
-on which instructions a subagent may inherit.
+on which instructions a subagent may inherit. Trial subagents count toward
+the [delegation limits](COLLABORATION.md#limits-and-ending).
 
 ### Document checker
 
@@ -533,6 +552,13 @@ Assess implementation complexity, coupling, uncertainty and failure impact.
 File count or task length alone does not determine the tier. Requirements,
 designs and plans are reasoning work even when delivered as Markdown; a later
 review does not justify drafting them with a weaker model.
+
+Set reasoning effort together with the model. At lower effort an agent often
+skips the detailed rules the policy routes to, and a weaker model more so.
+Where work must apply those rules, use an effort at which the model reads
+them, or put the rules in its [brief](COLLABORATION.md#briefs-and-results).
+A tool's default effort can differ by model. Check it under the adapter's
+selection instructions.
 
 When implementation exposes a need for analysis, design, planning or a material
 decision, return that part to the strongest tier before dependent edits continue.
