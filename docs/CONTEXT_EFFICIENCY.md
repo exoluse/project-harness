@@ -553,12 +553,12 @@ File count or task length alone does not determine the tier. Requirements,
 designs and plans are reasoning work even when delivered as Markdown; a later
 review does not justify drafting them with a weaker model.
 
-Set reasoning effort together with the model. At lower effort an agent often
-skips the detailed rules the policy routes to, and a weaker model more so.
+Set reasoning effort together with the model. Lower effort can leave an agent
+acting without the detailed rules the policy routes to, as can a weaker model.
 Where work must apply those rules, use an effort at which the model reads
 them, or put the rules in its [brief](COLLABORATION.md#briefs-and-results).
-A tool's default effort can differ by model. Check it under the adapter's
-selection instructions.
+A tool's default effort can differ by model. The adapters record what was
+observed for each tool.
 
 When implementation exposes a need for analysis, design, planning or a material
 decision, return that part to the strongest tier before dependent edits continue.

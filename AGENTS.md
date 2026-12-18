@@ -245,10 +245,11 @@ condition; unrelated drafts or stale records do not stop valid work. Keep
 failures visible, and never hide a newer failure behind an older success.
 
 When documented work stops on a blocker, record it before reporting, even if
-nothing else changed. Put it in the plan or task document that owns the work,
-[where its state and next action are kept](docs/DATA_MODEL.md#resumption-state).
-Name what would let the work continue. This record is not implementation and
-needs no plan approval.
+nothing else changed. Put it
+[where the work's position is kept](docs/DATA_MODEL.md#resumption-state): the
+plan or task document that owns the work, or the current stage document before
+a plan exists. Name what would let the work continue. This record is not
+implementation and needs no plan approval.
 
 Track unresolved questions and findings through the
 [open-item lifecycle](docs/WORKFLOW.md#open-item-lifecycle); a label cannot

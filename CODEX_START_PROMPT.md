@@ -35,6 +35,9 @@ Last checked: 2026-09-29 against the [Codex models](https://learn.chatgpt.com/do
 and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
 Documentation reviewed; model switching and delegation were not exercised.
 
+The [Claude Code adapter](CLAUDE.md#model-tiers) records how reasoning effort
+changed rule reading in that tool. This was not checked in Codex.
+
 To pin the main session under a project's
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
 `config.toml`. A trusted project's `.codex/config.toml` can set it too; Codex

@@ -159,7 +159,7 @@ Specific high-risk and external controls still apply.
 |---|---|
 | Restore an established calculation result | Use an existing approval covering the correction or present a checked compact plan if eligible. |
 | Split an internal function or add regression tests while making that approved correction | Choose within the approved scope while preserving contracts and checks. |
-| Add a check for behavior the approved requirements already state, because a planned check could miss a defect | Within the approved scope. Define it where the checks are owned and report it. Material only where it needs a changed requirement, design contract or interface. |
+| Add a check for behavior the approved requirements already state, because a planned check could miss a defect | Within the approved scope. Define it where the checks are owned and report it. Where the check needs a change in one of the areas above, such as a changed interface, a paid service or access to user data, assess that change. |
 | "Improve this" without a target outcome or usable context | Investigate what can be established and clarify the missing outcome before selecting one. |
 | Change an API response format consumed by other systems during an internal fix | Material if compatibility change is not covered; present the effect and obtain a decision. |
 | Add a paid service or send user data to a new provider | Check spending, data and external permissions; obtain any uncovered decision before the effect. |
@@ -200,9 +200,11 @@ expected result. A check added for behavior the approved requirements already
 state stays within the approved scope. This holds also where a planned check
 [could pass with the defect present](WORKFLOW.md#claim-based-verification).
 Define the added check where the area's [checks are owned](WORKFLOW.md#check-status),
-not only in a brief or a report, and say in the report that it was added. A
-check that needs a changed requirement, design contract or interface is a
-[material change](#material-changes).
+not only in a brief or a report, and say in the report that it was added.
+A check that needs a change in one of the areas
+[material changes](#material-changes) lists is assessed as that change.
+Examples are a changed requirement or interface, a paid service and access to
+user data.
 
 Record the decision in force in its owner; version history keeps prior
 versions and decisions. Never widen an earlier decision's scope or copy
