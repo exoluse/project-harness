@@ -901,6 +901,13 @@ the entry route against the project's actual state:
   Link the harness usage guide separately, preserving existing guidance and
   required entry names when integrating it.
 
+Distinguish a route checked on disk from one exercised by the tool. For a
+claim about automatic loading, start a new session from the intended directory
+and check the active instruction sources. Use the
+[Codex](../CODEX_START_PROMPT.md#in-an-adopting-project) or
+[Claude Code](../CLAUDE.md#in-an-adopting-project) diagnostics.
+Report any shadowed entry or untested route and its impact.
+
 These checks apply to authorized adoption or instruction maintenance. A read-only
 review reports missing entry information without creating files.
 
@@ -942,6 +949,17 @@ with a newer commit's tracked files and updates that record, so files the
 harness removed disappear too. Nothing needs merging, because the project never
 edited the copy. Read the harness changes between the two commits before
 relying on the new rules.
+
+The copy's [skills](../skills/) are optional. For native discovery, link each
+selected skill directory under the tool's project skill folder, keeping its
+name. The [Claude](../CLAUDE.md#optional-skills) and
+[Codex](../CODEX_START_PROMPT.md#optional-skills) adapters name that folder.
+Copy the directory where links are unavailable or a checkout would not
+preserve them. Never replace a skill of the same name that did not come from
+the copy; resolve the conflict first.
+
+A copied skill stays part of the copy. Do not edit it. On every sync, replace
+each copied skill from the new copy and delete one the harness removed.
 
 The `AGENTS.md` and `CLAUDE.md` inside the copy are the governing policy and
 its adapter. They are not path-scoped rules for the copy's folder.

@@ -32,6 +32,8 @@ Git/diff trace; no separate review record or numeric length target is required.
 A change that alters what an agent does in project work needs a
 [fixture trial](#testing-guidance-with-subagents). A change that leaves that
 behavior unchanged needs none.
+For changes to discovery or handoff behavior, also test the affected
+[session entry](#testing-discovery-and-resumption).
 
 ### How guidance is written
 
@@ -90,6 +92,34 @@ fresh read.
 See the [Claude Code observation](../CLAUDE.md#context-and-subagents)
 on which instructions a subagent may inherit. Trial subagents count toward
 the [delegation limits](COLLABORATION.md#limits-and-ending).
+
+### Testing discovery and resumption
+
+The trial above measures what happens once the agent has read the rules.
+Test each affected tool's normal entry separately in a disposable project.
+Use a fresh main session, with no inherited conversation. Keep the fixture,
+task, model and effort constant within each tool when comparing revisions.
+
+- **Discovery.** Start where a user would start. Give the task in ordinary
+  language. Omit file names, reading instructions, skill names and the expected
+  decision. Check which instructions loaded and which records the agent
+  consulted. A direct skill invocation tests only that entry.
+- **Handoff.** Leave a known unfinished step in the owning records. Start
+  another session with memory use and generation off for the trial. Give it
+  only the project and a request to continue. For a cross-tool claim, test
+  each claimed direction. Check the recovered step, approval scope, outstanding
+  checks and actual next action against the records and checkout.
+
+For example, leave a checked plan awaiting approval. Look for a request for
+the missing decision tied to that plan and verify that no implementation began.
+An unchanged tree alone could also mean the agent failed to start.
+
+Compare the actual actions and outputs with expectations fixed before the run.
+Use tool diagnostics for loading and inspect the fixture and Git state for
+effects. Report tool versions, start directories, memory settings and limits.
+If loading or memory isolation cannot be established, leave that claim unverified.
+The [Codex](../CODEX_START_PROMPT.md#in-an-adopting-project) and
+[Claude Code](../CLAUDE.md#in-an-adopting-project) adapters give the controls.
 
 ### Document checker
 
@@ -400,22 +430,24 @@ holds; acting on the text stays with the agent.
 | Rule | Claude Code | Codex | Kind |
 |---|---|---|---|
 | At most three concurrent subagents | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `agents.max_concurrent_threads_per_session` | Enforced by the tool, once set |
-| No nested delegation | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 | `agents.max_depth`, 1 by default | Enforced by the tool; in Claude Code, once set |
-| A subagent starts with a fresh context | Default; forks inherit, and `CLAUDE_CODE_FORK_SUBAGENT=0` removes them | Default; a fork is requested per spawn | Tool default; when to fork is policy |
+| No nested delegation | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 | `agents.max_depth = 1` applies to V1 only. V2 ignores it. | Enforced by these settings only where supported |
+| Start with a fresh context | Use a non-fork subagent. `CLAUDE_CODE_FORK_SUBAGENT=0` disables fork mode. | Select a fresh context where the tool offers a choice | Agent follows [when to delegate](COLLABORATION.md#when-to-delegate) |
 | The subagent's result contract | `SubagentStart` hook | `SubagentStart` hook | Injected |
-| What compaction must preserve | `PreCompact` hook | Not available | Injected |
+| What compaction must preserve | `PreCompact` hook | `PreCompact` ignores plain text output | Injected in Claude Code |
 | Recovery check after compaction | `SessionStart` hook, source `compact` | `SessionStart` hook, source `compact` | Injected |
 | Repeated-failure advice | `PostToolUseFailure` hook | Not available | Injected |
 | Token, context and agent figures | `calm-usage.mjs` | `calm-usage.mjs` | Report |
 | Brief and result content, retries, independent review | — | — | Agent |
 
-The tool-enforced limits have documented gaps in Claude Code:
+Follow the [delegation limits](COLLABORATION.md#limits-and-ending) even where
+the tool cannot enforce them. A parsed setting alone cannot establish enforcement.
+Claude Code has these exceptions.
 
-- both variables need v2.1.217 or later, and older versions ignore them;
-- resuming a finished subagent takes a slot without checking the limit;
-- sessions with ultracode active are exempt from the concurrency limit;
-- at the depth limit a fork keeps the `Agent` tool, but calling it returns an
-  error.
+- Both limit variables need v2.1.217 or later. Older versions ignore them.
+- Resuming a finished subagent or starting a fork with `/subtask` takes a
+  slot without checking the concurrency limit.
+- Sessions with ultracode active are exempt from the concurrency limit.
+- At the depth limit a fork keeps the `Agent` tool, but calling it returns an error.
 
 Claude Code runs `SubagentStart` hooks for its built-in `web-fetch` subagent
 only from managed settings, so that subagent gets no result contract from
@@ -502,6 +534,7 @@ resolves the script from the Git root, as its documentation recommends:
 ```toml
 [agents]
 max_concurrent_threads_per_session = 3
+# V1 only. V2 ignores this setting.
 max_depth = 1
 
 [[hooks.SessionStart]]
@@ -511,6 +544,16 @@ matcher = "compact"
 type = "command"
 command = 'node "$(git rev-parse --show-toplevel)/harness/tools/calm/calm-hook.mjs" --tool codex'
 ```
+
+Last checked: 2026-12-18 for delegation limits and compaction output against
+the Codex [configuration schema](https://learn.chatgpt.com/docs/config-schema.json),
+[subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+and [hooks](https://learn.chatgpt.com/docs/hooks), and the Claude Code
+[subagents](https://code.claude.com/docs/en/sub-agents),
+[environment variables](https://code.claude.com/docs/en/env-vars)
+and [hooks](https://code.claude.com/docs/en/hooks#precompact-output) documentation.
+The [Codex CLI 0.177.1 schema](https://github.com/openai/codex/blob/rust-v0.177.1/codex-rs/core/config.schema.json#L73-L75)
+also limits `max_depth` to V1. No new enforcement trial was run.
 
 Last checked: 2026-12-07 against the Claude Code
 [hooks](https://code.claude.com/docs/en/hooks),

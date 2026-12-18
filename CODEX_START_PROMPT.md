@@ -10,8 +10,19 @@ Apply the [project knowledge rules](docs/CONTEXT_EFFICIENCY.md#what-a-context-ho
 to Codex memories. Treat project details recalled from memory or found in
 private notes as leads to check in the owning records.
 
-Last checked: 2026-12-14 against OpenAI's [Memories documentation](https://learn.chatgpt.com/docs/customization/memories).
-Only the terminology was checked. Memory behavior was not exercised.
+For a [handoff trial](docs/CONTEXT_EFFICIENCY.md#testing-discovery-and-resumption),
+use a new chat with both memory controls off. In the CLI or desktop app,
+`/memories` controls reading existing memories and contributing to future
+ones for that chat. For an isolated CLI run, `--disable memories` turns the
+feature off for that process. The corresponding settings are
+`memories.use_memories = false` and `memories.generate_memories = false`.
+Set them only in configuration that belongs to the trial. Leave the user's
+`config.toml` alone.
+
+Last checked: 2026-12-18 against OpenAI's [Memories documentation](https://learn.chatgpt.com/docs/customization/memories).
+These controls concern local Codex memories. CLI 0.177.1 lists `memories`
+as a feature and accepted `--disable memories` on one `codex exec` run. Its
+effect on memory was not checked.
 
 ## Model tiers
 
@@ -20,20 +31,30 @@ to reasoning and implementation. Resolve models from the current session's
 supported choices; use the official model guidance to assess capability when
 needed. This adapter keeps no fixed generation-to-tier mapping.
 
-For delegation, use an explicit spawn model when the tool exposes and permits
-that override. Account for `agents.default_subagent_model` and any agent role's
-`config_file` settings. Follow the actual tool's inheritance and override rules;
-an inherited or configured model must still suit the assigned work. Respect
-explicit pins and tool restrictions under the shared selection rules.
+For delegation, set model and reasoning effort together when the tool
+exposes and permits those overrides. Respect explicit pins. Check the
+effective choices against the assignment.
+
+- Resolve each value from the spawn request, then
+  `agents.default_subagent_model` or `agents.default_subagent_reasoning_effort`,
+  then the parent.
+- If the spawn or those defaults select a model without specifying effort,
+  use that model's default effort in place of the parent's.
+- A custom agent file applies last. Its `model` and `model_reasoning_effort`
+  override the respective choices. Setting only `model` there preserves the
+  effort already resolved.
+
+Last checked: 2026-12-18 against the Codex
+[subagent guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
+These precedence rules were checked in documentation.
 
 The main model is selected through the client's model control, or `/model` in
 an interactive CLI session. Apply the shared capability-gap procedure when it
 is unsuitable; recommending a change does not perform one.
 
-Last checked: 2026-09-29 against the [Codex models](https://learn.chatgpt.com/docs/models),
-[subagent guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents)
-and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
-Documentation reviewed; model switching and delegation were not exercised.
+Last checked: 2026-09-29 against the [Codex models](https://learn.chatgpt.com/docs/models)
+documentation. Model switching was not exercised.
 
 The [Claude Code adapter](CLAUDE.md#model-tiers) records how reasoning effort
 changed rule reading in that tool. This was not checked in Codex.
@@ -41,8 +62,7 @@ changed rule reading in that tool. This was not checked in Codex.
 To pin the main session under a project's
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
 `config.toml`. A trusted project's `.codex/config.toml` can set it too; Codex
-does not load project config for an untrusted project. `agents.default_subagent_model`
-sets the default for spawned agents, and an explicit spawn model overrides it.
+does not load project config for an untrusted project.
 A model in the client's model list can still be refused for the account.
 Confirm each roster model with a short `codex exec` run before listing it.
 
@@ -58,12 +78,11 @@ Apply [working context](docs/CONTEXT_EFFICIENCY.md#working-context) and
 [subagent delegation](docs/COLLABORATION.md#subagent-delegation).
 Before spawning or redirecting a Codex agent for implementation, apply the
 [assignment checks](docs/COLLABORATION.md#before-assigning-product-work).
-A spawned agent starts from its first message unless the spawn asks to
-fork the thread's history. Decide when to fork under
-[when to delegate](docs/COLLABORATION.md#when-to-delegate).
-A finished agent stays open and counts against
-`agents.max_concurrent_threads_per_session` until it is closed, so close each
-one once its result is extracted. `/status` shows token usage and remaining
+Check the spawn tool's history default. Select a fresh context explicitly
+when needed under [when to delegate](docs/COLLABORATION.md#when-to-delegate).
+Where finished threads stay open, they count against
+`agents.max_concurrent_threads_per_session`. Close them after extracting the
+result when the tool supports closure. `/status` shows token usage and remaining
 context. The [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools)
 give the settings and hooks.
 
@@ -95,19 +114,45 @@ metadata for an unlisted model assumes 272,000.
 
 ## In an adopting project
 
-Codex loads the project's root `AGENTS.md`, which belongs to the project. It
-reads one `AGENTS.md` per directory from the project root down to the working
-directory and has no documented import syntax. The root file therefore names
-the [harness copy](docs/DATA_MODEL.md#harness-copy). It tells the session to
-read the policy and this adapter there, such as `harness/AGENTS.md` and
-`harness/CODEX_START_PROMPT.md`, before acting. Address that line to Codex,
-since a root `CLAUDE.md` may import the same file. The root file also holds the
-project entry or routes to the file that does.
+Use the project's root `AGENTS.md` for the project entry or its pointer.
+Direct Codex to read the policy and this adapter in the
+[harness copy](docs/DATA_MODEL.md#harness-copy) before acting, for example
+`harness/AGENTS.md` and `harness/CODEX_START_PROMPT.md`.
+Address that direction to Codex because Claude Code may import the same file.
 
-Codex stops adding instruction files once their combined size reaches
-`project_doc_max_bytes`, 32 KiB by default. A short root entry file stays well
-under it, and the harness files are read on instruction instead.
+At startup Codex walks from the project root to the working directory.
+In each directory it takes the first nonempty file, trying
+`AGENTS.override.md`, `AGENTS.md`, then configured fallback names.
+The combined limit is `project_doc_max_bytes` (32 KiB by default).
+A root override can hide the entire route. An ignored override can even
+follow a project into a local Codex-managed worktree.
 
-Last checked: 2026-10-03 against the Codex
-[AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
-Documentation reviewed; loading was not exercised.
+For [entry checks](docs/DATA_MODEL.md#project-instruction-files), start
+from the intended directory. Ask for active instruction sources and check
+the actual paths against the project entry. In a disposable fixture,
+the experimental `codex debug prompt-input` command can show which entry
+reached the model. Check for a distinctive instruction locally and avoid
+publishing the full prompt. Verify the subsequent harness reads separately.
+Repeat in a subtree when its instructions matter. A session started at
+the root still needs the [rules for paths it touches](docs/DATA_MODEL.md#path-scoped-instruction-files).
+
+Last checked: 2026-12-18 against the Codex
+[AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
+[CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+and [worktree guidance](https://learn.chatgpt.com/docs/environments/git-worktrees).
+On Windows, CLI 0.177.1 showed the root instruction in a test project.
+Adding a root override replaced it in the rendered prompt.
+
+### Optional skills
+
+For native discovery, link each selected [skill directory](skills/) under
+the project's `.agents/skills/` with its original name. For example,
+`.agents/skills/harness-resume` can point to `harness/skills/harness-resume`.
+The [harness copy](docs/DATA_MODEL.md#harness-copy) rules cover copying
+instead of linking, syncs and name conflicts.
+Start a new project session and look for `$harness-resume` in the skill picker.
+
+Last checked: 2026-12-18 against [Build skills](https://learn.chatgpt.com/docs/build-skills).
+On Windows, CLI 0.177.1 listed a copied `harness-resume` in the rendered
+prompt and ran it from `$harness-resume` in one `codex exec` run. That run
+opened the three rule sections the skill names.
