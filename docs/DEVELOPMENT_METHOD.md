@@ -286,7 +286,7 @@ layout already presents the same information clearly:
 
 This is a writing aid, not a mandatory set of documents. The
 [Information model](DATA_MODEL.md#plans-and-tasks) governs ownership and file
-boundaries. See the [worked example](EXAMPLE_WEB_PROJECT.md#detailed-planning-example).
+boundaries.
 
 ### Planning completion checks
 

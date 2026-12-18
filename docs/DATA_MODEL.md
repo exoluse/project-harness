@@ -883,9 +883,9 @@ Before reporting project instruction setup or harness adoption complete, check
 the entry route against the project's actual state:
 
 - Where the project uses the [harness copy](#harness-copy) layout, each tool's
-  entry file reaches the policy and that tool's adapter in the copy. The entry
-  file records the copy's folder and source commit, and the copy matches that
-  commit without local edits.
+  entry file reaches the policy and that tool's adapter in the copy. Check
+  the folder and source commit recorded in the project entry. Verify the
+  [files and contents](#files-in-the-copy) against that revision.
 - The root instruction file reaches the project overview and, where work is
   active, its current resumption record.
 - The stack, actual check commands and top-level code layout are recorded
@@ -898,8 +898,8 @@ the entry route against the project's actual state:
   the actual tool and account. Tool configuration pins the main session to a
   strongest-tier model.
 - The project's landing README introduces the project and links its overview.
-  Link the harness usage guide separately, preserving existing guidance and
-  required entry names when integrating it.
+  Link the usage guide in the harness source repository at the recorded
+  revision. Preserve existing project guidance and required entry names.
 
 Distinguish a route checked on disk from one exercised by the tool. For a
 claim about automatic loading, start a new session from the intended directory
@@ -924,9 +924,9 @@ records that own them.
 
 A project that adopts the harness keeps two sets of files apart:
 
-- **The harness copy.** The harness repository's tracked files, unchanged, in
-  one folder of the project: `harness/` by default, or another name where the
-  project already uses that one. Do not use `.harness/`, which holds
+- **The harness copy.** Keep only the [selected files](#files-in-the-copy)
+  unchanged in one project folder. Use `harness/` by default, or another
+  name where the project already uses that one. Do not use `.harness/`, which holds
   [former runtime records](WORKFLOW.md#former-runtime-records). Links inside
   the copy are relative, so they work wherever the folder sits.
 - **The project's entry files.** The root `AGENTS.md`, `CLAUDE.md` or other
@@ -937,43 +937,97 @@ A project that adopts the harness keeps two sets of files apart:
 Do not edit the copy inside the project. Put project additions in the entry
 files or the owning project records. Make a harness change in the harness
 repository and bring it in by sync. Keep the copy out of the project's own
-test, lint and build discovery; its tests check the harness, not the product.
-The
+test, lint and build discovery. The
 [Claude](../CLAUDE.md#in-an-adopting-project) and
 [Codex](../CODEX_START_PROMPT.md#in-an-adopting-project) adapters give each
 tool's route from the entry file into the copy.
 
-Record the copy's folder and the harness commit it came from once, in the
-entry file that holds the project entry. A sync replaces the folder's contents
-with a newer commit's tracked files and updates that record, so files the
-harness removed disappear too. Nothing needs merging, because the project never
-edited the copy. Read the harness changes between the two commits before
-relying on the new rules.
+The `AGENTS.md` and `CLAUDE.md` inside the copy are the governing policy and
+its adapter. They are not path-scoped rules for the copy's folder.
 
-The copy's [skills](../skills/) are optional. For native discovery, link each
-selected skill directory under the tool's project skill folder, keeping its
-name. The [Claude](../CLAUDE.md#optional-skills) and
+#### Files in the copy
+
+Use the file list from the chosen harness commit. The paths after `--`
+below are the complete list for this revision. Preserve their relative
+paths and contents. Both adapters, the [skills](../skills/) and supporting
+tools ship together. Using a skill or running a tool remains optional.
+
+One way to export the copy is to run this command at the harness repository
+root with `HEAD` at the chosen commit. Choose an unused archive name.
+The line continuations use Git Bash syntax.
+
+```sh
+git archive --format=zip --prefix=harness/ --output=harness.zip HEAD -- \
+  AGENTS.md CLAUDE.md CODEX_START_PROMPT.md LICENSE \
+  docs/APPROVALS.md docs/COLLABORATION.md docs/CONTEXT_EFFICIENCY.md \
+  docs/DATA_MODEL.md docs/DEVELOPMENT_METHOD.md docs/SECURITY.md docs/WORKFLOW.md \
+  skills/harness-adopt/SKILL.md skills/harness-handoff/SKILL.md \
+  skills/harness-resume/SKILL.md skills/harness-review/SKILL.md \
+  tools/check-docs.mjs tools/calm/calm-core.mjs \
+  tools/calm/calm-hook.mjs tools/calm/calm-usage.mjs
+```
+
+Keep the harness READMEs, images, examples, tests and repository settings
+in the source repository. The project owns its README and settings.
+
+Prepare the copy in an empty location. Compare the complete path set and
+file contents with the selection at the chosen commit. Check links and
+anchors within the isolated copy under [document validation](#document-validation).
+Extra files in the source checkout can hide broken links.
+
+#### Installing and syncing
+
+On first adoption, place the verified copy in the chosen folder. Resolve
+any existing contents before writing there. Record the folder and source
+commit once in the [project entry](#project-instruction-files).
+
+For a sync, read the changes between the recorded and target commits.
+Use each commit's own copy rules. Under the former full-copy rule the
+baseline includes every tracked file at the recorded commit.
+
+1. Compare the installed files with that baseline, including locally
+   committed changes and extra files. Check separately installed skills too.
+   Preserve local or unknown work. Resolve ownership and differences before
+   replacing or removing affected files.
+2. Prepare the target selection in isolation. Replace the managed files.
+   Remove retired files only when they match the old source and their
+   removal is [safe](SECURITY.md#file-changes-and-destructive-operations).
+   On the first sync from a full copy this includes the old harness READMEs,
+   examples, images, tests and repository settings.
+3. Update installed skills and repair links into the copy. Redirect links
+   to source-only material to the harness repository at the target revision.
+   Verify the installed selection before updating the recorded commit.
+   Check the [project entry routes](#project-instruction-files) and affected
+   project links. A partial sync cannot establish the new revision.
+
+#### Skill discovery
+
+For native discovery, link each selected skill directory under the tool's
+project skill folder. Keep its name. The [Claude](../CLAUDE.md#optional-skills) and
 [Codex](../CODEX_START_PROMPT.md#optional-skills) adapters name that folder.
 Copy the directory where links are unavailable or a checkout would not
 preserve them. Never replace a skill of the same name that did not come from
 the copy; resolve the conflict first.
 
-A copied skill stays part of the copy. Do not edit it. On every sync, replace
-each copied skill from the new copy and delete one the harness removed.
+A copied skill stays part of the copy. Do not edit it. Apply the same
+[sync checks](#installing-and-syncing) when updating or retiring it.
+For linked skills, verify the link target. If a skill moves or disappears,
+repair or remove the managed link itself without following it for deletion.
 
-The `AGENTS.md` and `CLAUDE.md` inside the copy are the governing policy and
-its adapter. They are not path-scoped rules for the copy's folder.
+#### Harness files at the project root
 
 A project that copied the harness into its own root keeps that layout until a
-requested reorganization moves it. Until then, a sync applies the harness
-changes between the recorded source commit and the new one. Merge changed files
+requested reorganization moves it. Never replace the root as a folder or
+apply the copy's file list to project-owned files. Until a move, a sync applies
+the harness changes between the recorded and target commits. Merge changed files
 with their local edits, and remove or rename files the harness removed or
 renamed. Where the project entry is kept, record the new source commit and the
 files that still carry local edits. Before a move, compare each
 harness file with the harness commit it came from, so that every local edit is
-relocated rather than lost. The move places the harness files in the copy folder
-and the local content in project-owned entry files or records. It repairs
-project links into the moved files.
+relocated rather than lost. Move only the [selected files](#files-in-the-copy)
+into the copy folder. Preserve local content in project-owned entry files
+or records. Repair affected links and apply the [sync checks](#installing-and-syncing)
+to retired harness files.
 
 ### Path-scoped instruction files
 

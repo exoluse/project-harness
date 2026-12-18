@@ -13,17 +13,20 @@ Read the named sections in the harness source before each applicable step.
    existing copy, recorded source commit and local differences. Read the
    governing `AGENTS.md` and your tool's adapter from the harness source.
    Resolve conflicts with project rules before affected edits.
-2. Follow **Project instruction files** and **Harness copy** in the harness's
-   `docs/DATA_MODEL.md`. Preserve the existing layout on sync. Keep project
-   facts in the project's entry. Use the adapter's **In an adopting project**
-   section for each tool the project uses.
+2. Follow **Project instruction files** and **Harness copy** in the target
+   revision of the harness's `docs/DATA_MODEL.md`. Use **Files in the copy**
+   to prepare and check the selected files in isolation. Follow **Installing
+   and syncing** before replacing anything. Compare existing copies and
+   installed skills against the recorded revision's rules. Preserve local
+   changes and the existing layout. Keep project facts in the project's entry.
+   Use **In an adopting project** in each applicable adapter.
 3. For an existing product, follow **Existing project intake and reverse
    engineering** in `docs/DEVELOPMENT_METHOD.md` to the requested depth.
    Leave inferred intent and untested commands clearly identified.
-4. Check each entry route, copy revision and recorded commands against the
-   project instruction checks. Separate required gaps from optional setup.
-   Check a model roster only where the project designates one. Missing
-   optional hooks or skills alone do not block adoption. Report what loaded
+4. Check each entry route, copy revision, links and recorded commands
+   against the project instruction checks. Check a model roster only where
+   the project designates one. Verify bundled files even when native skill
+   discovery and hooks are disabled. Enabling them is optional. Report what loaded
    in a real session, what was checked only on disk and the next action.
 
 Stop at setup or its review. Leave product work, personal settings and

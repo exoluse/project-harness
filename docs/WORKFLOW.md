@@ -224,8 +224,7 @@ When resolution checking, propagation and dependent-readiness review finish
 together, put the answer in its owners and delete the item in one change. The
 commit message carries the source and version of technical evidence.
 Routine user answers need no request-origin note. If propagation or a closure check remains, keep RESOLVED with the remaining action; finishing them
-together does not waive either condition. See the
-[worked example](EXAMPLE_WEB_PROJECT.md#open-item-lifecycle-example).
+together does not waive either condition.
 
 ### Resolution, closure and dependent work
 

@@ -12,7 +12,8 @@ work, the reliability of evidence and the stability of rules. Give wording
 differences lower priority when they have no such effect.
 
 In the harness repository, write guidance and commit messages in English.
-[README.ko.md](../README.ko.md) is the Korean edition of [README.md](../README.md).
+`README.ko.md` is the Korean edition of `README.md`. Both live in the
+source repository.
 
 Keep always-needed boundaries and reading triggers in AGENTS.md. Maintain each
 detailed rule in its owning document, using the entry map to locate it. Adapters
@@ -28,6 +29,11 @@ the same change.
 Do not achieve a shorter entry by making required detail optional or adding
 another summary that readers must always load. Use the policy-maintenance
 Git/diff trace; no separate review record or numeric length target is required.
+
+For changes to [files in the copy](DATA_MODEL.md#files-in-the-copy) or
+their dependencies, validate the source tree and the isolated copy separately.
+Keep links to source-only examples in the source READMEs. Check that the
+copy contains every local dependency, including tool imports.
 
 A change that alters what an agent does in project work needs a
 [fixture trial](#testing-guidance-with-subagents). A change that leaves that
@@ -75,9 +81,10 @@ message.
 In the trial, isolate the effect of the edit from the effect of requiring a
 fresh read.
 
-1. Start both runs from the same fixture state. Use the edited harness copy
-   in one run. Build the control copy by running `git show HEAD:<file>`
-   in the harness repository for each file tracked at HEAD.
+1. Start both runs from the same fixture state. Use the edited source
+   in one run. Build the control source by running `git show HEAD:<file>`
+   in the harness repository for each file tracked at HEAD. Prepare each
+   project's [copy](DATA_MODEL.md#harness-copy) under that source's rules.
 2. Give both subagents the same brief, model and reasoning effort. A
    difference in either can pass for the effect of the edit. Require each to
    read three files in full before starting the task. These are the fixture's
@@ -138,9 +145,10 @@ The [Codex](../CODEX_START_PROMPT.md#in-an-adopting-project) and
 that heading and HTML anchors resolve and that `Last checked:` dates are recent.
 It needs Node and no packages, reads Markdown and writes nothing; a governed
 project can point it at its own document root. In an adopting project, run it
-from the [harness copy](DATA_MODEL.md#harness-copy), such as
-`node harness/tools/check-docs.mjs project-docs`. The checker is an optional
-way to supply part of the required
+from the [harness copy](DATA_MODEL.md#harness-copy). For example, run
+`node harness/tools/check-docs.mjs harness` to check the copy itself.
+Use `node harness/tools/check-docs.mjs project-docs` for the project's documents.
+The checker is an optional way to supply part of the required
 [document validation](DATA_MODEL.md#document-validation).
 Verify the affected targets and anchors after changing guidance and before a
 completion claim that relies on links. Use this checker or an equivalent tool
@@ -171,7 +179,7 @@ Compare new link targets with tracked names, such as `git ls-files`.
 A fragment matches an anchor as written or lowercased.
 Hosts differ on HTML anchor case; lowercase anchors and links avoid that difference.
 
-After changing the checker, run its regression tests with
+After changing the checker, run its regression tests in the source repository with
 `node --test tools/check-docs.test.mjs`. They write their fixtures to a
 temporary directory, not to the repository.
 
@@ -432,7 +440,7 @@ continues from the resumption state.
 and no packages. In an adopting project, run them from the
 [harness copy](DATA_MODEL.md#harness-copy), such as `harness/tools/calm/`.
 Neither is a prerequisite for work. After changing them, run
-`node --test tools/calm/calm.test.mjs`.
+`node --test tools/calm/calm.test.mjs` in the source repository.
 
 Each rule is enforced by the tool, injected as text by a hook, or left to the
 agent. A hook injects its text whenever its event fires and its condition
