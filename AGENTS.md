@@ -110,6 +110,8 @@ current sources before relying on them.
   document, each written when the area's work reaches that stage. Features
   are sections of them; split out only what is planned, assigned or
   delivered separately.
+- Start every area's plan with the [task form](docs/DATA_MODEL.md#task-form)
+  and fill it in for each new task.
 - Identify new documents by their canonical paths, without sequential IDs.
   Keep those paths and referenced anchors stable; repair links after authorized moves.
 - Give each item one owning document. Keep each fact in one owning

@@ -17,7 +17,7 @@ does not apply is not required reading.
 | Create, name or rename a project document | [Identity scope](#identity-scope), [Item identity](#item-identity), [Document paths](#document-paths), [Path checks](#path-checks-and-verification-reuse), [Document validation](#document-validation) |
 | Decide whether something is a separate item | [Item boundaries](#independent-items-and-supporting-detail) |
 | Document one bounded correction of established behavior | [Minimum documentation for a small change](#minimum-documentation-for-a-small-change) |
-| Write or update an overview, plan or task | [Document organization](#document-organization), [Plans and tasks](#plans-and-tasks), [Summary ownership and updates](#summary-ownership-and-updates) |
+| Write or update an overview, plan or task | [Document organization](#document-organization), [Plans and tasks](#plans-and-tasks), including the [task form](#task-form), [Summary ownership and updates](#summary-ownership-and-updates) |
 | Record or follow up an unresolved question | [Open items](#open-items) |
 | Start, update or resume documented work | [Resumption state](#resumption-state) |
 | Several teams, shared paths or an external tracker | [Area overviews](#area-overviews), [Path checks](#path-checks-and-verification-reuse), [External work trackers](#external-work-trackers) |
@@ -288,6 +288,52 @@ Resolve ownership before concurrent execution. These are content requirements,
 not mandatory headings or front matter. A task stays where it is owned after
 it is done or cancelled, marked with that state, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
+
+### Task form
+
+Start every area's plan with the form below, after its current position, and
+fill it in for each new task. Agents read the plan before they act on it and
+may never open this file, so the plan itself carries what they need.
+
+```markdown
+## Task form
+
+Write a new task into this document before you reply. A plan that is only in
+the reply does not count. Each new task has these parts.
+
+- State: PLANNED until work starts.
+- May write: the paths this task may change.
+- Conditions: this table, with one row for every section of the area's
+  requirements, including those already met. Sections this change cannot
+  affect may share one last row that names them.
+
+  | Requirement | How this change could break or miss it | Code that prevents it, with its path | Check |
+  |---|---|---|---|
+
+  Write each check as the result the requirement names, such as what a person
+  receives, not as the mechanism behind it. Run it through all the actual code
+  in that row. Only what lies outside this repository may be a stand-in. When
+  a requirement covers every item, use at least as many items as real use has,
+  and name the number. To rely on an existing test, quote the line that asserts
+  the result. If the area has a verification document, define the checks there
+  and link them here.
+- Steps: the work in order.
+- Approval: pending, or the decision and the revision reviewed.
+- Stop: copy this sentence. "If a check cannot pass within these paths, do this
+  without asking, before you report: change this task's State line to BLOCKED,
+  and write under it what is missing and what would let the task continue. Then
+  tell the user the cause."
+- Report: copy these sentences. "End with one message to the user, in their
+  language: what changed and the result of each check. Stage or commit only if
+  they asked for it."
+```
+
+Copy the form as it stands. A task may name or order its parts differently, as
+long as each one is there. The form covers part of
+[what the task declares](#what-the-task-declares) and replaces none of it. A
+[compact correction](#minimum-documentation-for-a-small-change) lists only the
+requirements it restores or could break. Existing tasks need no conversion.
+Add the form to an existing plan the next time that plan gets a new task.
 
 ### Starting or resuming from the task
 
