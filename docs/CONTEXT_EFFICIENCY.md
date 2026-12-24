@@ -326,7 +326,8 @@ deliverables. Only the first is a personal preference.
 
 Keep verified facts, reusable fixes, reasons for decisions and check evidence
 where [current state only](DEVELOPMENT_METHOD.md#current-state-only) assigns
-them. A recurring pitfall becomes a constraint or a writer rule.
+them. A recurring pitfall in project work becomes a constraint or a writer rule
+in the project's own files, not [harness policy](../AGENTS.md#harness-policy-maintenance).
 
 Private notes, even in Markdown, cannot override project records or establish
 approval, current state or a pass. If a note is the only source or conflicts

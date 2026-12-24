@@ -206,15 +206,24 @@ An explicit policy-edit request authorizes the requested guidance, README and
 adapter edits. It does not authorize scripts, runtime, schemas, existing
 project records or external systems.
 
+Only the user adds policy. A new duty, constraint, exception or required
+procedure needs their explicit request to add it, even when it arrives as a
+rewording, a hook or a tool setting. A mistake, however often it recurs, a
+policy gap or a request to review or improve the harness is no such request.
+Find the cause, check whether existing policy covers it and propose an addition
+instead of making it. Edits that keep the meaning, such as clearer wording,
+merging or reordering, are not additions and follow the requested scope.
+
 - Edit current files. Git history, diffs and the conversation carry scope,
   actual decisions, verification and limits.
 - Add no change notes, decision records, policy-work indexes or archive
   snapshots merely to document these edits.
 - Preserve existing files and links unless cleanup is explicitly requested.
-  Add documentation only as a requested deliverable or needed guidance.
+  Add documentation only as a requested deliverable.
 
 Commit messages record the covered changes and relevant verification. Actual project
-work and required external records keep their normal rules.
+work, with the requirements, constraints and checks it records, and required
+external records keep their normal rules.
 
 ## Current state, evidence and real blockers
 
