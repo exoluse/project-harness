@@ -515,8 +515,9 @@ folder>` reports requests, token totals, peak context, compactions, tool
 calls and, for Claude Code, each subagent's type, depth and tokens. To
 compare runs of one workload, name groups:
 `--group before=<paths> --group after=<paths>`. A figure the record does not
-hold, such as cost, is shown as unavailable. Compare only runs of the same
-task, model and starting state; a claimed saving needs that
+hold, such as cost, is shown as unavailable. A total or peak is too when a
+request, subagent or session it covers lacks the figure. Compare only runs
+of the same task, model and starting state; a claimed saving needs that
 [measurement](#accountability-and-tool-limits).
 
 These figures show what the rules cost, not whether they help. Their effect

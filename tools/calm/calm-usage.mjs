@@ -10,8 +10,9 @@
 //            compare runs of one workload, such as before and after a change.
 //   --json   Prints the figures as JSON.
 // Figures a record does not hold are printed as "unavailable"; none is
-// estimated. Cost is never in these records: take it from the tool, such as
-// `claude -p --output-format json`.
+// estimated. A total or peak is too when a request, subagent or session it
+// covers lacks the figure. Cost is never in these records: take it from the
+// tool, such as `claude -p --output-format json`.
 // Exit code: 1 when a path is missing or holds no recognized session record.
 // Tests: node --test tools/calm/calm.test.mjs
 
@@ -33,12 +34,47 @@ function timeSpan(entries) {
   return first === null ? null : last - first;
 }
 
+// The report's token figures, with the field Claude Code records each one in.
+const CLAUDE_FIELDS = {
+  input: 'input_tokens',
+  cacheRead: 'cache_read_input_tokens',
+  cacheWrite: 'cache_creation_input_tokens',
+  output: 'output_tokens',
+};
+
+// A figure is known only when the record holds a number for it.
+const figure = (value) => (Number.isFinite(value) ? value : null);
+
+// The figures one transcript entry holds. Claude Code (2.1.267 and 2.1.357)
+// writes 0 for a figure the model's response did not hold. Every request has
+// input, so in an entry without any, a 0 was not measured.
+function readUsage(usage) {
+  const tokens = {};
+  for (const [key, field] of Object.entries(CLAUDE_FIELDS)) tokens[key] = figure(usage?.[field]);
+  if (tokens.input > 0 || tokens.cacheRead > 0 || tokens.cacheWrite > 0) return tokens;
+  for (const key of Object.keys(tokens)) tokens[key] ||= null;
+  return tokens;
+}
+
+// Entries of one message: a later one changes only the figures it holds, and
+// the output keeps its largest value.
+function mergeUsage(earlier, later) {
+  const merged = {};
+  for (const key of Object.keys(later)) merged[key] = later[key] ?? earlier?.[key] ?? null;
+  if (earlier?.output > merged.output) merged.output = earlier.output;
+  return merged;
+}
+
+// The context a request filled is all of its input.
+const contextOf = (tokens) => add([tokens?.input, tokens?.cacheRead, tokens?.cacheWrite]);
+
 // Claude Code writes one transcript entry per content block, each repeating
 // the message's usage, so requests are counted once per message id.
 export function summarizeClaude(entries) {
   const requests = new Map();
   const toolUses = new Set();
   const models = new Set();
+  let answered = false;
   let toolErrors = 0;
   let compactions = 0;
   let peakContext = 0;
@@ -49,24 +85,18 @@ export function summarizeClaude(entries) {
       compactions += 1;
       lastContext = null;
     } else if (entry?.type === 'assistant' && entry.message) {
+      answered = true;
       for (const block of Array.isArray(entry.message.content) ? entry.message.content : []) {
         if (block?.type === 'tool_use' && block.id) toolUses.add(block.id);
       }
-      const usage = entry.message.usage;
-      if (!usage) continue;
-      const context = (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
-      if (context === 0 && !usage.output_tokens) continue;
+      // A message Claude Code wrote itself, such as an API error, is no request.
+      if (entry.message.model?.startsWith('<')) continue;
+      if (entry.message.model) models.add(entry.message.model);
       const id = entry.message.id ?? entry.requestId ?? entry.uuid;
-      const earlier = requests.get(id);
-      requests.set(id, {
-        input: usage.input_tokens ?? 0,
-        cacheRead: usage.cache_read_input_tokens ?? 0,
-        cacheWrite: usage.cache_creation_input_tokens ?? 0,
-        output: Math.max(earlier?.output ?? 0, usage.output_tokens ?? 0),
-      });
-      if (entry.message.model && !entry.message.model.startsWith('<')) models.add(entry.message.model);
-      peakContext = Math.max(peakContext, context);
-      lastContext = context;
+      const request = mergeUsage(requests.get(id), readUsage(entry.message.usage));
+      requests.set(id, request);
+      lastContext = contextOf(request);
+      peakContext = Math.max(peakContext, lastContext ?? 0);
     } else if (entry?.type === 'user' && Array.isArray(entry.message?.content)) {
       for (const block of entry.message.content) {
         if (block?.type === 'tool_result' && block.is_error === true) toolErrors += 1;
@@ -74,16 +104,15 @@ export function summarizeClaude(entries) {
     }
   }
 
-  const tokens = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
-  for (const request of requests.values()) {
-    for (const key of Object.keys(tokens)) tokens[key] += request[key];
-  }
+  // Without any response, as when a subagent was stopped before its first one,
+  // the record cannot tell what was used. The peak needs every request's input.
+  const tokens = answered ? addTokens([...requests.values()]) : null;
   return {
     models: [...models],
     elapsedMs: timeSpan(entries),
-    requests: requests.size,
+    requests: answered ? requests.size : null,
     tokens,
-    peakContext: requests.size ? peakContext : null,
+    peakContext: requests.size && contextOf(tokens) !== null ? peakContext : null,
     lastContext,
     contextWindow: null,
     compactions,
@@ -97,6 +126,7 @@ export function summarizeClaude(entries) {
 export function summarizeCodex(entries) {
   const models = new Set();
   let total = null;
+  let contextsKnown = true;
   let peakContext = null;
   let lastContext = null;
   let contextWindow = null;
@@ -115,29 +145,31 @@ export function summarizeCodex(entries) {
     } else if (entry?.type === 'event_msg' && payload?.type === 'token_count' && payload.info) {
       const { info } = payload;
       if (info.total_token_usage) total = info.total_token_usage;
-      const last = info.last_token_usage;
-      if (last && (last.input_tokens ?? 0) > 0) {
-        peakContext = Math.max(peakContext ?? 0, last.input_tokens);
-        lastContext = last.input_tokens;
+      // Codex writes a last input of 0 after a compaction; it is no request.
+      const context = figure(info.last_token_usage?.input_tokens);
+      if (context !== 0) {
+        if (context === null) contextsKnown = false;
+        peakContext = Math.max(peakContext ?? 0, context ?? 0);
+        lastContext = context;
       }
       if (info.model_context_window) contextWindow = info.model_context_window;
     }
   }
 
-  const cached = total?.cached_input_tokens ?? 0;
+  const input = figure(total?.input_tokens);
+  const cached = figure(total?.cached_input_tokens);
+  const tokens = {
+    input: input === null || cached === null ? null : input - cached,
+    cacheRead: cached,
+    cacheWrite: figure(total?.cache_write_input_tokens),
+    output: figure(total?.output_tokens),
+  };
   return {
     models: [...models],
     elapsedMs: timeSpan(entries),
     requests: null,
-    tokens: total
-      ? {
-          input: (total.input_tokens ?? 0) - cached,
-          cacheRead: cached,
-          cacheWrite: total.cache_write_input_tokens ?? null,
-          output: total.output_tokens ?? 0,
-        }
-      : null,
-    peakContext,
+    tokens: addTokens([tokens]),
+    peakContext: contextsKnown ? peakContext : null,
     lastContext,
     contextWindow,
     compactions,
@@ -152,16 +184,23 @@ function detect(entries) {
   return null;
 }
 
-// Adds token figures; a figure missing from either side makes the sum
+// Adds one figure of every part; a part that lacks it makes the sum
 // unavailable instead of silently counting it as zero.
-function addTokens(target, source) {
-  if (!source) return target;
-  const sum = target ?? { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
-  for (const key of Object.keys(sum)) {
-    const value = source[key];
-    sum[key] = sum[key] === null || value === null || value === undefined ? null : sum[key] + value;
+function add(values) {
+  let sum = 0;
+  for (const value of values) {
+    if (value === null || value === undefined) return null;
+    sum += value;
   }
   return sum;
+}
+
+// Adds the token figures of requests, agents or sessions, each figure by
+// itself. No parts add up to 0; a sum without any known figure is null.
+function addTokens(parts) {
+  const sum = {};
+  for (const key of Object.keys(CLAUDE_FIELDS)) sum[key] = add(parts.map((part) => part?.[key]));
+  return Object.values(sum).some((value) => value !== null) ? sum : null;
 }
 
 export function readSession(file) {
@@ -192,8 +231,7 @@ export function readSession(file) {
       });
     }
   }
-  let totalTokens = addTokens(null, main.tokens);
-  for (const agent of subagents) totalTokens = addTokens(totalTokens, agent.tokens);
+  const totalTokens = addTokens([main, ...subagents].map((agent) => agent.tokens));
   return { file, tool, ...main, subagents, totalTokens };
 }
 
@@ -218,7 +256,7 @@ export function summarizeGroup(name, sessions) {
   return {
     name,
     sessions: known.length,
-    totalTokens: complete((s) => s.totalTokens) ? known.reduce((acc, s) => addTokens(acc, s.totalTokens), null) : null,
+    totalTokens: known.length ? addTokens(known.map((s) => s.totalTokens)) : null,
     peakContextMax: peaks.length ? Math.max(...peaks) : null,
     peakContextMean: peaks.length ? Math.round(peaks.reduce((a, b) => a + b, 0) / peaks.length) : null,
     compactions: sum((s) => s.compactions),

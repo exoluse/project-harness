@@ -2,7 +2,8 @@
 // Run: node --test tools/calm/calm.test.mjs
 // Fixtures, hook state and logs go to a temporary directory that is removed
 // when the run ends. Transcript fixtures follow the entry shapes observed in
-// Claude Code 2.1.267 and Codex CLI 0.153.4; both formats are tool-internal.
+// Claude Code 2.1.267 and 2.1.357 and in Codex CLI 0.153.4 and 0.177.1; both
+// formats are tool-internal.
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -476,4 +477,296 @@ test('a missing path or an unrecognized file fails the report', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /no recognized session record/);
   assert.match(result.stderr, /missing/);
+});
+
+// --- usage a record does not hold ------------------------------------------
+
+const COMPLETE = { input: 100, cacheRead: 1000, cacheWrite: 50, output: 20 };
+const ZERO = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
+const NO_CONTEXT = { peakContext: null, lastContext: null };
+
+const complete = (id) => assistant({ id, ...COMPLETE });
+
+// A model message with exactly these usage fields.
+function withUsage(id, usage, options) {
+  const entry = assistant({ id, ...options });
+  return { ...entry, message: { ...entry.message, usage } };
+}
+
+// Both ways a response without usage was recorded: Claude Code wrote four zeros
+// into the main record, and 2.1.267 left the field out of a subagent record.
+const withoutUsage = (id, options) => withUsage(id, undefined, options);
+const zeroFilled = (id) => assistant({ id, ...ZERO });
+
+// A message Claude Code wrote itself, such as an API error.
+function ownMessage(id) {
+  const entry = zeroFilled(id);
+  return { ...entry, isApiErrorMessage: true, message: { ...entry.message, model: '<synthetic>' } };
+}
+
+// Writes a Claude Code session with its subagent records by id; returns its path.
+function claudeRecord(entries, subagents = {}) {
+  const files = { 'session.jsonl': jsonl(entries) };
+  for (const [id, list] of Object.entries(subagents)) {
+    files[`session/subagents/agent-${id}.jsonl`] = jsonl(list.map((entry) => ({ ...entry, isSidechain: true })));
+  }
+  return join(fixture(files), 'session.jsonl');
+}
+
+// Writes a Codex rollout with one token_count event per info; returns its path.
+function codexRecord(...infos) {
+  const events = infos.map((info) => ({ type: 'event_msg', payload: { type: 'token_count', info } }));
+  return join(fixture({ 'rollout.jsonl': jsonl([{ type: 'session_meta', payload: {} }, ...events]) }), 'rollout.jsonl');
+}
+
+const CODEX_TOTALS = { input_tokens: 1100, cached_input_tokens: 1000, cache_write_input_tokens: 0, output_tokens: 30 };
+const codexInfo = (totals, lastInput) => ({ total_token_usage: totals, last_token_usage: { input_tokens: lastInput } });
+
+function measure(...args) {
+  const { status, stdout } = runUsage(['--json', ...args]);
+  assert.equal(status, 0);
+  return JSON.parse(stdout);
+}
+
+const sessionOf = (file) => measure(file).sessions[0];
+const groupOf = (...files) => measure('--group', `g=${files.join(',')}`).groups[0];
+const contexts = ({ peakContext, lastContext }) => ({ peakContext, lastContext });
+
+test('model messages without usage are requests whose tokens are unavailable, not zero', () => {
+  const session = sessionOf(claudeRecord([withoutUsage('m1', { toolUseId: 't1' }), withoutUsage('m2')]));
+  assert.equal(session.requests, 2);
+  assert.equal(session.tokens, null);
+  assert.equal(session.totalTokens, null);
+  assert.deepEqual(contexts(session), NO_CONTEXT);
+  assert.deepEqual(session.models, ['claude-test']);
+  assert.equal(session.toolCalls, 1);
+});
+
+test('a recorded zero stays zero', () => {
+  const session = sessionOf(claudeRecord([assistant({ id: 'm1', input: 100 })]));
+  assert.equal(session.requests, 1);
+  assert.deepEqual(session.tokens, { input: 100, cacheRead: 0, cacheWrite: 0, output: 0 });
+  assert.deepEqual(contexts(session), { peakContext: 100, lastContext: 100 });
+});
+
+test('a session without any model request used zero tokens', () => {
+  const session = sessionOf(claudeRecord([ownMessage('e1')]));
+  assert.equal(session.requests, 0);
+  assert.deepEqual(session.tokens, ZERO);
+  assert.deepEqual(session.totalTokens, ZERO);
+  assert.deepEqual(contexts(session), NO_CONTEXT);
+});
+
+test('the zeros of a model message without any input are unavailable', () => {
+  const session = sessionOf(claudeRecord([zeroFilled('m1')]));
+  assert.equal(session.requests, 1);
+  assert.equal(session.tokens, null);
+  assert.deepEqual(contexts(session), NO_CONTEXT);
+  const answered = sessionOf(claudeRecord([assistant({ id: 'm1', output: 40 })]));
+  assert.deepEqual(answered.tokens, { input: null, cacheRead: null, cacheWrite: null, output: 40 });
+});
+
+test('a missing token field leaves that figure and the context unavailable', () => {
+  for (const cache of [{}, { cache_read_input_tokens: null, cache_creation_input_tokens: null }]) {
+    const partial = withUsage('m1', { input_tokens: 100, output_tokens: 20, ...cache });
+    const alone = sessionOf(claudeRecord([partial]));
+    assert.equal(alone.requests, 1);
+    assert.deepEqual(alone.tokens, { input: 100, cacheRead: null, cacheWrite: null, output: 20 });
+    assert.deepEqual(contexts(alone), NO_CONTEXT);
+    const beside = sessionOf(claudeRecord([complete('m0'), partial]));
+    assert.deepEqual(beside.tokens, { input: 200, cacheRead: null, cacheWrite: null, output: 40 });
+  }
+});
+
+for (const [kind, missing] of [['without usage', withoutUsage('m2')], ['with four zeros', zeroFilled('m2')]]) {
+  test(`a model message ${kind} after a complete one makes the totals unavailable and keeps the rest`, () => {
+    const session = sessionOf(claudeRecord([complete('m1'), toolResult('t1', true), compactBoundary, missing]));
+    assert.equal(session.requests, 2);
+    assert.equal(session.tokens, null);
+    assert.equal(session.totalTokens, null);
+    assert.deepEqual(contexts(session), NO_CONTEXT);
+    assert.deepEqual([session.compactions, session.toolErrors, session.elapsedMs], [1, 1, 300000]);
+    const uncompacted = sessionOf(claudeRecord([complete('m1'), missing]));
+    assert.deepEqual(contexts(uncompacted), NO_CONTEXT);
+  });
+
+  test(`a model message ${kind} before a complete one leaves the last context known`, () => {
+    const session = sessionOf(claudeRecord([missing, complete('m3')]));
+    assert.equal(session.requests, 2);
+    assert.equal(session.tokens, null);
+    assert.deepEqual(contexts(session), { peakContext: null, lastContext: 1150 });
+  });
+}
+
+test('a message Claude Code wrote itself is no request and makes nothing unavailable', () => {
+  const session = sessionOf(claudeRecord([complete('m1'), ownMessage('e1')]));
+  assert.equal(session.requests, 1);
+  assert.deepEqual(session.tokens, COMPLETE);
+  assert.deepEqual(contexts(session), { peakContext: 1150, lastContext: 1150 });
+});
+
+test('repeated entries of one message count once, whichever of them holds the usage', () => {
+  // The output of 1 is what an entry holds before the response has ended.
+  for (const other of [withoutUsage('m1'), zeroFilled('m1'), assistant({ id: 'm1', ...COMPLETE, output: 1 })]) {
+    for (const entries of [[complete('m1'), other], [other, complete('m1')]]) {
+      const session = sessionOf(claudeRecord(entries));
+      assert.equal(session.requests, 1);
+      assert.deepEqual(session.tokens, COMPLETE);
+      assert.deepEqual(contexts(session), { peakContext: 1150, lastContext: 1150 });
+    }
+  }
+});
+
+test('a later entry of one message changes only the figures it holds', () => {
+  const inputs = withUsage('m1', { input_tokens: 100, cache_read_input_tokens: 1000, cache_creation_input_tokens: 50 });
+  const output = withUsage('m1', { output_tokens: 20 });
+  for (const entries of [[inputs, output], [output, inputs]]) {
+    const session = sessionOf(claudeRecord(entries));
+    assert.equal(session.requests, 1);
+    assert.deepEqual(session.tokens, COMPLETE);
+    assert.deepEqual(contexts(session), { peakContext: 1150, lastContext: 1150 });
+  }
+});
+
+test('a main agent without usage makes the common total unavailable and keeps its subagent', () => {
+  const session = sessionOf(claudeRecord([withoutUsage('m1')], { a: [complete('s1')] }));
+  assert.equal(session.tokens, null);
+  assert.deepEqual(session.subagents.map((a) => [a.requests, a.tokens, a.peakContext]), [[1, COMPLETE, 1150]]);
+  assert.equal(session.totalTokens, null);
+});
+
+test('a subagent without usage makes the common total unavailable and keeps the others', () => {
+  const session = sessionOf(claudeRecord([complete('m1')], { a: [withoutUsage('s1')], b: [complete('s2')] }));
+  assert.deepEqual(session.tokens, COMPLETE);
+  assert.deepEqual(session.subagents.map((a) => [a.requests, a.tokens, a.peakContext]), [[1, null, null], [1, COMPLETE, 1150]]);
+  assert.equal(session.totalTokens, null);
+});
+
+test('a subagent record without any response gives no requests and no tokens', () => {
+  const session = sessionOf(claudeRecord([complete('m1')], { a: [{ type: 'user', message: { role: 'user', content: 'go' } }] }));
+  assert.deepEqual(session.tokens, COMPLETE);
+  assert.deepEqual(session.subagents.map((a) => [a.requests, a.tokens, a.peakContext]), [[null, null, null]]);
+  assert.equal(session.totalTokens, null);
+});
+
+test('a group with a session without usage has no token total and keeps its other figures', () => {
+  const group = groupOf(claudeRecord([complete('m1')]), claudeRecord([withoutUsage('m1'), withoutUsage('m2')]));
+  assert.equal(group.sessions, 2);
+  assert.equal(group.totalTokens, null);
+  assert.equal(group.peakContextMax, null);
+  assert.deepEqual([group.compactions, group.subagents, group.toolCalls, group.toolErrors], [0, 0, 0, 0]);
+});
+
+test('a group total lacks only the figures one of its sessions lacks', () => {
+  const group = groupOf(claudeRecord([complete('m1')]), claudeRecord([withUsage('m1', { input_tokens: 100, output_tokens: 20 })]));
+  assert.deepEqual(group.totalTokens, { input: 200, cacheRead: null, cacheWrite: null, output: 40 });
+});
+
+test('Claude Code and Codex sessions add up in one group', () => {
+  const claude = claudeRecord([complete('m1')]);
+  const group = groupOf(claude, codexRecord(codexInfo(CODEX_TOTALS, 1100)));
+  assert.deepEqual(group.totalTokens, { input: 200, cacheRead: 2000, cacheWrite: 50, output: 50 });
+  assert.equal(group.peakContextMax, 1150);
+  assert.deepEqual([group.subagents, group.toolErrors], [null, null]);
+  assert.equal(groupOf(claude, codexRecord(null)).totalTokens, null);
+});
+
+test('a Claude Code session without usage makes the total of a group with Codex unavailable', () => {
+  const group = groupOf(claudeRecord([withoutUsage('m1')]), codexRecord(codexInfo(CODEX_TOTALS, 1100)));
+  assert.equal(group.totalTokens, null);
+  assert.equal(group.peakContextMax, null);
+});
+
+for (const [count, totals, tokens] of [
+  ['cached', { input_tokens: 10, output_tokens: 2 }, { input: null, cacheRead: null, cacheWrite: null, output: 2 }],
+  ['output', { input_tokens: 10, cached_input_tokens: 4 }, { input: 6, cacheRead: 4, cacheWrite: null, output: null }],
+  ['input', { cached_input_tokens: 4, output_tokens: 2 }, { input: null, cacheRead: 4, cacheWrite: null, output: 2 }],
+]) {
+  test(`a missing ${count} count leaves only the Codex figures that need it unavailable`, () => {
+    assert.deepEqual(sessionOf(codexRecord(codexInfo(totals, 10))).tokens, tokens);
+  });
+}
+
+test('zeros in the Codex totals stay zero, and missing totals stay unavailable', () => {
+  const zeros = { input_tokens: 0, cached_input_tokens: 0, cache_write_input_tokens: 0, output_tokens: 0 };
+  assert.deepEqual(sessionOf(codexRecord(codexInfo(zeros, 0))).tokens, ZERO);
+  const none = sessionOf(codexRecord(null));
+  assert.equal(none.tokens, null);
+  assert.deepEqual(contexts(none), NO_CONTEXT);
+});
+
+test('a Codex event without the last input count makes the peak context unavailable', () => {
+  const last = sessionOf(codexRecord(codexInfo({ ...CODEX_TOTALS, input_tokens: 1010 }, 1010), codexInfo(CODEX_TOTALS, undefined)));
+  assert.deepEqual(contexts(last), NO_CONTEXT);
+  assert.deepEqual(last.tokens, { input: 100, cacheRead: 1000, cacheWrite: 0, output: 30 });
+  const first = sessionOf(codexRecord(codexInfo(CODEX_TOTALS, undefined), codexInfo(CODEX_TOTALS, 80)));
+  assert.deepEqual(contexts(first), { peakContext: null, lastContext: 80 });
+});
+
+test('a Codex event without usage or with a last input of zero is no request', () => {
+  const session = sessionOf(codexRecord(null, codexInfo(CODEX_TOTALS, 1100), codexInfo(CODEX_TOTALS, 0)));
+  assert.deepEqual(contexts(session), { peakContext: 1100, lastContext: 1100 });
+});
+
+test('a compaction clears the last context until the next request', () => {
+  const claude = sessionOf(claudeRecord([complete('m1'), compactBoundary]));
+  assert.deepEqual(contexts(claude), { peakContext: 1150, lastContext: null });
+  // Codex writes an event with a last input of 0 after its compaction.
+  const codex = fixture({
+    'rollout.jsonl': jsonl([{ type: 'session_meta', payload: {} }, tokenCount(1100, 258000), { type: 'compacted', payload: {} }, tokenCount(0, 258000)]),
+  });
+  assert.deepEqual(contexts(sessionOf(join(codex, 'rollout.jsonl'))), { peakContext: 1100, lastContext: null });
+});
+
+// Reads printed figures back into the values the JSON holds.
+const printed = (text) => (text === 'unavailable' ? null : Number(text.replaceAll(',', '')));
+
+function printedTokens(text) {
+  const figures = /^input (\S+), cache read (\S+), cache write (\S+), output (\S+)$/.exec(text);
+  if (!figures) return printed(text);
+  const [input, cacheRead, cacheWrite, output] = figures.slice(1).map(printed);
+  return { input, cacheRead, cacheWrite, output };
+}
+
+test('the text report says unavailable exactly where the JSON holds null', () => {
+  const files = [
+    claudeRecord([complete('m1')], { a: [complete('s1')] }),
+    claudeRecord([withoutUsage('m1')]),
+    claudeRecord([withUsage('m1', { input_tokens: 100, output_tokens: 20 })]),
+    claudeRecord([complete('m1'), zeroFilled('m2')]),
+    claudeRecord([complete('m1')], { a: [withoutUsage('s1')], b: [{ type: 'user', message: { role: 'user', content: 'go' } }] }),
+    codexRecord(codexInfo({ input_tokens: 10, output_tokens: 2 }, undefined)),
+    codexRecord(null),
+  ];
+  const args = [...files, '--group', `none=${files[0]},${files[1]}`, '--group', `partial=${files[0]},${files[2]}`];
+  const json = measure(...args);
+  const { status, stdout: text } = runUsage(args);
+  assert.equal(status, 0);
+
+  for (const session of json.sessions) {
+    const block = text.slice(text.indexOf(session.file)).split('\n  cost ')[0];
+    const line = (label) => new RegExp(`^  ${label} +(.+)$`, 'm').exec(block)[1];
+    assert.equal(printed(line('requests')), session.requests);
+    assert.deepEqual(printedTokens(line('main tokens')), session.tokens);
+    assert.equal(printed(line('peak context').split(' ')[0]), session.peakContext);
+    assert.deepEqual(printedTokens(line('all tokens')), session.totalTokens);
+    for (const agent of session.subagents ?? []) {
+      const [, requests, peak, tokens] = new RegExp(`^    ${agent.id}  .*, requests (\\S+), peak context (\\S+), (.+)$`, 'm').exec(block);
+      assert.deepEqual([printed(requests), printed(peak), printedTokens(tokens)], [agent.requests, agent.peakContext, agent.tokens]);
+    }
+  }
+  for (const [label, pick] of [
+    ['input', (g) => g.totalTokens?.input ?? null],
+    ['cache read', (g) => g.totalTokens?.cacheRead ?? null],
+    ['cache write', (g) => g.totalTokens?.cacheWrite ?? null],
+    ['output', (g) => g.totalTokens?.output ?? null],
+    ['peak context max', (g) => g.peakContextMax],
+  ]) {
+    const row = new RegExp(`^${label} +(\\S+) +(\\S+)$`, 'm').exec(text);
+    assert.deepEqual(row.slice(1).map(printed), json.groups.map(pick));
+  }
+
+  // Agreement alone would also hold for two reports with the same wrong figure.
+  assert.match(text, /^  main tokens +input 100, cache read unavailable, cache write unavailable, output 20$/m);
+  assert.match(text, /^input +unavailable +300$/m);
 });
