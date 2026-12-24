@@ -100,8 +100,8 @@ For any scope that still needs approval, follow these steps.
    explicit decision. While waiting, stay within authorized preparation
    and independent work already covered.
 4. [Record the decision](#preparing-and-recording-one-decision) before
-   starting covered work. Check [readiness](#coverage-and-currentness)
-   separately.
+   starting covered work and always before you reply, even when that work starts
+   later. Check [readiness](#coverage-and-currentness) separately.
 
 A user who has reviewed an existing checked plan can authorize its
 implementation in the request itself. An explicit instruction to implement

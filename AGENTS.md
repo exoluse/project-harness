@@ -167,6 +167,13 @@ of the written plan that passed its completion checks.
 This includes compact fixes, product assets outside the checkout, tool runs
 for implementation and assigning implementation to subagents.
 
+Correcting a defect in work already reported finished or in use is new work,
+even when the user asks for the fix. Before any product edit, write the
+correction as a [short section of its area's plan](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change):
+state, approval, the cause with its path, the change and its check. An area
+without a plan gets one for it. Then show it to the user, ask for approval
+and wait.
+
 Reuse valid approval for the scope it covers. For uncovered work, present
 the checked plan and key decisions and wait for user approval. Once
 [prerequisites are ready](docs/APPROVALS.md#coverage-and-currentness),
@@ -175,6 +182,16 @@ implement and verify within that scope without asking again for each task.
 Do not copy or quote user prompts or replies into project documents or commit
 messages. Routine request-origin notes are not required under
 [decision recording](docs/APPROVALS.md#preparing-and-recording-one-decision).
+
+[Record in the project documents](docs/DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions)
+what the user decided or approved in conversation, before any work relies on it
+and always before you reply. Correct every line it overturns. Then test your
+reading of it. For each condition in it, such as a date limit, an amount or a
+state, record one case that just meets it and one that just misses it, with the
+result of each, as acceptance criteria. Show the user these cases in the same
+reply, ask whether the results are right and keep that question in the plan
+until they answer. The next agent has only the record and cannot notice a wrong
+reading.
 
 For an uncovered commitment, apply the
 [material-change criteria](docs/APPROVALS.md#material-changes). Prepare the
@@ -256,9 +273,7 @@ implementation and needs no plan approval.
 Track unresolved questions and findings through the
 [open-item lifecycle](docs/WORKFLOW.md#open-item-lifecycle); a label cannot
 remove a blocker. Trace material changes under the
-[change cycle](docs/DEVELOPMENT_METHOD.md#change-cycle-and-propagation). Move
-decisions made in conversation into the owning instructions before dependent
-work relies on them.
+[change cycle](docs/DEVELOPMENT_METHOD.md#change-cycle-and-propagation).
 
 ## Collaboration and Git
 
