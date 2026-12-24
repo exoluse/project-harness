@@ -53,7 +53,7 @@ The main model is selected through the client's model control, or `/model` in
 an interactive CLI session. Apply the shared capability-gap procedure when it
 is unsuitable; recommending a change does not perform one.
 
-Last checked: 2026-09-29 against the [Codex models](https://learn.chatgpt.com/docs/models)
+Last checked: 2026-12-24 against the [Codex models](https://learn.chatgpt.com/docs/models)
 documentation. Model switching was not exercised.
 
 The [Claude Code adapter](CLAUDE.md#model-tiers) records how reasoning effort
@@ -66,10 +66,11 @@ does not load project config for an untrusted project.
 A model in the client's model list can still be refused for the account.
 Confirm each roster model with a short `codex exec` run before listing it.
 
-Last checked: 2026-10-06 against the Codex
+Last checked: 2026-12-24 against the Codex
 [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
-With Codex CLI 0.155.0 on a ChatGPT account, a model in the local model list
-was refused with HTTP 400, and a short `codex exec` run accepted another.
+In an earlier trial with Codex CLI 0.155.0 on a ChatGPT account, a model in the
+local model list was refused with HTTP 400, and a short `codex exec` run
+accepted another.
 Explicit spawn models were exercised; project-scoped pinning was not.
 
 ## Context and subagents

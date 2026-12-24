@@ -35,6 +35,13 @@ import {
   writeState,
 } from './calm-core.mjs';
 
+// A rebuilt context starts its failure counts again. The main session and each
+// subagent compact on their own, so the others keep theirs.
+function clearFailures(state, scope) {
+  const failures = Object.entries(state.failures ?? {}).filter(([key]) => !key.startsWith(`${scope}|`));
+  return { ...state, failures: Object.fromEntries(failures) };
+}
+
 function context(event, text) {
   return { stdout: `${JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } })}\n` };
 }
@@ -58,8 +65,7 @@ export function handleHook({ input, tool = 'claude', config, env = process.env }
 
     case 'SessionStart': {
       if (input.source !== 'compact' && input.source !== 'clear') return { action: 'none' };
-      // The context was rebuilt: earlier failures no longer describe it.
-      writeState(session, {}, env);
+      writeState(session, clearFailures(readState(session, env), input.agent_id ?? 'main'), env);
       if (input.source !== 'compact' || !config.compaction.recoveryCheck) return { action: 'reset' };
       return { action: 'recovery-check', ...context(event, RECOVERY_CHECK) };
     }
@@ -160,7 +166,12 @@ async function main() {
   if (result.stdout) process.stdout.write(result.stdout);
   if (env.CALM_LOG) {
     const line = { time: new Date().toISOString(), tool: options.tool, event: input.hook_event_name, action: result.action, session: input.session_id };
-    appendFileSync(env.CALM_LOG, `${JSON.stringify(line)}\n`);
+    try {
+      appendFileSync(env.CALM_LOG, `${JSON.stringify(line)}\n`);
+    } catch (error) {
+      // The log is optional; a failed write must not report the hook as failed.
+      process.stderr.write(`calm: CALM_LOG was not written: ${error.message}\n`);
+    }
   }
   return 0;
 }

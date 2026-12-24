@@ -198,13 +198,14 @@ export function readSession(file) {
 }
 
 function expand(path) {
-  if (!existsSync(path)) return { missing: path };
+  if (!existsSync(path)) return { problem: `missing: ${path}`, files: [] };
   if (!statSync(path).isDirectory()) return { files: [path] };
   const files = readdirSync(path)
     .filter((name) => name.endsWith('.jsonl'))
     .map((name) => join(path, name))
     .sort();
-  return { files };
+  if (files.length) return { files };
+  return { problem: `no session record in this folder; subfolders are not read: ${path}`, files };
 }
 
 // A group figure covers every session in the group or is unavailable; a
@@ -297,8 +298,9 @@ function parseArgs(argv) {
     } else if (argv[i] === '--group') {
       const spec = argv[++i] ?? '';
       const split = spec.indexOf('=');
-      if (split < 1) throw new Error('--group needs <name>=<path>[,<path>...]');
-      options.groups.push({ name: spec.slice(0, split), paths: spec.slice(split + 1).split(',').filter(Boolean) });
+      const paths = spec.slice(split + 1).split(',').filter(Boolean);
+      if (split < 1 || !paths.length) throw new Error('--group needs <name>=<path>[,<path>...]');
+      options.groups.push({ name: spec.slice(0, split), paths });
     } else {
       options.paths.push(argv[i]);
     }
@@ -310,11 +312,8 @@ function parseArgs(argv) {
 function collect(paths, problems) {
   const sessions = [];
   for (const path of paths) {
-    const { missing, files } = expand(path);
-    if (missing) {
-      problems.push(`missing: ${missing}`);
-      continue;
-    }
+    const { problem, files } = expand(path);
+    if (problem) problems.push(problem);
     for (const file of files) {
       const session = readSession(file);
       if (!session.tool) problems.push(`no recognized session record: ${file}`);

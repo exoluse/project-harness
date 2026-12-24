@@ -8,9 +8,10 @@
 //   path       Files or directories to scan (default: current directory).
 //   --max-age  Warn when a "Last checked: YYYY-MM-DD" date is older (default 90).
 //   --allow-bare-ids is accepted and ignored, so that older commands keep working.
-// Exit code: 1 when a link or anchor does not resolve, a link's path differs in
-// letter case from the name on disk, or two scanned files own the same ID,
-// otherwise 0. Warnings never change the exit code.
+// Exit code: 1 when a link or anchor does not resolve, a link's path holds a
+// backslash or differs in letter case from the name on disk, or two scanned
+// files own the same ID; 2 when the scan itself fails; otherwise 0. Warnings
+// never change the exit code.
 // Tests: node --test tools/check-docs.test.mjs
 //
 // ID checks read the ID from the filename, so files with other names, such as
@@ -18,7 +19,7 @@
 // of a project's format table, allocation record or retired IDs, and they do
 // not judge how a file is named.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import {
   basename,
   dirname,
@@ -36,6 +37,10 @@ const LINK = /!?\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|[^()\s]+(?:\([^()]*\)
 // Link reference definitions; a footnote definition (`[^1]: text`) is not one.
 const REFERENCE = /^ {0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)/gm;
 const HEADING = /^ {0,3}#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*$/;
+// A fence may follow quote marks and list markers, at any depth.
+const FENCE = /^((?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t])))*[ \t]*)(`{3,}|~{3,})(.*)$/;
+// Inline code may wrap within its paragraph or list item, not into another block.
+const CODE_SPAN = /(?<!`)(`+)(?!`)(?:[^\n]|\n(?![ \t]*(?:\n|$|#|\||>|[-*+][ \t]|\d{1,9}[.)][ \t])))*?(?<!`)\1(?!`)/g;
 const EXPLICIT_ID = /<[a-zA-Z][^>]*\s(?:id|name)\s*=\s*["']([^"']+)["']/g;
 const LAST_CHECKED = /Last checked:\s*(\d{4})-(\d{2})-(\d{2})/g;
 // Uppercase/digit segments ending in a serial: REQ-001, TASK-API-001, OD-012-01.
@@ -62,45 +67,83 @@ function parseArgs(argv) {
   return options;
 }
 
-function collectMarkdown(path, found) {
-  const stats = statSync(path);
+function collectMarkdown(path, found, parents = []) {
+  let stats;
+  try {
+    stats = statSync(path);
+  } catch (error) {
+    // A link whose target is gone, or that leads to itself, holds nothing to scan.
+    if (error.code === 'ENOENT' || error.code === 'ELOOP') return;
+    throw error;
+  }
   if (stats.isFile()) {
     if (extname(path).toLowerCase() === '.md') found.add(resolve(path));
     return;
   }
-  for (const entry of readdirSync(path, { withFileTypes: true })) {
-    if (entry.isDirectory() && SKIP_DIRS.has(entry.name)) continue;
-    collectMarkdown(join(path, entry.name), found);
+  const real = realpathSync(path);
+  if (parents.includes(real)) return; // A link back to a folder being scanned.
+  for (const name of readdirSync(path)) {
+    if (!SKIP_DIRS.has(name)) collectMarkdown(join(path, name), found, [...parents, real]);
   }
+}
+
+// Columns that spaces, tabs and markers take up at the start of a line.
+function columns(text) {
+  let width = 0;
+  for (const character of text) width += character === '\t' ? 4 - (width % 4) : 1;
+  return width;
+}
+
+// Whether a line is still in the quote or list item that holds a fence opened
+// after `prefix`. A fence on its own line may sit up to three columns deeper
+// than the item's text, so only a line further left than that is outside.
+function staysInside(prefix, line) {
+  const quotes = prefix.split('>').length - 1;
+  const text = line.replace(new RegExp(`^(?:[ \\t]*>){${quotes}}`), '');
+  if (quotes > 0 && text === line) return false;
+  if (text.trim() === '') return true;
+  const own = prefix.slice(prefix.lastIndexOf('>') + 1);
+  return columns(text.match(/^[ \t]*/)[0]) >= columns(own) - (/\S/.test(own) ? 0 : 3);
+}
+
+// Tells for each line whether it belongs to a fenced block, fence lines
+// included, and gives the index of a fence that never closes, or -1.
+function findFences(lines) {
+  const fenced = [];
+  let open = null;
+  for (const [index, line] of lines.entries()) {
+    const [, prefix, marker, info] = line.match(FENCE) ?? [];
+    if (open && !staysInside(open.prefix, line)) open = null;
+    fenced[index] = open !== null;
+    if (open) {
+      // The closing line holds only the fence, no deeper than the block's own.
+      const bare = marker?.startsWith(open.marker) && /^[ \t>]*$/.test(prefix) && info.trim() === '';
+      if (bare && prefix.length <= open.prefix.length + 3) open = null;
+    } else if (marker && !(marker[0] === '`' && info.includes('`'))) {
+      open = { marker, prefix, index };
+      fenced[index] = true;
+    }
+  }
+  return { fenced, unclosed: open ? open.index : -1 };
 }
 
 // Blank out fenced blocks and inline code so that examples are not checked,
 // keeping every newline and offset so reported line numbers stay accurate.
 function blankCode(text) {
   const lines = text.split('\n');
-  let fence = null;
-  for (let i = 0; i < lines.length; i += 1) {
-    const marker = lines[i].match(/^ {0,3}(`{3,}|~{3,})/);
-    if (fence) {
-      const closes = marker && marker[1][0] === fence[0] && marker[1].length >= fence.length;
-      lines[i] = ' '.repeat(lines[i].length);
-      if (closes) fence = null;
-    } else if (marker) {
-      fence = marker[1];
-      lines[i] = ' '.repeat(lines[i].length);
-    }
-  }
+  const { fenced } = findFences(lines);
   return lines
+    .map((line, index) => (fenced[index] ? ' '.repeat(line.length) : line))
     .join('\n')
-    .replace(/(`+)(?!`)[^\n]*?[^`\n]\1(?!`)/g, (span) => ' '.repeat(span.length));
+    .replace(CODE_SPAN, (span) => span.replace(/[^\n]/g, ' '));
 }
 
 // GitHub heading anchors: lowercase, drop punctuation, spaces to hyphens and a
-// numeric suffix for repeated headings.
+// numeric suffix for repeated headings. Inside code, `<name>` is text, not a tag.
 function slugify(heading, seen) {
   const plain = heading
     .replace(/!?\[((?:[^\[\]]|\[[^\]]*\])*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
+    .replace(/(`+)(.*?)\1|<[^>]+>/g, (all, ticks, code) => code ?? '')
     .replace(/[`*]/g, '');
   const base = plain
     .trim()
@@ -114,21 +157,13 @@ function slugify(heading, seen) {
 
 // Heading text and 1-based line of every heading outside fenced blocks.
 function headingsOf(raw) {
+  const lines = raw.split('\n');
+  const { fenced } = findFences(lines);
   const headings = [];
-  let fence = null;
-  raw.split('\n').forEach((line, index) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
-    if (fence) {
-      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = null;
-      return;
-    }
-    if (marker) {
-      fence = marker[1];
-      return;
-    }
-    const heading = line.match(HEADING);
+  for (const [index, line] of lines.entries()) {
+    const heading = fenced[index] ? null : line.match(HEADING);
     if (heading) headings.push([heading[1], index + 1]);
-  });
+  }
   return headings;
 }
 
@@ -207,7 +242,11 @@ function checkFile(file, cache, options, report) {
   const text = blankCode(raw);
   const linked = new Set();
   const targets = [];
-  for (const match of text.matchAll(LINK)) targets.push([match[2], match.index]);
+  for (const match of text.matchAll(LINK)) {
+    targets.push([match[2], match.index]);
+    // The text of a link may hold an image with its own target.
+    for (const inner of match[1].matchAll(LINK)) targets.push([inner[2], match.index]);
+  }
   for (const match of text.matchAll(REFERENCE)) targets.push([match[1], match.index]);
 
   for (const [rawTarget, index] of targets) {
@@ -218,6 +257,11 @@ function checkFile(file, cache, options, report) {
     const anchor = hash === -1 ? '' : decode(target.slice(hash + 1));
     const destination = pathPart === '' ? file : resolve(dirname(file), pathPart);
 
+    // Windows resolves a backslash; GitHub and other systems do not.
+    if (pathPart.includes('\\')) {
+      report.errors.push([file, lineAt(text, index), `backslash in link path: ${target}`]);
+      continue;
+    }
     if (!existsSync(destination)) {
       report.errors.push([file, lineAt(text, index), `missing target: ${target}`]);
       continue;
@@ -240,6 +284,11 @@ function checkFile(file, cache, options, report) {
     if (!anchors.has(anchor) && !anchors.has(anchor.toLowerCase())) {
       report.errors.push([file, lineAt(text, index), `missing anchor: ${target}`]);
     }
+  }
+
+  const { unclosed } = findFences(raw.split('\n'));
+  if (unclosed !== -1) {
+    report.warnings.push([file, unclosed + 1, 'code fence never closes: nothing after it was checked']);
   }
 
   for (const match of text.matchAll(LAST_CHECKED)) {

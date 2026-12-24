@@ -175,6 +175,8 @@ Scope scans where earlier records retain copies with the same legacy ID.
 
 The checker reports link paths whose letter case differs from disk names.
 GitHub matches paths case-sensitively even when a local filesystem does not.
+It also reports a backslash in a link path, which only Windows resolves. A code
+fence that never closes gives a warning, because nothing after it is checked.
 Compare new link targets with tracked names, such as `git ls-files`.
 A fragment matches an anchor as written or lowercased.
 Hosts differ on HTML anchor case; lowercase anchors and links avoid that difference.

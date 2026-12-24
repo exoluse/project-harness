@@ -148,10 +148,14 @@ The boundary comes from controls the agent cannot change:
   override.
 
 Confirm that the hosting plan actually provides the control before relying on
-it. On 2026-09-18 GitHub's free plan refused both rulesets and branch
-protection for a private repository. Where no such control is available, report
-that limit instead of presenting tool settings as the boundary. Tool settings
-and recoverable history then reduce the risk without replacing the control.
+it. For a private repository, GitHub's free plan offers neither rulesets nor
+branch protection. Where no such control is available, report that limit
+instead of presenting tool settings as the boundary. Tool settings and
+recoverable history then reduce the risk without replacing the control.
+
+Last checked: 2026-12-24 against GitHub's documentation of
+[rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+and [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
 Derive the entries from the project's actual paths and commands:
 
@@ -174,7 +178,7 @@ Derive the entries from the project's actual paths and commands:
 The snippets below show shape only; tool syntax changes, so confirm the current
 documentation before adopting them.
 
-Last checked: 2026-10-03 against the
+Last checked: 2026-12-24 against the
 [Claude Code permissions](https://code.claude.com/docs/en/permissions),
 [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
 and [Codex rules](https://learn.chatgpt.com/docs/agent-configuration/rules.md)

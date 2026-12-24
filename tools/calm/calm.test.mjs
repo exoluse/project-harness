@@ -309,6 +309,34 @@ test('hooks of one session running at once all succeed and leave no temporary fi
   assert.equal(recovery.at(-1).code, 0);
 });
 
+test('a compaction clears only the failure counts of the agent it happened to', () => {
+  const dir = fixture();
+  const stateDir = join(dir, 'state');
+  const run = (input) => runHook({ session_id: 's1', ...input }, { cwd: dir, stateDir });
+  const fail = (agent) => run({ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', error: 'Exit code 1: boom', ...agent });
+  const compact = (agent) => run({ hook_event_name: 'SessionStart', source: 'compact', ...agent });
+  const sub = { agent_id: 'a1', agent_type: 'general-purpose' };
+  for (const agent of [{}, sub, {}, sub]) assert.equal(fail(agent).stdout, '');
+  assert.match(compact(sub).context, /just compacted/);
+  assert.match(fail({}).context, /same error has now occurred 3 times/);
+  assert.equal(fail(sub).stdout, '');
+  assert.equal(fail(sub).stdout, '');
+  compact({});
+  assert.match(fail(sub).context, /same error has now occurred 3 times/);
+  assert.equal(fail({}).stdout, '');
+});
+
+test('a log that cannot be written does not fail the hook', () => {
+  const dir = fixture();
+  const result = runHook(
+    { hook_event_name: 'SessionStart', session_id: 's1', source: 'compact' },
+    { cwd: dir, extraEnv: { CALM_LOG: join(dir, 'absent', 'events.jsonl') } },
+  );
+  assert.equal(result.status, 0);
+  assert.match(result.context, /just compacted/);
+  assert.match(result.stderr, /CALM_LOG was not written/);
+});
+
 test('an invalid configuration stops the hook with an error and no output', () => {
   const dir = fixture({ 'calm.config.json': { failures: { repeatLimit: 'three' } } });
   const result = runHook({ hook_event_name: 'SubagentStart', session_id: 's1' }, { cwd: dir });
@@ -427,6 +455,19 @@ test('a figure missing from a record or a group member stays unavailable', () =>
   assert.equal(report.groups[0].sessions, 2);
   assert.equal(report.groups[0].totalTokens, null);
   assert.equal(report.groups[0].peakContextMax, null);
+});
+
+test('a folder without a session record and a group without a path fail the report', () => {
+  const dir = fixture({ '2026/12/24/rollout-1.jsonl': jsonl([{ type: 'session_meta', payload: {} }]) });
+  for (const args of [[dir], ['--json', dir], ['--group', `g=${dir}`]]) {
+    const result = runUsage(args);
+    assert.equal(result.status, 1);
+    assert.match(`${result.stdout}${result.stderr}`, /no session record in this folder; subfolders are not read/);
+  }
+  const empty = runUsage(['--group', 'g=']);
+  assert.equal(empty.status, 1);
+  assert.match(empty.stderr, /--group needs <name>=<path>/);
+  assert.equal(empty.stdout, '');
 });
 
 test('a missing path or an unrecognized file fails the report', () => {

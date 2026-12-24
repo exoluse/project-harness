@@ -62,13 +62,20 @@ times. This small trial did not establish a general effect.
 To pin a project's main session under its
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
 the project's `.claude/settings.json`. The `--model` flag and the
-`ANTHROPIC_MODEL` variable take precedence over it. An
-`availableModels` allowlist applies only in managed settings; elsewhere the
-roster sets the limit.
+`ANTHROPIC_MODEL` variable take precedence over it.
 
-Last checked: 2026-10-06 against the Claude Code
-[model configuration](https://code.claude.com/docs/en/model-config) documentation.
-Documentation reviewed; pinning was not exercised.
+To hold selections to the roster, list its models there in `availableModels`
+and set `enforceAvailableModels` to `true`. Without the second key, starting on
+an unlisted model runs the default model, listed or not. User and local settings
+can still add models; only managed settings prevent that. Where an organization
+deploys managed settings, the second key is read only from them.
+
+Last checked: 2026-12-24 against the Claude Code
+[model configuration](https://code.claude.com/docs/en/model-config) and
+[settings](https://code.claude.com/docs/en/settings-reference#availablemodels)
+documentation. In headless runs of v2.1.267 and v2.1.357, a list of Haiku only
+with both keys ran Haiku when `sonnet` was requested. With `availableModels`
+alone, both versions ran Opus, the default. Pinning was not exercised by itself.
 
 ## Context and subagents
 
@@ -145,6 +152,14 @@ Last checked: 2026-12-18 against
 and [InstructionsLoaded](https://code.claude.com/docs/en/hooks#instructionsloaded).
 On Windows with v2.1.267, a headless `-p "/context"` run went to the model
 instead of listing memory files.
+
+Create a disposable trial project outside a session's scratchpad folder.
+Newer versions load no `CLAUDE.md` from there, so the trial would run without
+the policy.
+
+Last checked: 2026-12-24 by observation in headless sessions on Windows.
+v2.1.357 skipped the project `CLAUDE.md` in a scratchpad, and its debug log gave
+that location as the reason. v2.1.267 loaded it.
 
 ### Optional skills
 

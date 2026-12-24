@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -96,6 +96,119 @@ test('links inside code are not checked', () => {
   });
   const { status } = check(directory, '.');
   assert.equal(status, 0);
+});
+
+test('a fence on a list marker hides only its own block', () => {
+  const directory = fixture({
+    'index.md':
+      '# Setup\n\n1. ```sh\n   [x](code.md)\n   ```\n2. Open it.\n\n[gone](missing.md)\n\n' +
+      '> ```text\n> [y](code.md)\n> ```\n\n## Usage\n\n[ok](#usage)\n',
+  });
+  const { status, out } = check(directory, '.');
+  assert.equal(status, 1);
+  assert.match(out, /index\.md:8: missing target: missing\.md/);
+  assert.match(out, /1 errors, 0 warnings/);
+});
+
+test('a fence indented in a nested list is code, whatever its depth', () => {
+  const directory = fixture({
+    'index.md': '# List\n\n- item\n  - nested:\n\n    ```js\n    handlers[name](event);\n    ```\n\n[gone](missing.md)\n',
+  });
+  const { out } = check(directory, '.');
+  assert.match(out, /index\.md:10: missing target: missing\.md/);
+  assert.match(out, /1 errors, 0 warnings/);
+});
+
+test('only a bare fence line at the depth of the block closes it', () => {
+  const directory = fixture({
+    'info.md': '# Info\n\n```text\n```js\n[x](code.md)\n```\n\n[gone](missing-1.md)\n',
+    'deep.md': '# Deep\n\n```md\n1. Step\n\n    ```sh\n    npm ci\n    ```\n\n[x](code.md)\n```\n\n[gone](missing-2.md)\n',
+  });
+  const { out } = check(directory, '.');
+  assert.match(out, /info\.md:8: missing target: missing-1\.md/);
+  assert.match(out, /deep\.md:13: missing target: missing-2\.md/);
+  assert.match(out, /2 errors, 0 warnings/);
+});
+
+test('three backticks around inline code open no fence', () => {
+  const directory = fixture({ 'index.md': '# Install\n\n```npm install```\n\n[gone](missing.md)\n' });
+  const { out } = check(directory, '.');
+  assert.match(out, /index\.md:5: missing target: missing\.md/);
+  assert.match(out, /1 errors, 0 warnings/);
+});
+
+test('a fence that never closes warns that the rest is unchecked', () => {
+  const directory = fixture({ 'index.md': '# Open\n\n```sh\nnpm ci\n\n[x](missing.md)\n' });
+  const { status, out } = check(directory, '.');
+  assert.equal(status, 0);
+  assert.match(out, /warning index\.md:3: code fence never closes: nothing after it was checked/);
+});
+
+test('an unclosed fence ends with the list item or quote that holds it', () => {
+  const rest = '\nThen read [the guide](missing.md).\n\n```js\n[x](code.md)\n```\n';
+  const directory = fixture({
+    'list.md': `# List\n\n- \`\`\`sh\n  npm ci\n\n  npm test\n${rest}`,
+    'quote.md': `# Quote\n\n> \`\`\`sh\n> npm ci\n${rest}`,
+    'deep.md': `# Deep\n\n- a\n  - b\n\n    \`\`\`sh\n    npm ci\n${rest}`,
+    'tab.md': '# Tab\n\n-\t```sh\n\t[x](code.md)\n\t```\n\n[gone](missing.md)\n',
+  });
+  const { out } = check(directory, '.');
+  assert.match(out, /list\.md:8: missing target: missing\.md/);
+  assert.match(out, /quote\.md:6: missing target: missing\.md/);
+  assert.match(out, /deep\.md:9: missing target: missing\.md/);
+  assert.match(out, /tab\.md:7: missing target: missing\.md/);
+  assert.match(out, /4 errors, 0 warnings/);
+});
+
+test('inline code may wrap within a paragraph but not into the next block', () => {
+  const directory = fixture({
+    'wrap.md': '# Wrap\n\nRun `node x.mjs\n--strict` as in [the guide](missing-1.md), then `npm test`.\n',
+    'items.md': '# Items\n\n- a stray ` mark\n- see [the guide](missing-2.md) and `npm test`\n',
+  });
+  const { out } = check(directory, '.');
+  assert.match(out, /wrap\.md:4: missing target: missing-1\.md/);
+  assert.match(out, /items\.md:4: missing target: missing-2\.md/);
+  assert.match(out, /2 errors/);
+});
+
+test('a backslash in a link path fails on every system', () => {
+  const directory = fixture({ 'index.md': '# Index\n\n[guide](docs\\guide.md)\n', 'docs/guide.md': '# Guide\n' });
+  const { status, out } = check(directory, '.');
+  assert.equal(status, 1);
+  assert.match(out, /index\.md:3: backslash in link path: docs\\guide\.md/);
+});
+
+test('the image inside a linked image is checked', () => {
+  const directory = fixture({ 'index.md': '# Index\n\n[![shot](missing.png)](index.md)\n' });
+  const { status, out } = check(directory, '.');
+  assert.equal(status, 1);
+  assert.match(out, /index\.md:3: missing target: missing\.png/);
+});
+
+test('angle brackets inside code stay in a heading anchor', () => {
+  const directory = fixture({
+    'index.md':
+      '# T\n\n[a](#--max-age-days) [b](#get-usersid) [c](#get-users) [d](#plain)\n\n' +
+      '## `--max-age <days>`\n\n## GET `/users/<id>`\n\n## <a id="p"></a>Plain\n',
+  });
+  const { out } = check(directory, '.');
+  assert.match(out, /missing anchor: #get-users\n/);
+  assert.match(out, /1 errors/);
+});
+
+test('a linked folder is scanned, and a dangling or circular link stops nothing', () => {
+  const directory = fixture({ 'index.md': '# Index\n', 'docs/page.md': '# Page\n\n[gone](missing-1.md)\n' });
+  const outside = fixture({ 'shared.md': '# Shared\n\n[gone](missing-2.md)\n' });
+  // Junctions need no privilege on Windows; other systems ignore the type.
+  symlinkSync(join(directory, 'deleted'), join(directory, 'dangling'), 'junction');
+  symlinkSync(directory, join(directory, 'docs', 'loop'), 'junction');
+  symlinkSync(outside, join(directory, 'linked'), 'junction');
+  symlinkSync(outside, join(directory, 'node_modules'), 'junction');
+  const { status, out } = check(directory, '.');
+  assert.equal(status, 1);
+  assert.match(out, /docs\/page\.md:3: missing target: missing-1\.md/);
+  assert.match(out, /linked\/shared\.md:3: missing target: missing-2\.md/);
+  assert.match(out, /checked 3 Markdown files: 2 errors, 0 warnings/);
 });
 
 test('a link whose letter case differs from the file fails', () => {
