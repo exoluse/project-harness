@@ -126,11 +126,21 @@ covers under [what the task declares](DATA_MODEL.md#what-the-task-declares).
 The reverse also holds. Moving a task from a plan section into its own file,
 merging plans, moving sections or reordering work changes no approved scope
 and needs no new approval. Neither does a task split out of approved scope,
-or a supporting step found while doing it. Fixing an ordinary defect in work
-that an approval still covers stays inside it, also when a
-[withdrawn pass](WORKFLOW.md#pass-withdrawal) reopens a finished task against
-unchanged criteria. A correction requested separately, after that work is
-finished, is new work with its own plan and approval.
+or a supporting step found while doing it.
+
+Fixing an ordinary defect stays inside the approval until all the work it
+covers is reported finished. Until then this also holds when a
+[withdrawn pass](WORKFLOW.md#pass-withdrawal) reopens one of its tasks against
+unchanged criteria.
+
+After that report, a correction is new work, whoever finds the defect. Before
+any product edit:
+
+1. [Withdraw any pass](WORKFLOW.md#pass-withdrawal) that the defect overturns.
+2. Write the correction's plan in the area's plan document, as a
+   [work note](DATA_MODEL.md#minimum-documentation-for-a-small-change) where the
+   correction is compact.
+3. Ask the user to approve it.
 
 ## Material changes
 

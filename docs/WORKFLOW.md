@@ -441,8 +441,9 @@ them, IMPLEMENTED while one has not run and DONE once all pass.
 
 The checked version and the result of a passed check go in the commit message,
 or in the handoff notes at the [position](DATA_MODEL.md#resumption-state)
-while the work is uncommitted. A check with no stated standing is planned,
-never passed. A mark alone is not evidence. When the subject of a passed
+while the work is uncommitted. A check with no stated standing takes it from
+the state of the task that declares it. Without one it is planned, never
+passed. A mark alone is not evidence. When the subject of a passed
 check changes, set its mark back to planned until the check runs again, under
 [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification). The mark
 is current state, not history: it carries no date, result or run log.
@@ -652,6 +653,8 @@ acceptance did not hold.
   rested on it, do so under
   [cancellation and resumption](APPROVALS.md#cancellation-withdrawal-and-resumption).
 - Record what would restore it: which check, at what scope, by whom.
+- Where the fix is [new work](APPROVALS.md#implementation-plan-approval), the
+  reopened task is BLOCKED on it. It returns to DONE once that check passes.
 
 Dependent work waits behind that condition, and the condition is a real blocker
 rather than a preference. Unaffected evidence keeps its standing under

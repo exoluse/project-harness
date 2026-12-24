@@ -302,7 +302,9 @@ Write a new task into this document before you reply. A plan that is only in
 the reply does not count. Each new task has these parts.
 
 - State: PLANNED until work starts.
-- May write: the paths this task may change.
+- May write: the paths this task may change, then these sentences. "You may
+  also change another path the approved result needs, unless another task owns
+  it or this plan rules it out. Add it here first."
 - Conditions: this table, with one row for every section of the area's
   requirements, including those already met. Sections this change cannot
   affect may share one last row that names them.
@@ -311,21 +313,26 @@ the reply does not count. Each new task has these parts.
   |---|---|---|---|
 
   Write each check as the result the requirement names, such as what a person
-  receives, not as the mechanism behind it. Run it through all the actual code
-  in that row. Only what lies outside this repository may be a stand-in. When
-  a requirement covers every item, use at least as many items as real use has,
-  and name the number. To rely on an existing test, quote the line that asserts
-  the result. If the area has a verification document, define the checks there
-  and link them here.
+  receives, not as the mechanism behind it. Define the checks in the area's
+  verification document and link them here. If there is none, create it and
+  link it from the overview, unless this task is a small correction of behavior
+  already stated. In that case, keep its checks here. Run each check through
+  all the actual code in that row. A stand-in may replace only what lies
+  outside this repository, or code that another unfinished task will write. For
+  such code, name the later check that runs the real one. When a requirement
+  covers every item, use at least as many items as real use has, and name the
+  number. To rely on an existing test, quote the line that asserts the result.
 - Steps: the work in order.
 - Approval: pending, or the decision and the revision reviewed.
-- Stop: copy this sentence. "If a check cannot pass within these paths, do this
-  without asking, before you report: change this task's State line to BLOCKED,
-  and write under it what is missing and what would let the task continue. Then
-  tell the user the cause."
-- Report: copy these sentences. "End with one message to the user, in their
-  language: what changed and the result of each check. Stage or commit only if
-  they asked for it."
+- Stop: copy these sentences. "If the changes are made but a check cannot run
+  yet, change this task's State line to IMPLEMENTED and name what the check
+  waits for. If a check cannot pass within these paths, do this without asking,
+  before you report: change this task's State line to BLOCKED, and write under
+  it what is missing and what would let the task continue. Then tell the user
+  the cause."
+- Report: copy these sentences. "Add any other path you changed to May write.
+  End with one message to the user, in their language: what changed and the
+  result of each check. Stage or commit only if they asked for it."
 ```
 
 Copy the form as it stands. A task may name or order its parts differently, as
@@ -333,7 +340,8 @@ long as each one is there. The form covers part of
 [what the task declares](#what-the-task-declares) and replaces none of it. A
 [compact correction](#minimum-documentation-for-a-small-change) lists only the
 requirements it restores or could break. Existing tasks need no conversion.
-Add the form to an existing plan the next time that plan gets a new task.
+Add the form to an existing plan, or replace an older copy of it, the next time
+that plan gets a new task.
 
 ### Starting or resuming from the task
 
