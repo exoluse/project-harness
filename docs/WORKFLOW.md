@@ -566,7 +566,16 @@ conditions comparable across levels.
 For an existing path, compare against the version before the change. Reuse
 its measurements taken with the same profile and environment, or run it under
 those conditions. A metric that worsens beyond the variation between baseline
-runs fails the test.
+runs fails the test, except for the cost of work the approved change requires.
+That exception holds only when the report shows all of these:
+
+- the approved requirement or design that needs the added work, such as one
+  more write per failed sign-in;
+- the [expected change in cost](DEVELOPMENT_METHOD.md#choosing-the-implementation-path),
+  stated before the run;
+- an increase that matches that expectation at every level.
+
+Any increase beyond the expected one fails the test.
 
 Skip the comparison only when the prior version cannot run under those
 conditions, for example because a dependency it needs has been withdrawn or

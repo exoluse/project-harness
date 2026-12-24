@@ -473,10 +473,17 @@ only from managed settings, so that subagent gets no result contract from
 project settings. Codex's `compact_prompt` replaces its whole compaction
 prompt, so no preservation text is added there.
 
-The failure check keeps two counts: one per action, such as the command or
-file, and one per error text, ignoring digits and spacing. An abort, such as a
-timeout, is counted apart from an error the tool reported. Either count
-reaching `repeatLimit` gives the advice. Hooks that run at the same time can
+The failure check keeps two counts. Either one reaching `repeatLimit` gives
+its own advice.
+
+- **Same error.** Counts one error text, ignoring digits, letter case and
+  spacing. The advice is to stop repeating the approach. An abort, such as a
+  timeout, is counted apart from an error the tool reported.
+- **Same action.** Counts one command, file or URL, or otherwise the whole tool
+  input. Its errors may differ, as in a fix-and-rerun cycle. The advice is to
+  check for progress and carry on where there is some.
+
+Neither count resets when a call succeeds. Hooks that run at the same time can
 lose an update to the shared state, so failures in parallel calls may be
 undercounted.
 

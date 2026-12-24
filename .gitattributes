@@ -1,0 +1,6 @@
+# Text files stay LF in every checkout and in `git archive` exports, as
+# .editorconfig states. Without this, core.autocrlf on Windows rewrites them.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.webp binary

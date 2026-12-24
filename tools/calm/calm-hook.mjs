@@ -30,7 +30,8 @@ import {
   loadConfig,
   readState,
   removeState,
-  repeatedFailureAdvice,
+  repeatedActionAdvice,
+  repeatedErrorAdvice,
   writeState,
 } from './calm-core.mjs';
 
@@ -82,16 +83,23 @@ function failureCheck({ input, config, env, event }) {
   const state = readState(input.session_id, env);
   const failures = { ...state.failures };
   const scope = input.agent_id ?? 'main';
-  let repeated = 0;
+  let sameAction = 0;
+  let sameError = 0;
   for (const signature of failureSignatures(input.tool_name, input.tool_input, input.error, input.is_interrupt === true)) {
     const key = `${scope}|${signature}`;
     failures[key] = (failures[key] ?? 0) + 1;
-    if (failures[key] % limit === 0) repeated = Math.max(repeated, failures[key]);
+    if (failures[key] % limit !== 0) continue;
+    if (signature.startsWith('action|')) sameAction = failures[key];
+    else sameError = failures[key];
   }
   writeState(input.session_id, { ...state, failures }, env);
-  if (!repeated) return { action: 'none' };
+  if (!sameAction && !sameError) return { action: 'none' };
   const sample = String(input.error ?? '').replace(/\s+/g, ' ').trim().slice(0, 160);
-  return { action: 'repeated-failure', ...context(event, repeatedFailureAdvice(input.tool_name, repeated, sample)) };
+  // A repeated error is the stronger signal, so it wins when both counts are due.
+  const advice = sameError
+    ? repeatedErrorAdvice(input.tool_name, sameError, sample)
+    : repeatedActionAdvice(input.tool_name, sameAction, sample);
+  return { action: 'repeated-failure', ...context(event, advice) };
 }
 
 function parseArgs(argv) {

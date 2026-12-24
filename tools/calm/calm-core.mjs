@@ -8,6 +8,7 @@
 // not recognize, and report a figure they cannot find as unavailable instead
 // of estimating it.
 
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -155,29 +156,44 @@ summary, re-read the resumption state and the current work item's owning records
 summary's requirements, completion criteria, decisions and task state match them. Restore anything \
 missing or contradicted from those records, the code or the commit history; do not continue from a guess.`;
 
-export function repeatedFailureAdvice(toolName, count, sample) {
-  return `${PREFIX} the same failure has now occurred ${count} times in this context (${toolName}: \
+// The same error text came back, whichever action produced it.
+export function repeatedErrorAdvice(toolName, count, sample) {
+  return `${PREFIX} the same error has now occurred ${count} times in this context (${toolName}: \
 ${sample}). Stop repeating the approach. Diagnose the cause from evidence or try a materially \
 different approach. If this context keeps failing, checkpoint and continue in a fresh agent whose \
 brief lists the failed approaches.`;
 }
 
-const normalize = (value) => {
-  const text = typeof value === 'string' ? value : JSON.stringify(value ?? '');
-  return text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 200);
-};
+// The same action failed again. Its errors can differ and it may have succeeded
+// in between, as in an ordinary fix-and-rerun cycle, so this asks for a
+// progress check instead of claiming a repeated failure.
+export function repeatedActionAdvice(toolName, count, sample) {
+  return `${PREFIX} the same action has now failed ${count} times in this context (${toolName}; latest \
+error: ${sample}). The errors may differ, and successes in between are not counted. If each run \
+fixes one problem and reveals the next, carry on. If there is no progress, stop repeating the \
+approach: diagnose the cause from evidence or try a materially different one.`;
+}
 
-// Two keys for one failure, ignoring digits and spacing so that a rerun that
-// differs only in timings, counters or line numbers counts as the same:
-// the same action failing again, and the same error from different actions.
+const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 32);
+const asText = (value) => (typeof value === 'string' ? value : JSON.stringify(value ?? ''));
+const collapse = (text) => text.replace(/\s+/g, ' ').trim();
+
+// Two keys for one failure: the same action failing again, and the same error
+// from any action. Each covers the full text, so a long shared prefix does not
+// merge different failures. The error key ignores digits, letter case and
+// spacing, so that a rerun that differs only in timings, counters or line
+// numbers counts as the same error. The action key ignores spacing only:
+// `case1` and `case2` are different actions.
 // Claude Code marks an abort, as opposed to an error the tool reported, with
 // is_interrupt and advises keying on it, so aborts and errors are kept apart.
 export function failureSignatures(toolName, toolInput, error, aborted = false) {
   const tool = toolName ?? 'tool';
-  const keys = [`${aborted ? 'abort' : 'error'}|${tool}|${normalize(error)}`];
+  const errorText = collapse(asText(error)).toLowerCase().replace(/\d+/g, '#');
+  const keys = [`${aborted ? 'abort' : 'error'}|${tool}|${digest(errorText)}`];
   if (toolInput && typeof toolInput === 'object') {
-    const action = toolInput.command ?? toolInput.file_path ?? toolInput.path ?? toolInput.pattern ?? toolInput.url ?? toolInput;
-    keys.unshift(`action|${tool}|${normalize(action)}`);
+    // A search is identified by its whole input, not by its path alone.
+    const action = toolInput.command ?? toolInput.file_path ?? toolInput.url ?? toolInput;
+    keys.unshift(`action|${tool}|${digest(collapse(asText(action)))}`);
   }
   return keys;
 }

@@ -148,13 +148,30 @@ test('a configuration file saved with a byte order mark still loads', () => {
   assert.equal(config.failures.repeatLimit, 5);
 });
 
-test('failures differing only in digits and spacing share their keys', () => {
-  const [action1, error1] = failureSignatures('Bash', { command: 'npm test -- --seed 41' }, 'Error: 3 tests failed\n  in 120 ms');
-  const [action2, error2] = failureSignatures('Bash', { command: 'npm test -- --seed 7' }, 'Error: 4 tests  failed in 98 ms');
-  assert.equal(action1, action2);
+test('errors differing only in digits and spacing share a key; actions only in spacing', () => {
+  const [action1, error1] = failureSignatures('Bash', { command: 'node --test case1.mjs' }, 'Error: 3 tests failed\n  in 120 ms');
+  const [action2, error2] = failureSignatures('Bash', { command: 'node --test case2.mjs' }, 'Error: 4 tests  failed in 98 ms');
+  const [action3] = failureSignatures('Bash', { command: 'node  --test case1.mjs' }, 'x');
   assert.equal(error1, error2);
-  const [, readError] = failureSignatures('Read', { file_path: 'a' }, 'Error: 3 tests failed');
+  assert.notEqual(action1, action2);
+  assert.equal(action1, action3);
+  const [, readError] = failureSignatures('Read', { file_path: 'a' }, 'Error: 3 tests failed in 120 ms');
   assert.notEqual(error1, readError);
+});
+
+test('failures that share only a long prefix or a search path keep separate keys', () => {
+  const prefix = `cd /work/${'a'.repeat(300)} && `;
+  const [action1, error1] = failureSignatures('Bash', { command: `${prefix}npm test` }, `${prefix}cart is empty`);
+  const [action2, error2] = failureSignatures('Bash', { command: `${prefix}npm run lint` }, `${prefix}order is missing`);
+  assert.notEqual(action1, action2);
+  assert.notEqual(error1, error2);
+  const [search1] = failureSignatures('Grep', { pattern: 'foo(', path: 'src' }, 'x');
+  const [search2] = failureSignatures('Grep', { pattern: 'bar(', path: 'src' }, 'x');
+  assert.notEqual(search1, search2);
+  // Edits of one file count together even when the text to replace differs.
+  const [edit1] = failureSignatures('Edit', { file_path: 'a.mjs', old_string: 'x' }, 'x');
+  const [edit2] = failureSignatures('Edit', { file_path: 'a.mjs', old_string: 'y' }, 'x');
+  assert.equal(edit1, edit2);
 });
 
 // --- hooks -----------------------------------------------------------------
@@ -203,7 +220,7 @@ test('a repeated failure is flagged at the configured count', () => {
   assert.equal(failure('Exit code 1: 3 tests failed').stdout, '');
   assert.equal(failure('Exit code 1: unrelated').stdout, '');
   assert.equal(failure('Exit code 1: 4 tests failed').stdout, '');
-  assert.match(failure('Exit code 1: 5 tests failed').context, /same failure has now occurred 3 times/);
+  assert.match(failure('Exit code 1: 5 tests failed').context, /same error has now occurred 3 times/);
 
   const off = fixture({ 'calm.config.json': { failures: { repeatLimit: 0 } } });
   for (let i = 0; i < 3; i += 1) {
@@ -211,7 +228,7 @@ test('a repeated failure is flagged at the configured count', () => {
   }
 });
 
-test('the same failing action counts even when its output varies', () => {
+test('an action failing with different errors asks for a progress check, not a new approach', () => {
   const dir = fixture();
   const stateDir = join(dir, 'state');
   const run = (error, extra = {}) => runHook(
@@ -220,7 +237,31 @@ test('the same failing action counts even when its output varies', () => {
   );
   assert.equal(run('Exit code 1\nFAIL parser: expected list').stdout, '');
   assert.equal(run('Exit code 1\nFAIL lexer: unexpected token').stdout, '');
-  assert.match(run('Exit code 1\nFAIL printer: width').context, /occurred 3 times/);
+  const advice = run('Exit code 1\nFAIL printer: width').context;
+  assert.match(advice, /same action has now failed 3 times/);
+  assert.match(advice, /If each run fixes one problem and reveals the next, carry on/);
+  assert.doesNotMatch(advice, /same error/);
+});
+
+test('an action failing with one error is reported as the repeated error', () => {
+  const dir = fixture();
+  const stateDir = join(dir, 'state');
+  const run = (ms) => runHook(
+    { hook_event_name: 'PostToolUseFailure', session_id: 's1', tool_name: 'Bash', tool_input: { command: 'npm test' }, error: `Exit code 1: failed in ${ms} ms` },
+    { cwd: dir, stateDir },
+  );
+  assert.equal(run(12).stdout, '');
+  assert.equal(run(340).stdout, '');
+  assert.match(run(7).context, /same error has now occurred 3 times/);
+});
+
+test('three different actions failing with different errors add no advice', () => {
+  const dir = fixture();
+  const stateDir = join(dir, 'state');
+  for (const [i, error] of ['cart is empty', 'order is missing', 'payment refused'].entries()) {
+    const input = { hook_event_name: 'PostToolUseFailure', session_id: 's1', tool_name: 'Bash', tool_input: { command: `node --test case${i}.mjs` }, error };
+    assert.equal(runHook(input, { cwd: dir, stateDir }).stdout, '');
+  }
 });
 
 test('aborts count as failures but are keyed apart from reported errors', () => {
