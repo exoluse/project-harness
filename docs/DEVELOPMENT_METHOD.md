@@ -298,6 +298,7 @@ One writer can run these checks. No fixed number of review rounds is required.
 | Check | Passing condition |
 |---|---|
 | Original inputs to inventory | Each relevant request, requirement, supporting condition, constraint and decision in the inspected sources is represented. Check the originals independently of the drafted inventory; report any unavailable source and its impact. |
+| Documents back to original inputs | Each rule that decides what the product allows, refuses, shows, keeps or charges comes from an original input or a user decision. Any other such rule is marked as the agent's proposal where it is written, [until it is decided](#input-precedence). What an input says about a similar case is not a source. |
 | Inventory to implementation and verification | Every included obligation/acceptance detail has concrete design, work and check coverage. Each work item traces back to scope or a justified supporting need; exclusions/deferments respect actual authority. No unexplained empty cells or umbrella task titles stand in for detail. |
 | Scenario walkthrough | Follow normal, alternate, boundary and failure flows through the affected components and task handoffs. Applicable checklist details have definitions, compatible contracts and expected results; include interactions between requirements. |
 | [Build from the documents](#building-from-scratch) | A new agent can trace the entire planned scope from the stated starting point to a working, integrated result and its checks. No step assumes an undocumented product artifact or decision. |

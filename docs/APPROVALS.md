@@ -95,7 +95,9 @@ For any scope that still needs approval, follow these steps.
    for the proposed scope. Resolve consequential gaps before seeking approval.
 2. Show the user the checked plan or link its reviewable version. Summarize
    the proposed scope, key decisions and tradeoffs, dependencies, risks,
-   outstanding prerequisites and planned verification.
+   outstanding prerequisites and planned verification. In the request itself,
+   list every rule [marked as the agent's proposal](DEVELOPMENT_METHOD.md#planning-completion-checks),
+   so the user can change it before approving.
 3. Ask the user to authorize implementation of the proposed scope. Wait for an
    explicit decision. While waiting, stay within authorized preparation
    and independent work already covered.
