@@ -61,7 +61,7 @@ If the goal is still unclear, start with discovery and requirements. The agent p
 
 ### Applying it to another project
 
-The [file list and ZIP command](docs/DATA_MODEL.md#files-in-the-copy) in the chosen harness revision define what goes into `harness/`. The copy includes the policy, both adapters, detailed rules, skills, supporting tools and license. The harness READMEs, images, examples, tests and repository settings stay in the source repository.
+The [file list and ZIP command](docs/DATA_MODEL.md#files-in-the-copy) in the chosen harness revision define what goes into `harness/`. The copy includes the policy, both adapters, detailed rules, skills, document checker and license. The harness READMEs, images, examples, tests and repository settings stay in the source repository.
 
 1. **Bring in the copy and set up project entry files.** Prepare the copy in an empty location and check it before installing it. Version it with the project. Keep it unchanged between [syncs](docs/DATA_MODEL.md#installing-and-syncing). For an older full copy, compare against its recorded commit before retiring any files. Protect local changes and preserve an existing root layout until a move is requested.
 
@@ -285,7 +285,7 @@ This request explicitly authorizes the specified part of the reviewed plan. The 
 > Fix 〈the lock notice not appearing after failed sign-ins〉.
 > Report the cause and affected scope first, then after the fix check 〈before lock, at lock and after unlock〉.
 
-The agent finds the related requirement from the symptom and reuses applicable definitions and verification. If the correction falls outside existing approval, the agent presents the checked repair plan and waits for approval. The correction itself does not become a separate requirement.
+The agent finds the related requirement from the symptom and reuses applicable definitions and verification. Correcting work already reported finished or in use is new work. Even when you ask for the fix, the agent first presents the checked repair plan and waits for approval. The same applies to any correction outside existing approval. The correction itself does not become a separate requirement.
 
 One writer handling one compact item without management records can use a single work document that also serves as its overview, subject to the [compact documentation conditions](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change). Distinguish project context, expected behavior, approach, steps and failures that still stand there. The commit message carries the actual verification. Additional independent items or concurrent writers require a separate overview. See the [small correction without existing documents](docs/EXAMPLE_WEB_PROJECT.md#small-correction-without-existing-management-documents).
 
