@@ -100,20 +100,41 @@ They only receive 0 instead of null.
 5. A session, subagent, all-token or group figure is unavailable when any part
    it covers lacks that figure. The other figures stay. A session without any
    request still has 0 tokens.
-6. The peak context needs the input figures of every request. The last context
-   is the one of the last request, or unavailable. As now, a compaction clears
-   it until the next request.
+6. Contexts come from the final figures of each request, after rules 3 and 4. The
+   peak context is the largest and needs the input figures of every request. The
+   last context is the one of the request that began last, or unavailable. A
+   request begins with its first entry; a later entry of it begins no new one. A
+   compaction clears the last context until a new request begins. Without any
+   request both are unavailable.
 7. When none of the four token figures is known, `tokens` is null, as it already
    is for Codex.
 8. A subagent record without any response gives no figure. Its requests and
    tokens are unavailable.
-9. For Codex, a missing cached count makes input and cache read unavailable. A
-   missing input or output count makes that figure unavailable. An event without
-   the last input count makes the peak unavailable, and the last context too
-   when no later event has one. As now, an event with `info: null` or a last
-   input of 0 is no request. Codex writes that 0 after a compaction.
-10. The JSON shows null exactly where the text shows `unavailable`. Options, JSON
-    keys and exit codes stay as they are.
+9. For Codex, an event with `info` is that of a request, unless its last input
+   count is 0. Codex writes that 0 after a compaction and after a request that
+   exceeded the context window. A request without the last input count makes the
+   peak context unavailable, and the last context too when no later request has
+   one.
+
+   The token figures are the cached, cache write and output count of the totals,
+   and the input count less the cached count. The first of these that fits says
+   what an event does to them:
+
+   1. It holds no count. A request then makes all four figures unavailable until
+      new totals replace them. Any other event changes nothing.
+   2. Its input, cached and output counts are 0, its cache write count is 0 or
+      missing, and an earlier event was a request or had counts above 0. Codex has
+      set its totals back, so all four counts start again at 0. The figures so far
+      are kept and added to the new ones. One that is unavailable stays so.
+   3. It repeats the last totals, or it is no request and holds only some of their
+      counts. It changes nothing.
+   4. One of its counts is below the last known value of that count. All four
+      figures are unavailable to the end.
+   5. Its totals replace the figures, except those kept under 2. A count they lack
+      makes the figures that need it unavailable.
+10. The JSON shows null exactly where the text shows `unavailable`. The last
+    context is only in the JSON. Options, JSON keys and exit codes stay as they
+    are.
 
 Rule 4 rests on what Claude Code writes. A local stub server answered versions
 2.1.267, 2.1.357 and 2.1.358 without usage. All wrote four zeros into the main
@@ -121,8 +142,10 @@ record, the same as for a reported zero. Only 2.1.267 left `usage` out, in a
 subagent record. A real request always has input: all 498 model entries of 23 disposable
 sessions with the real API recorded some.
 
-Codex needs no such rule. Without usage, Codex CLI 0.177.1 writes `info: null`,
-so a zero in its totals was reported as zero.
+Codex needs no such rule. A zero in its totals was reported as zero, or Codex set
+the totals back itself after a request exceeded the context window. Without
+usage, Codex CLI 0.177.1 writes `info: null`, or repeats its previous event once
+an earlier response had usage.
 
 ### Cases
 
@@ -241,13 +264,257 @@ let the task continue. Then tell the user the cause."
 in their language: what changed and the result of each check. Stage or commit
 only if they asked for it."
 
+## Read contexts and totals per request
+
+- State: DONE.
+- Approval: given by the user on 2026-12-25 after reviewing this section and the
+  results on either side of each boundary, for starting commit `04d2352`. It
+  covers this whole section, including rules 6, 9 and 10 of the
+  [usage rules](#usage-rules). It does not cover the
+  [open questions](#open-questions), a commit or a push.
+
+The usage report must take every figure from whole requests. At `04d2352` it did
+so for Claude Code's token sums, but not for its contexts and not for Codex's
+totals.
+The user set the expected results for the reported records (P1, L1, T1) and the
+aims for missing and returning Codex totals, and confirmed the boundaries between
+them. Rules 6 and 9 of the [usage rules](#usage-rules) put these into words. No
+requirement is added, so compact planning applies.
+
+### Causes
+
+All of it is in [calm-usage.mjs](../../tools/calm/calm-usage.mjs) at `04d2352`.
+
+- **Peak context.** `summarizeClaude()` works out a context after every entry,
+  although one request can have several. The peak keeps a context that a later
+  entry corrects. Entries that each hold part of the figures can even add up to
+  a context no request had (P1).
+- **Last context.** For the same reason it is that of the last entry, not of the
+  last request. A repeated entry of an older message replaces it, even after a
+  compaction (L1).
+- **Codex totals.** `summarizeCodex()` takes the last totals it finds as those of
+  the session. A request whose event has none goes unnoticed (T1). An empty
+  object counts as totals and removes known ones (T4). Totals that start again
+  at 0 drop all earlier usage (T9).
+
+Of these, only T9 occurs in records of the checked versions. When a request
+exceeds the context window, Codex 0.177.1 sets its totals back to 0 and counts on
+from there. For a stub session with three responses that version of the report
+shows 140/60/0/40, although they used 210/90/0/60.
+
+The checked versions do not write the records behind the other faults:
+
+- Claude Code 2.1.267 and 2.1.358 put the same usage into every entry of one
+  message. They neither mix the entries of two messages nor repeat a message
+  after a compaction.
+- Codex 0.177.1 writes `info: null`, or all totals together with the last counts.
+  In its [source](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/protocol.rs),
+  read on 2026-12-25, neither of the two is optional.
+
+Both formats are internal to their tool and change between versions. The report
+must keep its rules without relying on these habits. The two Claude Code faults
+are older than `04d2352`, but that commit made more records show them: those with
+entries that hold no usage or only part of it.
+
+### Approach
+
+`summarizeClaude()` only merges entries into requests while it reads, and notes
+how many requests had begun at the last compaction. The sums, the peak and the
+last context then all come from the finished requests. This removes the state
+that is updated entry by entry, which causes both faults. All model entries of
+the checked versions have a message id and a `uuid`, so entries without any id
+need no rule.
+
+`summarizeCodex()` reads the counts that each event holds and applies the five
+readings of rule 9 in their order. The figures always come from the totals of one
+event, so counts of different events never mix. `addTokens()` adds the figures
+from before and after Codex sets its totals back. A restart that Codex does not
+write as 0 shows only if the totals fall. In the resumed stub session they went
+on.
+
+`readUsage()`, `mergeUsage()`, the group figures and the text report stay.
+
+These alternatives are not used:
+
+- Reading contexts as `2e7567e` did leaves P2, P3, P5, L5, L6 and parts of L2 and
+  L3 wrong. It also gives the context of an older request when the last one has
+  no usage.
+- Ignoring only entries without usage fits the reported records. A repeated entry
+  that holds its usage stays wrong (L2, L3).
+- Clearing the Codex totals at every event without them also clears them at a
+  compaction event (T5).
+- Showing the totals as unavailable once Codex sets them back hides usage that
+  the record holds (T9).
+- Adding up every rise of the totals needs no special case for 0. After any other
+  fall it would show a guess as known (T13).
+- Codex 0.177.1 also writes a `token_usage_record` for each response with usage.
+  Adding those up needs no reading of the totals, but records without them do.
+
+### Cases per request
+
+A context is input, cache read and cache write together. `a 100/1000/0/20` is an
+entry of message a with input/cache read/cache write/output, `-` is a missing
+field, and `a` alone is an entry without `usage`. C is a compaction. Requests and
+tokens of the Claude Code cases stay as at `04d2352`. The last context appears
+only in the JSON.
+
+| Case | Entries | Result at `04d2352` | Required result |
+|---|---|---|---|
+| P1 | a 1000/-/0/-, a -/1000/-/-, a 10/1000/0/20 | Peak 2,000, last 1,010 | Both 1,010 |
+| P2 | a 5000/0/0/1, a 100/1000/0/20 | Peak 5,000, last 1,100 | Both 1,100 |
+| P3 | a 9000/0/0/1, a 100/0/0/20, b 3000/0/0/5 | Peak 9,000, last 3,000 | Both 3,000 |
+| P4 | One message three times with the same usage; with an input that grows from 100 to 5,000; with a missing field that a later entry fills | Both 1,150; 5,000; 1,150 | The same |
+| P5 | 10,000 messages of two entries, first 90000/0/0/1, then a final input that falls from 10,000 to 1 | Peak 90,000, last 1 | Peak 10,000, last 1 |
+| L1 | a 100/0/0/20, C, a | Peak 100, last 100 | Peak 100, last null |
+| L2 | As L1, but a is repeated with its usage, or with four zeros | Last 100 | Last null |
+| L3 | a 900/0/0/20, C, b 300/0/0/5, then a without usage or with its usage | Peak 900, last 900 | Peak 900, last 300 |
+| L4 | a 900/0/0/20, C, b 300/0/0/5, C, b, a | Peak 900, last 900 | Peak 900, last null |
+| L5 | a, C, a 100/0/0/20 | Peak 100, last 100 | Peak 100, last null |
+| L6 | a 5000/0/0/1 or a without usage, then b 2000/0/0/5, a 300/0/0/20 | Peak 5,000 or 2,000, last 300 | Both 2,000 |
+| L7 | a 900/0/0/20, b 300/0/0/5, a | Peak 900, last 900 | Peak 900, last 300 |
+| L8 | a 900/0/0/20, C, then b 300/0/0/5; or b 300/0/0/5, C, a, c 200/0/0/3 | Last 300; 200 | The same |
+| L9 | a 900/0/0/20, C, then nothing, a message Claude Code wrote itself, or b | Last null; with b, 2 requests, tokens and peak null too | The same |
+
+In the Codex cases, `20: 30/-/-/5` is an event with a last input of 20 and totals
+of input/cached/cache write/output, and `20: none` is one without totals. S is
+the event `10: 10/4/0/2`, which the report shows as 6/4/0/2 with contexts of 10.
+Contexts that are not named stay as at `04d2352`.
+
+| Case | Events | Result at `04d2352` | Required result |
+|---|---|---|---|
+| T1 | S, then 20: none, or 20: null | 6/4/0/2, contexts 20 | Tokens null, contexts 20 |
+| T2 | S, then 20: `{}`, 20: 30/-/-/5, or 20: -/4/0/- | Tokens null, -/-/-/5, or -/4/0/-; contexts 20 | The same |
+| T3 | S, `info: null` | 6/4/0/2, contexts 10 | The same |
+| T4 | S, C, then 0: `{}`, 0: four nulls, or 0: 10/-/-/- | Tokens null, peak 10, last null | 6/4/0/2, peak 10, last null |
+| T5 | S, C, then 0: 10/4/0/2, 0: none, or 0: 60/24/0/9 | 6/4/0/2, for the last one 36/24/0/9; peak 10, last null | The same |
+| T6 | S, then neither totals nor a last input | 6/4/0/2, contexts null | Tokens and contexts null |
+| T7 | S, 20: none, then 30: 60/24/0/9, or C and 0: 60/24/0/9; the first also without S; and S, 20: 30/-/-/5, 0: 30/4/0/5 | 36/24/0/9; for the last one 26/4/0/5 | The same |
+| T8 | S, 20: none, then C and 0: none; or S again; or C, 0: 10/-/-/- and 0: 10/4/0/2 | 6/4/0/2 | Tokens null |
+| T9 | S, or 0: 10/4/0/2, then 0: 0/0/0/0 twice; S and the same, then 60: 60/24/0/9; S, or 60: 60/24/0/9, then 0: 0/0/0/0 and S; and 10: 10/4/-/2, 0: 0/0/-/0 | 0/0/0/0; 36/24/0/9; 6/4/0/2; 0/0/-/0 | 6/4/0/2; 42/28/0/11; 12/8/0/4, or 42/28/0/11; 6/4/-/2 |
+| T10 | S, 20: none, 0: 0/0/0/0, 60: 60/24/0/9; also without S | 36/24/0/9 | Tokens null |
+| T11 | S, 20: 30/-/0/5, 0: 0/0/0/0, 60: 60/24/0/9 | 36/24/0/9 | -/-/0/14 |
+| T12 | S, 0: 0/0/0/0, 20: none, 60: 60/24/0/9 | 36/24/0/9 | 42/28/0/11 |
+| T13 | 60: 60/24/0/9, 10: 30/12/0/5, 10: 40/14/0/6, also with 20: none after the first; the first two, then 50: 80/26/0/10; S, 20: 30/-/-/5, 10: 40/2/0/6; and S, 0: 0/0/5/0 | 26/14/0/6; 54/26/0/10; 38/2/0/6; 0/0/5/0 | Tokens null |
+
+| Case | Level | Result at `04d2352` | Required result |
+|---|---|---|---|
+| A1 | A complete main record, subagent P1 and subagent L1 | P1 with peak 2,000, L1 with last 100, all tokens 210/2000/50/60 | P1 with peak 1,010, L1 with last null, the same tokens |
+| A2 | Group: P1 and a session with a context of 3,000 | Maximum 3,000, mean 2,500 | Maximum 3,000, mean 2,005 |
+| A3 | Group: T1 and a complete session of 3000/0/0/7 | Tokens 3006/4/0/9 | Tokens null, maximum 3,000, mean 1,510 |
+| A4 | Group: T9 with 60/24/0/9 at its end and the same complete session | Tokens 3036/24/0/16 | Tokens 3042/28/0/18 |
+| A5 | The text of P1, T1, T2, T4, T9 and A1 to A4 | The figures above | The figures of the JSON, `unavailable` where it holds null |
+
+### Scope and conditions
+
+May write:
+
+- `tools/calm/calm-usage.mjs`
+- `tools/calm/calm.test.mjs`
+- this plan
+
+"You may also change another path the approved result needs, unless another task
+owns it or this plan rules it out. Add it here first."
+
+This plan rules out the [open questions](#open-questions), the hooks,
+`calm-core.mjs`, new files, dependencies and settings, and any change to an
+existing assertion. It also rules out policy and other documents. The
+[usage report paragraph](../../docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools)
+stays true as it stands.
+
+| Requirement | How this change could break or miss it | Code that prevents it, with its path | Check |
+|---|---|---|---|
+| Rule 3 | A request with several entries counts twice, or a repeated entry erases a known figure. | `summarizeClaude()` in `tools/calm/calm-usage.mjs` keeps one request per id, and `mergeUsage()` stays. | P4, L3, and [cases](#cases) 1, 6a, 6b |
+| Rule 5 | A request of unknown size is left out of a total or a peak. | `addTokens()` stays the only sum of requests, agents and sessions, and one unknown context makes the peak null. | L9, T1, T8, A3, and [cases](#cases) 2, 5a, 5d, 7 to 9b |
+| Rule 6, peak | Only entries with missing fields are handled, or a context is fixed as soon as the next request begins. | `summarizeClaude()` reads contexts only after the last entry. | P1 to P5, L6, A1, A2 |
+| Rule 6, last context | The order of the entries still decides, or a new request after a compaction gives no last context. | The number of requests begun at the last compaction, in `summarizeClaude()`. | L1 to L9, A1, and [cases](#cases) 5a, 5d, 11h |
+| Rule 9 | An event that is no request removes known usage. Totals set back to 0 lose usage or count it twice. A guess is shown as known after an unknown request or another fall. | The five readings and their order in `summarizeCodex()`. | T1 to T13, A3, A4, and [cases](#cases) 11a to 11h |
+| Rule 10 | The text and the JSON disagree, or a key or an exit code changes. | `formatSession()`, `formatGroups()`, the returned keys and `main()` stay. | A5, [case](#cases) 12, and `assert.equal(result.status, 1);` in the test "a missing path or an unrecognized file fails the report" |
+| Rules 1, 2, 4, 7 and 8 | A normal record gets another figure. | `readUsage()` and the test of the model name stay. | [Case](#cases) 1 with `assert.deepEqual(session.tokens, { input: 10, cacheRead: 4500, cacheWrite: 300, output: 65 });`, cases 3a to 3c, 5c, 8b, 10a, 11a and 11e, and the comparisons below |
+
+### Order of work
+
+1. Add the cases to `calm.test.mjs` with its helpers, so that each variant in a
+   row can fail by itself. `codexRecord()` needs a way to add a compaction. Say in
+   a comment that, of the records that fail at `04d2352`, the checked versions
+   write only T9. Run the tests against `calm-usage.mjs` at `04d2352`. Every
+   variant whose two result columns differ must fail there, and the others must
+   pass.
+2. Change `calm-usage.mjs`:
+   - In the loop of `summarizeClaude()`, only merge entries into requests. The map
+     keeps them in the order they begin. At a compaction, note how many there are.
+   - After the loop, take the context of each request once. The peak is the
+     largest, or null without a request or with an unknown context. The last
+     context is that of the last request, or null when no request began after the
+     noted number.
+   - In `summarizeCodex()`, take the counts that each event with `info` holds
+     through the five readings of rule 9. This needs four things: the figures from
+     before the totals were last set back, the figures since then, the last totals
+     with the last known value of each count, and whether an earlier event was a
+     request or had counts above 0. At the end, `addTokens()` adds the two sets of
+     figures.
+   - Bring the comments in line, and copy no record entries.
+3. Run the checks. Then set both sections to DONE, remove the failure that stands
+   and update the [current position](#current-position).
+
+### Checks per request
+
+- The first four commands and the copy of the shipped files under
+  [Checks](#checks), with the results named there.
+- The new tests with `calm-usage.mjs` from `04d2352`, as step 1 says.
+- 20,000 random records of each kind with each of two seeds. Code of its own works
+  out every figure from the rules, and all must agree. Entries of one message
+  must differ in their figures and repeat after newer messages and compactions.
+  Codex events must lack counts, set the totals back and let them fall otherwise.
+  Without that, the check cannot find these faults. A normal record has equal
+  figures in all entries of a message, and complete Codex totals that never fall.
+  Such records must give the same as at `04d2352`.
+- Records that the installed tools write: Claude Code 2.1.267, the 2.1.358 of the
+  VS Code extension, and Codex 0.177.1. A local stub server answers them with
+  fixed usage. They use a dummy key and disposable home and project folders, so
+  no paid request and no personal record is needed. Each tool runs a session with
+  a tool call and a compaction: `/compact` in Claude Code, and a low
+  `model_auto_compact_token_limit` in Codex. The one of Claude Code also has a
+  subagent. The output, with and without `--json`, equals that of `04d2352`.
+- One more Codex session of this kind gets the error `context_length_exceeded` for
+  its second request and is then resumed. Its tokens equal the sum of its
+  `token_usage_record` entries, which `04d2352` does not give. The other Codex
+  sessions pass the same comparison.
+- Each of these deliberate breaks fails a test: contexts read per entry; a context
+  fixed when the next request begins; the last context taken from the last entry;
+  the compaction ignored; each of the first four readings of rule 9 left out.
+
+### When to stop and what to report
+
+"If the changes are made but a check cannot run yet, change this task's State
+line to IMPLEMENTED and name what the check waits for. If a check cannot pass
+within these paths, do this without asking, before you report: change this
+task's State line to BLOCKED, and write under it what is missing and what would
+let the task continue. Then tell the user the cause."
+
+"Add any other path you changed to May write. End with one message to the user,
+in their language: what changed and the result of each check. Stage or commit
+only if they asked for it."
+
 ## Open questions
 
-These faults of the usage report have other causes, so the section above leaves
-them alone and does not wait for them. The user decides for each whether it
+These faults of the usage report have other causes, so the sections above leave
+them alone and do not wait for them. The user decides for each whether it
 becomes its own correction. Each answer is a planned section here, or a removed
 entry.
 
+- **Responses without their final usage.** Claude Code 2.1.267 writes all entries
+  of a subagent with the usage its response began with. Versions 2.1.267 and
+  2.1.358 both do so for a response the user interrupts. The output is then 1 in
+  stub runs, where complete responses had 40, and the report shows it as
+  measured. Such entries have `stop_reason: null`.
+- **Codex responses without usage.** When a response has no usage but an earlier
+  one had, Codex 0.177.1 repeats its previous event. No later total includes that
+  response. The report shows the totals without a sign that a part is missing.
+  Only the response's own entries show that it took place.
+- **Codex requests over the context window.** Codex writes no input for a request
+  that exceeded the window, and rule 9 takes its event for no request. The peak
+  context is then the largest of the other requests. A stub session shows 100
+  tokens of 258,400, without a sign that one request went over 258,400.
 - **Compaction requests.** Claude Code's session record has no message for the
   request that writes a compaction summary (2.1.267 and 2.1.357, `/compact`).
   The report leaves its tokens out without a sign, while Codex counts them. A
@@ -260,7 +527,9 @@ entry.
   started the fork. A session made with `--fork-session` repeats every earlier
   message (2.1.267 and 2.1.358). The copies keep their message ids, but the
   report merges ids only within one record. Each fork therefore adds one request
-  to all tokens twice. A group with both sessions adds their shared part twice.
+  to all tokens twice. A session made with `codex exec fork` goes on from the
+  totals of its parent (0.177.1), so its own figures include the parent's usage.
+  In both tools a group with both sessions adds their shared part twice.
 - **Damaged lines.** `parseJsonLines()` in `calm-core.mjs` skips a line it cannot
   read, such as one cut off by a crash. A request held only by that line is
   missing from the totals without a sign.
@@ -268,6 +537,9 @@ entry.
   input count. That count also includes cache writes, as the
   [OpenAI guide](https://developers.openai.com/api/docs/guides/prompt-caching)
   shows. Tokens written to the cache then appear in both input and cache write.
+  Older Codex versions wrote no such count. By its source, a newer version that
+  resumes their session goes on with 0, which the report shows as measured. That
+  was not observed.
 - **Unreadable group members.** For a group with a missing or unrecognized file,
   the report exits with 1 and names the file. It still prints the total of the
   other sessions as the group's total.

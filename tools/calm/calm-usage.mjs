@@ -69,21 +69,21 @@ function mergeUsage(earlier, later) {
 const contextOf = (tokens) => add([tokens?.input, tokens?.cacheRead, tokens?.cacheWrite]);
 
 // Claude Code writes one transcript entry per content block, each repeating
-// the message's usage, so requests are counted once per message id.
+// the message's usage, so requests are counted once per message id. A later
+// entry can still correct a request, so no figure is taken before the last one.
 export function summarizeClaude(entries) {
-  const requests = new Map();
+  const requests = new Map(); // In the order the requests began.
   const toolUses = new Set();
   const models = new Set();
   let answered = false;
   let toolErrors = 0;
   let compactions = 0;
-  let peakContext = 0;
-  let lastContext = null;
+  let begunAtCompaction = 0; // How many requests had begun by the last compaction.
 
   for (const entry of entries) {
     if (entry?.type === 'system' && entry.subtype === 'compact_boundary') {
       compactions += 1;
-      lastContext = null;
+      begunAtCompaction = requests.size;
     } else if (entry?.type === 'assistant' && entry.message) {
       answered = true;
       for (const block of Array.isArray(entry.message.content) ? entry.message.content : []) {
@@ -93,10 +93,7 @@ export function summarizeClaude(entries) {
       if (entry.message.model?.startsWith('<')) continue;
       if (entry.message.model) models.add(entry.message.model);
       const id = entry.message.id ?? entry.requestId ?? entry.uuid;
-      const request = mergeUsage(requests.get(id), readUsage(entry.message.usage));
-      requests.set(id, request);
-      lastContext = contextOf(request);
-      peakContext = Math.max(peakContext, lastContext ?? 0);
+      requests.set(id, mergeUsage(requests.get(id), readUsage(entry.message.usage)));
     } else if (entry?.type === 'user' && Array.isArray(entry.message?.content)) {
       for (const block of entry.message.content) {
         if (block?.type === 'tool_result' && block.is_error === true) toolErrors += 1;
@@ -105,15 +102,17 @@ export function summarizeClaude(entries) {
   }
 
   // Without any response, as when a subagent was stopped before its first one,
-  // the record cannot tell what was used. The peak needs every request's input.
-  const tokens = answered ? addTokens([...requests.values()]) : null;
+  // the record cannot tell what was used. The peak needs every request's input,
+  // and the last context a request that began after the last compaction.
+  const usages = [...requests.values()];
+  const contexts = usages.map(contextOf);
   return {
     models: [...models],
     elapsedMs: timeSpan(entries),
-    requests: answered ? requests.size : null,
-    tokens,
-    peakContext: requests.size && contextOf(tokens) !== null ? peakContext : null,
-    lastContext,
+    requests: answered ? usages.length : null,
+    tokens: answered ? addTokens(usages) : null,
+    peakContext: contexts.length && !contexts.includes(null) ? contexts.reduce((a, b) => Math.max(a, b)) : null,
+    lastContext: contexts.length > begunAtCompaction ? contexts.at(-1) : null,
     contextWindow: null,
     compactions,
     toolCalls: toolUses.size,
@@ -121,11 +120,61 @@ export function summarizeClaude(entries) {
   };
 }
 
-// Codex keeps running totals in its token_count events; the last one holds
-// the session's totals. Its input count includes cached input.
+// The same figures in Codex's totals. Its input count includes cached input.
+const CODEX_FIELDS = {
+  input: 'input_tokens',
+  cacheRead: 'cached_input_tokens',
+  cacheWrite: 'cache_write_input_tokens',
+  output: 'output_tokens',
+};
+
+// The input of an event's request. Codex writes 0 after a compaction and after
+// a request that exceeded the context window; such an event is no request.
+const lastInputOf = (info) => figure(info.last_token_usage?.input_tokens);
+
+// Codex keeps running totals in its token_count events. The last ones hold the
+// session's usage, unless a request's event lacks them or Codex has set them
+// back to 0, as it does after a request that exceeded the context window. The
+// first condition that fits an event says what it does to the figures.
+function codexTokens(infos) {
+  const zero = addTokens([]);
+  let earlier = zero; // The usage before the totals were last set back.
+  let current = null; // The usage since then, or null while it is unknown.
+  let last = null; // The counts `current` was taken from.
+  let known = zero; // The last known value of each count, 0 before any.
+  let begun = false; // Whether an earlier event was a request or held usage.
+
+  for (const info of infos) {
+    const isRequest = lastInputOf(info) !== 0;
+    const counts = {};
+    for (const [key, field] of Object.entries(CODEX_FIELDS)) counts[key] = figure(info.total_token_usage?.[field]);
+    const { input, cacheRead, cacheWrite, output } = counts;
+    const keys = Object.keys(counts);
+
+    if (keys.every((key) => counts[key] === null)) {
+      if (isRequest) current = null;
+    } else if (begun && input === 0 && cacheRead === 0 && output === 0 && !cacheWrite) {
+      earlier = addTokens([earlier, current]);
+      current = zero;
+      last = zero;
+      known = zero;
+    } else if (last && keys.every((key) => counts[key] === last[key] || (counts[key] === null && !isRequest))) {
+      // The last totals again, or a part of them without a request: nothing new.
+    } else if (keys.some((key) => counts[key] !== null && counts[key] < known[key])) {
+      earlier = null; // They fell, so what they cover cannot be told any more.
+    } else {
+      current = { ...counts, input: input === null || cacheRead === null ? null : input - cacheRead };
+      last = counts;
+      known = mergeUsage(known, counts);
+    }
+    begun ||= isRequest || keys.some((key) => counts[key] > 0);
+  }
+  return addTokens([earlier, current]);
+}
+
 export function summarizeCodex(entries) {
   const models = new Set();
-  let total = null;
+  const infos = [];
   let contextsKnown = true;
   let peakContext = null;
   let lastContext = null;
@@ -144,9 +193,8 @@ export function summarizeCodex(entries) {
       toolCalls += 1;
     } else if (entry?.type === 'event_msg' && payload?.type === 'token_count' && payload.info) {
       const { info } = payload;
-      if (info.total_token_usage) total = info.total_token_usage;
-      // Codex writes a last input of 0 after a compaction; it is no request.
-      const context = figure(info.last_token_usage?.input_tokens);
+      infos.push(info);
+      const context = lastInputOf(info);
       if (context !== 0) {
         if (context === null) contextsKnown = false;
         peakContext = Math.max(peakContext ?? 0, context ?? 0);
@@ -156,19 +204,11 @@ export function summarizeCodex(entries) {
     }
   }
 
-  const input = figure(total?.input_tokens);
-  const cached = figure(total?.cached_input_tokens);
-  const tokens = {
-    input: input === null || cached === null ? null : input - cached,
-    cacheRead: cached,
-    cacheWrite: figure(total?.cache_write_input_tokens),
-    output: figure(total?.output_tokens),
-  };
   return {
     models: [...models],
     elapsedMs: timeSpan(entries),
     requests: null,
-    tokens: addTokens([tokens]),
+    tokens: codexTokens(infos),
     peakContext: contextsKnown ? peakContext : null,
     lastContext,
     contextWindow,

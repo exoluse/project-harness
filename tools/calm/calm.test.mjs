@@ -513,9 +513,12 @@ function claudeRecord(entries, subagents = {}) {
   return join(fixture(files), 'session.jsonl');
 }
 
-// Writes a Codex rollout with one token_count event per info; returns its path.
-function codexRecord(...infos) {
-  const events = infos.map((info) => ({ type: 'event_msg', payload: { type: 'token_count', info } }));
+const codexCompaction = { type: 'compacted', payload: {} };
+
+// Writes a Codex rollout with one token_count event per info, and compactions
+// where they are given; returns its path.
+function codexRecord(...items) {
+  const events = items.map((item) => (item === codexCompaction ? item : { type: 'event_msg', payload: { type: 'token_count', info: item } }));
   return join(fixture({ 'rollout.jsonl': jsonl([{ type: 'session_meta', payload: {} }, ...events]) }), 'rollout.jsonl');
 }
 
@@ -770,3 +773,163 @@ test('the text report says unavailable exactly where the JSON holds null', () =>
   assert.match(text, /^  main tokens +input 100, cache read unavailable, cache write unavailable, output 20$/m);
   assert.match(text, /^input +unavailable +300$/m);
 });
+
+// --- figures from whole requests -------------------------------------------
+// The report must not rely on the habits of one version. Claude Code 2.1.267
+// and 2.1.358 write the same usage into every entry of a message. They neither
+// mix the entries of two messages nor repeat one after a compaction. Codex
+// 0.177.1 leaves no count out, but it sets its totals back to 0 when a request
+// exceeds the context window. Of the records here that calm-usage.mjs misread at
+// 04d2352, these versions write only the ones with such totals.
+
+const figures = (input, cacheRead, cacheWrite, output) => ({ input, cacheRead, cacheWrite, output });
+
+// An entry without cached input, so that its input is the whole context.
+const plain = (id, input, output) => assistant({ id, input, output });
+
+const OLDER = plain('a', 900, 20);
+const NEWER = plain('b', 300, 5);
+// Only the last entry of this message holds the figures its request had.
+const IN_PARTS = [
+  withUsage('a', { input_tokens: 1000, cache_creation_input_tokens: 0 }),
+  withUsage('a', { cache_read_input_tokens: 1000 }),
+  assistant({ id: 'a', input: 10, cacheRead: 1000, output: 20 }),
+];
+const REPEATED = [plain('a', 100, 20), compactBoundary, withoutUsage('a')];
+
+for (const [record, entries, requests, tokens, peakContext, lastContext] of [
+  ['one message whose entries each hold a part', IN_PARTS, 1, figures(10, 1000, 0, 20), 1010, 1010],
+  ['one message whose input shrinks', [plain('a', 5000, 1), assistant({ id: 'a', input: 100, cacheRead: 1000, output: 20 })], 1, figures(100, 1000, 0, 20), 1100, 1100],
+  ['a message whose input shrinks below that of the next', [plain('a', 9000, 1), plain('a', 100, 20), plain('b', 3000, 5)], 2, figures(3100, 0, 0, 25), 3000, 3000],
+  ['one message three times', [complete('a'), complete('a'), complete('a')], 1, COMPLETE, 1150, 1150],
+  ['one message whose input grows', [plain('a', 100, 1), plain('a', 5000, 20)], 1, figures(5000, 0, 0, 20), 5000, 5000],
+  ['one message whose missing field a later entry fills', [withUsage('a', { input_tokens: 100, cache_creation_input_tokens: 50, output_tokens: 1 }), complete('a')], 1, COMPLETE, 1150, 1150],
+  ['a message repeated without usage after a compaction', REPEATED, 1, figures(100, 0, 0, 20), 100, null],
+  ['a message repeated with its usage after a compaction', [plain('a', 100, 20), compactBoundary, plain('a', 100, 20)], 1, figures(100, 0, 0, 20), 100, null],
+  ['a message repeated with four zeros after a compaction', [plain('a', 100, 20), compactBoundary, zeroFilled('a')], 1, figures(100, 0, 0, 20), 100, null],
+  ['an older message repeated without usage after a new one', [OLDER, compactBoundary, NEWER, withoutUsage('a')], 2, figures(1200, 0, 0, 25), 900, 300],
+  ['an older message repeated with its usage after a new one', [OLDER, compactBoundary, NEWER, OLDER], 2, figures(1200, 0, 0, 25), 900, 300],
+  ['two messages repeated after a second compaction', [OLDER, compactBoundary, NEWER, compactBoundary, withoutUsage('b'), withoutUsage('a')], 2, figures(1200, 0, 0, 25), 900, null],
+  ['a message whose usage follows after the compaction', [withoutUsage('a'), compactBoundary, plain('a', 100, 20)], 1, figures(100, 0, 0, 20), 100, null],
+  ['the entries of one message around another', [plain('a', 5000, 1), plain('b', 2000, 5), plain('a', 300, 20)], 2, figures(2300, 0, 0, 25), 2000, 2000],
+  ['a message whose usage follows after another', [withoutUsage('a'), plain('b', 2000, 5), plain('a', 300, 20)], 2, figures(2300, 0, 0, 25), 2000, 2000],
+  ['an older message repeated without a compaction', [OLDER, NEWER, withoutUsage('a')], 2, figures(1200, 0, 0, 25), 900, 300],
+  ['a new message after a compaction', [OLDER, compactBoundary, NEWER], 2, figures(1200, 0, 0, 25), 900, 300],
+  ['a new message after a compaction and a repeated one', [OLDER, compactBoundary, NEWER, compactBoundary, withoutUsage('a'), plain('c', 200, 3)], 3, figures(1400, 0, 0, 28), 900, 200],
+  ['nothing after a compaction', [OLDER, compactBoundary], 1, figures(900, 0, 0, 20), 900, null],
+  ['only a message Claude Code wrote itself after a compaction', [OLDER, compactBoundary, ownMessage('e')], 1, figures(900, 0, 0, 20), 900, null],
+  ['a new message without usage after a compaction', [OLDER, compactBoundary, withoutUsage('b')], 2, null, null, null],
+]) {
+  test(`contexts come from whole requests: ${record}`, () => {
+    const session = sessionOf(claudeRecord(entries));
+    assert.deepEqual(contexts(session), { peakContext, lastContext });
+    assert.equal(session.requests, requests);
+    assert.deepEqual(session.tokens, tokens);
+  });
+}
+
+test('contexts come from whole requests in a session of 10,000 messages', () => {
+  const entries = Array.from({ length: 10000 }, (_, i) => [plain(`m${i}`, 90000, 1), plain(`m${i}`, 10000 - i, 1)]).flat();
+  const session = sessionOf(claudeRecord(entries));
+  assert.deepEqual(contexts(session), { peakContext: 10000, lastContext: 1 });
+  assert.equal(session.requests, 10000);
+});
+
+// Counts left undefined are missing from the record.
+const totals = (input, cached, cacheWrite, output) => ({ input_tokens: input, cached_input_tokens: cached, cache_write_input_tokens: cacheWrite, output_tokens: output });
+
+const FIRST = codexInfo(totals(10, 4, 0, 2), 10);
+const NO_TOTALS = codexInfo(undefined, 20);
+const SOME_TOTALS = codexInfo(totals(30, undefined, undefined, 5), 20);
+const SET_BACK = codexInfo(totals(0, 0, 0, 0), 0);
+const HIGHER = totals(60, 24, 0, 9);
+const COUNTED_ON = [FIRST, SET_BACK, SET_BACK, codexInfo(HIGHER, 60)];
+
+for (const [record, items, tokens, peakContext, lastContext] of [
+  ['a request without totals', [FIRST, NO_TOTALS], null, 20, 20],
+  ['a request whose totals are null', [FIRST, codexInfo(null, 20)], null, 20, 20],
+  ['a request whose totals are empty', [FIRST, codexInfo({}, 20)], null, 20, 20],
+  ['a request with some totals', [FIRST, SOME_TOTALS], figures(null, null, null, 5), 20, 20],
+  ['a request with the cached count only', [FIRST, codexInfo(totals(undefined, 4), 20)], figures(null, 4, null, null), 20, 20],
+  ['an event without info', [FIRST, null], figures(6, 4, 0, 2), 10, 10],
+  ['empty totals after a compaction', [FIRST, codexCompaction, codexInfo({}, 0)], figures(6, 4, 0, 2), 10, null],
+  ['totals of four nulls after a compaction', [FIRST, codexCompaction, codexInfo(totals(null, null, null, null), 0)], figures(6, 4, 0, 2), 10, null],
+  ['one of the same totals after a compaction', [FIRST, codexCompaction, codexInfo(totals(10), 0)], figures(6, 4, 0, 2), 10, null],
+  ['the same totals after a compaction', [FIRST, codexCompaction, codexInfo(totals(10, 4, 0, 2), 0)], figures(6, 4, 0, 2), 10, null],
+  ['no totals after a compaction', [FIRST, codexCompaction, codexInfo(undefined, 0)], figures(6, 4, 0, 2), 10, null],
+  ['higher totals after a compaction', [FIRST, codexCompaction, codexInfo(HIGHER, 0)], figures(36, 24, 0, 9), 10, null],
+  ['neither totals nor a last input', [FIRST, codexInfo(undefined, undefined)], null, null, null],
+  ['a request without totals, then new totals', [FIRST, NO_TOTALS, codexInfo(HIGHER, 30)], figures(36, 24, 0, 9), 30, 30],
+  ['a first request without totals, then new totals', [NO_TOTALS, codexInfo(HIGHER, 30)], figures(36, 24, 0, 9), 30, 30],
+  ['a request without totals, then new totals after a compaction', [FIRST, NO_TOTALS, codexCompaction, codexInfo(HIGHER, 0)], figures(36, 24, 0, 9), 20, null],
+  ['a request with some totals, then all of them', [FIRST, SOME_TOTALS, codexInfo(totals(30, 4, 0, 5), 0)], figures(26, 4, 0, 5), 20, 20],
+  ['a request without totals, then a compaction without them', [FIRST, NO_TOTALS, codexCompaction, codexInfo(undefined, 0)], null, 20, null],
+  ['a request without totals, then the old totals', [FIRST, NO_TOTALS, FIRST], null, 20, 10],
+  ['a request without totals, then one and then all of the old totals', [FIRST, NO_TOTALS, codexCompaction, codexInfo(totals(10), 0), codexInfo(totals(10, 4, 0, 2), 0)], null, 20, null],
+  ['totals set back to 0', [FIRST, SET_BACK, SET_BACK], figures(6, 4, 0, 2), 10, 10],
+  ['totals set back to 0 without any request', [codexInfo(totals(10, 4, 0, 2), 0), SET_BACK, SET_BACK], figures(6, 4, 0, 2), null, null],
+  ['totals set back to 0 and counted on', COUNTED_ON, figures(42, 28, 0, 11), 60, 60],
+  ['totals set back to 0, then the same totals as before', [FIRST, SET_BACK, FIRST], figures(12, 8, 0, 4), 10, 10],
+  ['totals set back to 0, then lower ones than before', [codexInfo(HIGHER, 60), SET_BACK, FIRST], figures(42, 28, 0, 11), 60, 10],
+  ['totals set back to 0 without a cache write count', [codexInfo(totals(10, 4, undefined, 2), 10), codexInfo(totals(0, 0, undefined, 0), 0)], figures(6, 4, null, 2), 10, 10],
+  ['a request without totals before they are set back', [FIRST, NO_TOTALS, SET_BACK, codexInfo(HIGHER, 60)], null, 60, 60],
+  ['a first request without totals before they are set back', [NO_TOTALS, SET_BACK, codexInfo(HIGHER, 60)], null, 60, 60],
+  ['a request without its cached count before the totals are set back', [FIRST, codexInfo(totals(30, undefined, 0, 5), 20), SET_BACK, codexInfo(HIGHER, 60)], figures(null, null, 0, 14), 60, 60],
+  ['a request without totals after they are set back, then new ones', [FIRST, SET_BACK, NO_TOTALS, codexInfo(HIGHER, 60)], figures(42, 28, 0, 11), 60, 60],
+  ['totals that fall, but not to 0', [codexInfo(HIGHER, 60), codexInfo(totals(30, 12, 0, 5), 10), codexInfo(totals(40, 14, 0, 6), 10)], null, 60, 10],
+  ['totals that fall, but not to 0, after a request without them', [codexInfo(HIGHER, 60), NO_TOTALS, codexInfo(totals(30, 12, 0, 5), 10), codexInfo(totals(40, 14, 0, 6), 10)], null, 60, 10],
+  ['totals that fall, but not to 0, and then rise above the old ones', [codexInfo(HIGHER, 60), codexInfo(totals(30, 12, 0, 5), 10), codexInfo(totals(80, 26, 0, 10), 50)], null, 60, 50],
+  ['totals that fall to 0, except for the cache write count', [FIRST, codexInfo(totals(0, 0, 5, 0), 0)], null, 10, 10],
+  ['a count that returns below its last known value', [FIRST, SOME_TOTALS, codexInfo(totals(40, 2, 0, 6), 10)], null, 20, 10],
+]) {
+  test(`Codex totals cover every request or are unavailable: ${record}`, () => {
+    const session = sessionOf(codexRecord(...items));
+    assert.deepEqual(session.tokens, tokens);
+    assert.deepEqual(session.totalTokens, tokens);
+    assert.deepEqual(contexts(session), { peakContext, lastContext });
+  });
+}
+
+test('subagents take their contexts from whole requests, and the common total counts each request once', () => {
+  const file = claudeRecord([complete('m')], { parts: IN_PARTS, repeated: REPEATED });
+  const session = sessionOf(file);
+  assert.deepEqual(session.subagents.map((a) => [a.id, a.peakContext, a.lastContext]), [['parts', 1010, 1010], ['repeated', 100, null]]);
+  assert.deepEqual(session.totalTokens, figures(210, 2000, 50, 60));
+  const text = runUsage([file]).stdout;
+  assert.match(text, /^    parts  .*, requests 1, peak context 1,010, input 10, cache read 1,000, cache write 0, output 20$/m);
+  assert.match(text, /^  all tokens +input 210, cache read 2,000, cache write 50, output 60$/m);
+});
+
+for (const [record, write, tokens, peakContextMean] of [
+  ['a message whose entries each hold a part', () => claudeRecord(IN_PARTS), figures(3010, 1000, 0, 27), 2005],
+  ['a Codex request without totals', () => codexRecord(FIRST, NO_TOTALS), null, 1510],
+  ['Codex totals set back to 0', () => codexRecord(...COUNTED_ON), figures(3042, 28, 0, 18), 1530],
+]) {
+  test(`a group takes over the figures of ${record}, in the JSON and in the text`, () => {
+    const files = `g=${write()},${claudeRecord([plain('x', 3000, 7)])}`;
+    const [group] = measure('--group', files).groups;
+    assert.deepEqual(group.totalTokens, tokens);
+    assert.deepEqual([group.peakContextMax, group.peakContextMean], [3000, peakContextMean]);
+    const text = runUsage(['--group', files]).stdout;
+    const row = (label) => printed(new RegExp(`^${label} +(\\S+)$`, 'm').exec(text)[1]);
+    assert.deepEqual(['input', 'cache read', 'cache write', 'output'].map(row), Object.values(tokens ?? figures(null, null, null, null)));
+    assert.deepEqual(['peak context max', 'peak context mean'].map(row), [3000, peakContextMean]);
+  });
+}
+
+for (const [record, write, tokens, peakContext] of [
+  ['a message whose entries each hold a part', () => claudeRecord(IN_PARTS), figures(10, 1000, 0, 20), '1,010'],
+  ['a Codex request without totals', () => codexRecord(FIRST, NO_TOTALS), null, '20'],
+  ['a Codex request with some totals', () => codexRecord(FIRST, SOME_TOTALS), figures(null, null, null, 5), '20'],
+  ['empty Codex totals after a compaction', () => codexRecord(FIRST, codexCompaction, codexInfo({}, 0)), figures(6, 4, 0, 2), '10'],
+  ['Codex totals set back to 0', () => codexRecord(...COUNTED_ON), figures(42, 28, 0, 11), '60'],
+]) {
+  test(`the text report shows the figures of ${record}`, () => {
+    const { status, stdout: text } = runUsage([write()]);
+    assert.equal(status, 0);
+    const line = (label) => new RegExp(`^  ${label} +(.+)$`, 'm').exec(text)[1];
+    assert.deepEqual(printedTokens(line('main tokens')), tokens);
+    assert.deepEqual(printedTokens(line('all tokens')), tokens);
+    assert.equal(line('peak context'), `${peakContext} tokens`);
+  });
+}
