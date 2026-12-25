@@ -86,9 +86,9 @@ Before using the Agent tool for implementation, apply the
 A subagent starts with a fresh context, and a fork inherits the conversation.
 Decide when to fork under [when to delegate](docs/COLLABORATION.md#when-to-delegate).
 `/context` shows what fills the context, and `/compact` accepts instructions
-on what to keep. The
-[context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools)
-describe the limits, exceptions and hooks.
+on what to keep. See the
+[delegation limit settings](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools)
+and their exceptions.
 
 Built-in Explore, Plan and `web-fetch` skip the startup project instructions,
 including imported policy. A custom agent with `omitClaudeMd` can skip them

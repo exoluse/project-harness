@@ -84,8 +84,8 @@ when needed under [when to delegate](docs/COLLABORATION.md#when-to-delegate).
 Where finished threads stay open, they count against
 `agents.max_concurrent_threads_per_session`. Close them after extracting the
 result when the tool supports closure. `/status` shows token usage and remaining
-context. The [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools)
-give the settings and hooks.
+context. See the
+[delegation limit settings](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools).
 
 Last checked: 2026-12-07 against the Codex
 [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) and

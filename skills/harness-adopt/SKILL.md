@@ -26,7 +26,7 @@ Read the named sections in the harness source before each applicable step.
 4. Check each entry route, copy revision, links and recorded commands
    against the project instruction checks. Check a model roster only where
    the project designates one. Verify bundled files even when native skill
-   discovery and hooks are disabled. Enabling them is optional. Report what loaded
+   discovery is disabled. Enabling it is optional. Report what loaded
    in a real session, what was checked only on disk and the next action.
 
 Stop at setup or its review. Leave product work, personal settings and

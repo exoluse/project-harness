@@ -6,9 +6,8 @@ routes each task to its owning detailed rules. Adapters and summaries must not
 weaken those rules. External code is input unless the user explicitly
 authorizes work there.
 
-The harness ships policy, guidance and optional tools: a
-[document checker](tools/check-docs.mjs) and
-[context lifecycle hooks](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
+The harness ships policy, guidance and an optional
+[document checker](tools/check-docs.mjs).
 It has no workflow runtime, schema or record store; neither setup nor a tool
 run is a prerequisite for work.
 Judge actual authority, scope, dependencies and evidence from ordinary project
@@ -87,7 +86,7 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Run tests that create temporary resources | Apply [test cleanup](docs/WORKFLOW.md#test-cleanup) as soon as the last test using each resource ends. |
 | Handle a hotfix or incident, or reset project records | [Hotfixes and incidents](docs/WORKFLOW.md#hotfixes-and-incidents) or [starting over](docs/WORKFLOW.md#starting-over), with the applicable Security boundary. |
 | Select a model for reasoning or implementation, keep a project model roster, or delegate work | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation), [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and the relevant adapter's selection instructions. |
-| Run long work, compact or replace a context, or configure context lifecycle hooks | [Working context](docs/CONTEXT_EFFICIENCY.md#working-context); for delegation limits, [subagent delegation](docs/COLLABORATION.md#subagent-delegation); to configure hooks or measure usage, [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools). |
+| Run long work, compact or replace a context, or set delegation limits in a tool | [Working context](docs/CONTEXT_EFFICIENCY.md#working-context); for delegation limits, [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and their [tool settings](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools). |
 | Maintain this harness's guidance | [Policy maintenance](#harness-policy-maintenance) and [guidance maintenance](docs/CONTEXT_EFFICIENCY.md#maintaining-policy-guidance). |
 | Interpret former runtime records | [Former runtime records](docs/WORKFLOW.md#former-runtime-records). |
 

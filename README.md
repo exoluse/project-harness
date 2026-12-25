@@ -73,7 +73,7 @@ The [file list and ZIP command](docs/DATA_MODEL.md#files-in-the-copy) in the cho
 4. **An existing project starts from its actual state.** Record the intake commit, analysis scope, what is already implemented and the known verification and deployment status in the overview. Requirements recovered from code are marked as observed or inferred; only what the customer confirmed counts as a confirmed requirement. Existing documents and IDs stay as they are and are referenced.
 5. **Add tool settings when the project has secrets, deployments or shared branches.** Policy text changes what the agent attempts; it does not stop execution. Configure blocked secret-file reads and prompts for risky commands from the [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls), and keep the actual boundary, such as refusing force pushes, in controls the agent cannot change, like branch protection.
 6. **If the project uses a model roster, pin the main model.** In the root entry file, record which models each tier may use, the basis and the date checked. Test each listed model in the actual tool and account because access can differ from the tool's list. Pin the main session to a strongest-tier model using the tool's adapter. See the [project model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster).
-7. **Optionally add the context lifecycle hooks.** For long tasks, see the [settings and limits for each tool](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools). By default, keep at most three subagents active and delegate only one level deep, including where the tool cannot enforce these limits. Hooks supply the result format and prompt a recovery check after compaction. Claude Code hooks also tell compaction what to keep and flag repeated failures. Adjust hook behavior in `calm.config.json` at the project root.
+7. **Optionally set the delegation limits in the tool.** By default, keep at most three subagents active and delegate only one level deep, including where the tool cannot enforce these limits. See the [settings and exceptions for each tool](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools).
 
 Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview and current resumption point. Keep the project's own README. It introduces the product and links to its overview and to the usage guide in the harness source repository at the recorded revision. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files). To check actual behavior, try [discovery and resumption](docs/CONTEXT_EFFICIENCY.md#testing-discovery-and-resumption) in a fresh session without naming the files to read.
 
@@ -342,14 +342,6 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 > Summarize the changes to my assigned items so far and the actual verification results.
 > Include unfinished work, blockers, pending shared-document changes and what the next contributor should do first.
 
-**Check whether the context hooks help**
-
-> Run 〈the same task〉 〈3〉 times with the context lifecycle hooks and 〈3〉 times without.
-> Lower the auto-compact window to 〈100000〉 tokens so each run compacts, and set 〈an output format and one constraint〉 at the start.
-> Check each result against those conditions, compare the usage figures, and keep total spend under 〈$20〉.
-
-The agent reports each run's result and spend, and what so few runs can and cannot show.
-
 </details>
 
 <details>
@@ -462,10 +454,6 @@ The agent removes each test-only directory, scratch script, container or cache a
 If work is blocked, the report identifies the cause and affected scope. A handoff states in the commit message what was done and which inputs are needed; the next action stays in the work item.
 
 You can check document links and heading anchors yourself with `node tools/check-docs.mjs [document path]`. In an adopting project, run it from the harness copy, such as `node harness/tools/check-docs.mjs project-docs`. It needs only Node and changes no files; its scope is described under [document checker](docs/CONTEXT_EFFICIENCY.md#document-checker).
-
-To see how a session used its context, run `node tools/calm/calm-usage.mjs <session file>` on a Claude Code transcript or Codex rollout. It reports tokens, peak context, compactions, tool calls and subagents; `--group before=<files> --group after=<files>` compares runs of the same task. Figures the record does not hold, such as cost, are shown as unavailable.
-
-These figures show what the context rules cost, not whether they help. Their effect appears after a compaction or a handover: whether the requirements and decisions given early still hold, and whether a failed approach comes back. A very large task is not needed to see it. Lower the auto-compact window so that a moderate task compacts, run it several times with and without the hooks, and check each result against the conditions set at the start. One pair of runs shows mostly noise. See [context lifecycle tools](docs/CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
 
 ### States and verification kinds
 

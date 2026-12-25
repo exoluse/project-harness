@@ -207,7 +207,7 @@ self-assessment.
 
 - Run at most three subagents at once, and delegate one level deep. Apply
   any project-specific limits in the
-  [tool settings](CONTEXT_EFFICIENCY.md#context-lifecycle-tools).
+  [tool settings](CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools).
   Where enforcement is absent or uncertain, track active assignments and
   tell each subagent to return follow-up work to the caller.
 - Retry a failed delegation once, with a corrected brief. After that, reassess

@@ -195,7 +195,7 @@ Required project, contract and CI checks retain their specified tools and scope.
 Model availability, selection options and tool configuration syntax change
 outside this repository. Tool-specific details live in the adapters, the
 [tool-level control snippets](SECURITY.md#tool-level-supporting-controls) and
-the [context lifecycle tools](#context-lifecycle-tools). Mark
+the [delegation limits](#delegation-limits-in-the-tools). Mark
 each such passage with `Last checked: YYYY-MM-DD` and the official source it
 was checked against. Recheck against that source in any of these cases:
 
@@ -435,35 +435,19 @@ continue authorized work in small steps and rely on the tool's automatic
 compaction, which stays enabled. A fresh session
 continues from the resumption state.
 
-## Context lifecycle tools
+## Delegation limits in the tools
 
-`tools/calm/` holds optional hooks and a usage report for
-[working context](#working-context) and
-[subagent delegation](COLLABORATION.md#subagent-delegation). They need Node
-and no packages. In an adopting project, run them from the
-[harness copy](DATA_MODEL.md#harness-copy), such as `harness/tools/calm/`.
-Neither is a prerequisite for work. After changing them, run
-`node --test tools/calm/calm.test.mjs` in the source repository.
-
-Each rule is enforced by the tool, injected as text by a hook, or left to the
-agent. A hook injects its text whenever its event fires and its condition
-holds; acting on the text stays with the agent.
+These settings let a tool enforce the
+[delegation limits](COLLABORATION.md#limits-and-ending).
 
 | Rule | Claude Code | Codex | Kind |
 |---|---|---|---|
 | At most three concurrent subagents | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `agents.max_concurrent_threads_per_session` | Enforced by the tool, once set |
 | No nested delegation | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 | `agents.max_depth = 1` applies to V1 only. V2 ignores it. | Enforced by these settings only where supported |
 | Start with a fresh context | Use a non-fork subagent. `CLAUDE_CODE_FORK_SUBAGENT=0` disables fork mode. | Select a fresh context where the tool offers a choice | Agent follows [when to delegate](COLLABORATION.md#when-to-delegate) |
-| The subagent's result contract | `SubagentStart` hook | `SubagentStart` hook | Injected |
-| What compaction must preserve | `PreCompact` hook | `PreCompact` ignores plain text output | Injected in Claude Code |
-| Recovery check after compaction | `SessionStart` hook, source `compact` | `SessionStart` hook, source `compact` | Injected |
-| Repeated-failure advice | `PostToolUseFailure` hook | Not available | Injected |
-| Token, context and agent figures | `calm-usage.mjs` | `calm-usage.mjs` | Report |
-| Brief and result content, retries, independent review | — | — | Agent |
 
-Follow the [delegation limits](COLLABORATION.md#limits-and-ending) even where
-the tool cannot enforce them. A parsed setting alone cannot establish enforcement.
-Claude Code has these exceptions.
+Follow the limits even where the tool cannot enforce them. A parsed setting
+alone cannot establish enforcement. Claude Code has these exceptions.
 
 - Both limit variables need v2.1.217 or later. Older versions ignore them.
 - Resuming a finished subagent or starting a fork with `/subtask` takes a
@@ -471,138 +455,45 @@ Claude Code has these exceptions.
 - Sessions with ultracode active are exempt from the concurrency limit.
 - At the depth limit a fork keeps the `Agent` tool, but calling it returns an error.
 
-Claude Code runs `SubagentStart` hooks for its built-in `web-fetch` subagent
-only from managed settings, so that subagent gets no result contract from
-project settings. Codex's `compact_prompt` replaces its whole compaction
-prompt, so no preservation text is added there.
-
-The failure check keeps two counts. Either one reaching `repeatLimit` gives
-its own advice.
-
-- **Same error.** Counts one error text, ignoring digits, letter case and
-  spacing. The advice is to stop repeating the approach. An abort, such as a
-  timeout, is counted apart from an error the tool reported.
-- **Same action.** Counts one command, file or URL, or otherwise the whole tool
-  input. Its errors may differ, as in a fix-and-rerun cycle. The advice is to
-  check for progress and carry on where there is some.
-
-Neither count resets when a call succeeds. Hooks that run at the same time can
-lose an update to the shared state, so failures in parallel calls may be
-undercounted.
-
-**Configuration.** Put `calm.config.json` at the project root to change the
-defaults. Each key is optional:
-
-```json
-{
-  "compaction": { "preserve": true, "recoveryCheck": true },
-  "subagents": { "resultContract": true },
-  "failures": { "repeatLimit": 3 }
-}
-```
-
-`repeatLimit` 0 turns the failure check off. An unknown key or invalid value
-makes each hook exit with an error and inject nothing. A `context` section
-left from an earlier version is ignored; remove it.
-`node harness/tools/calm/calm-hook.mjs --check` prints the effective
-configuration and notes such a section. The delegation limits stay in each tool's own settings below,
-so each value has one owner. Hook state stays in the system temporary
-directory, outside the project. Set `CALM_LOG` to a file path to record one
-line per handled event.
-
-**Usage report.** `node harness/tools/calm/calm-usage.mjs <session file or
-folder>` reports requests, token totals, peak context, compactions, tool
-calls and, for Claude Code, each subagent's type, depth and tokens. To
-compare runs of one workload, name groups:
-`--group before=<paths> --group after=<paths>`. A figure the record does not
-hold, such as cost, is shown as unavailable. A total or peak is too when a
-request, subagent or session it covers lacks the figure. Compare only runs
-of the same task, model and starting state; a claimed saving needs that
-[measurement](#accountability-and-tool-limits).
-
-These figures show what the rules cost, not whether they help. Their effect
-appears only after a compaction or a replacement, so measure it on work that
-reaches one:
-
-1. Lower the auto-compact window so a moderate task compacts, such as
-   `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` in Claude Code or
-   `model_auto_compact_token_limit` in Codex.
-2. State requirements and a decision early in the task.
-3. Run the same task several times with the hooks and several times without.
-4. Check each result against the early requirements and decision. Check also
-   whether an approach that failed was tried again.
-5. Compare the usage figures of the two groups.
-
-One pair of runs shows mostly noise. Report the number of runs and the spend
-with the result.
-
-Claude Code, in the project's `.claude/settings.json`. Every hook entry runs
-the same command:
+Claude Code, in the project's `.claude/settings.json`:
 
 ```json
 {
   "env": {
     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "3",
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
-  },
-  "hooks": {
-    "SessionStart": [{ "matcher": "compact|clear", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
-    "PreCompact": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
-    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
-    "PostToolUseFailure": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/harness/tools/calm/calm-hook.mjs\"" }] }]
   }
 }
 ```
 
-Codex, in the trusted project's `.codex/config.toml`. Codex reviews hooks
-before running them; approve these through `/hooks`. Repeat the hook table for
-`SubagentStart` and `SessionEnd` without the matcher. Codex
-runs hook commands in the session's working directory, so the command
-resolves the script from the Git root, as its documentation recommends:
+Codex, in the trusted project's `.codex/config.toml`:
 
 ```toml
 [agents]
 max_concurrent_threads_per_session = 3
 # V1 only. V2 ignores this setting.
 max_depth = 1
-
-[[hooks.SessionStart]]
-matcher = "compact"
-
-[[hooks.SessionStart.hooks]]
-type = "command"
-command = 'node "$(git rev-parse --show-toplevel)/harness/tools/calm/calm-hook.mjs" --tool codex'
 ```
 
-Last checked: 2026-12-18 for delegation limits and compaction output against
-the Codex [configuration schema](https://learn.chatgpt.com/docs/config-schema.json),
+Last checked: 2026-12-18 against the Codex
+[configuration schema](https://learn.chatgpt.com/docs/config-schema.json) and
 [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
-and [hooks](https://learn.chatgpt.com/docs/hooks), and the Claude Code
-[subagents](https://code.claude.com/docs/en/sub-agents),
-[environment variables](https://code.claude.com/docs/en/env-vars)
-and [hooks](https://code.claude.com/docs/en/hooks#precompact-output) documentation.
+documentation, and the Claude Code
+[subagents](https://code.claude.com/docs/en/sub-agents) and
+[environment variables](https://code.claude.com/docs/en/env-vars) documentation.
 The [Codex CLI 0.177.1 schema](https://github.com/openai/codex/blob/rust-v0.177.1/codex-rs/core/config.schema.json#L73-L75)
 also limits `max_depth` to V1. No new enforcement trial was run.
 
 Last checked: 2026-12-07 against the Claude Code
-[hooks](https://code.claude.com/docs/en/hooks),
-[subagents](https://code.claude.com/docs/en/sub-agents),
-[environment variables](https://code.claude.com/docs/en/env-vars) and
-[status line](https://code.claude.com/docs/en/statusline) documentation, and
-the Codex [hooks](https://learn.chatgpt.com/codex/hooks.md),
+[subagents](https://code.claude.com/docs/en/sub-agents) and
+[environment variables](https://code.claude.com/docs/en/env-vars) documentation,
+and the Codex
 [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) and
 [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
 Claude Code 2.1.267 on Windows ran the settings above in headless sessions.
 The fourth of four overlapping subagents was refused. Depth 1 removed the
-subagent's `Agent` tool. Every listed hook fired. With Opus, compaction kept the stated requirement and decision
-with and without the `PreCompact` text; no effect of that text was measured.
-With Sonnet, headless `/compact` refused to summarize in all three runs,
-with and without the hook. The documented gaps in the limits were not
-exercised. Codex CLI 0.153.4 parsed the `[agents]` keys and the hook handler
-shape, but it also accepts unknown event names. The Codex event names
-therefore rest on its documentation, and its hooks were not run, on Windows
-or elsewhere.
+subagent's `Agent` tool. The documented gaps in the limits were not
+exercised. Codex CLI 0.153.4 parsed the `[agents]` keys.
 
 ## Model selection and delegation
 

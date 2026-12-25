@@ -1003,8 +1003,8 @@ its adapter. They are not path-scoped rules for the copy's folder.
 
 Use the file list from the chosen harness commit. The paths after `--`
 below are the complete list for this revision. Preserve their relative
-paths and contents. Both adapters, the [skills](../skills/) and supporting
-tools ship together. Using a skill or running a tool remains optional.
+paths and contents. Both adapters, the [skills](../skills/) and the document
+checker ship together. Using a skill or running the checker remains optional.
 
 One way to export the copy is to run this command at the harness repository
 root with `HEAD` at the chosen commit. Choose an unused archive name.
@@ -1017,8 +1017,7 @@ git archive --format=zip --prefix=harness/ --output=harness.zip HEAD -- \
   docs/DATA_MODEL.md docs/DEVELOPMENT_METHOD.md docs/SECURITY.md docs/WORKFLOW.md \
   skills/harness-adopt/SKILL.md skills/harness-handoff/SKILL.md \
   skills/harness-resume/SKILL.md skills/harness-review/SKILL.md \
-  tools/check-docs.mjs tools/calm/calm-core.mjs \
-  tools/calm/calm-hook.mjs tools/calm/calm-usage.mjs
+  tools/check-docs.mjs
 ```
 
 Keep the harness READMEs, images, examples, tests and repository settings
