@@ -57,7 +57,8 @@ Last checked: 2026-12-24 against the [Codex models](https://learn.chatgpt.com/do
 documentation. Model switching was not exercised.
 
 The [Claude Code adapter](CLAUDE.md#model-tiers) records how reasoning effort
-changed rule reading in that tool. This was not checked in Codex.
+changed rule reading in that tool. In Codex, rule reading was
+[observed](#in-an-adopting-project) at high effort only.
 
 To pin the main session under a project's
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
@@ -143,6 +144,12 @@ Last checked: 2026-12-18 against the Codex
 and [worktree guidance](https://learn.chatgpt.com/docs/environments/git-worktrees).
 On Windows, CLI 0.177.1 showed the root instruction in a test project.
 Adding a root override replaced it in the rendered prompt.
+
+Last checked: 2026-12-26 by observation in 50 `codex exec` sessions of CLI
+0.177.1 on Windows, all at high effort. The fixture's root `AGENTS.md` told
+Codex to read the policy, this adapter and the project entry from start to end.
+Every session read all three in full before its first edit, 47 on
+`gpt-6.2-sol` and three on `gpt-6.3-astra`.
 
 ### Optional skills
 

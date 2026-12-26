@@ -193,9 +193,10 @@ until they answer. The next agent has only the record and cannot notice a wrong
 reading.
 
 Do not ask again about what the user's message accepts as you had written it,
-such as an approved plan or a rule kept as is. A rule the message does not
-mention is not accepted. Where a new condition touches such a rule, show its
-result among the cases.
+such as an approved plan or a rule kept as is. Still ask about every case of a
+condition it sets or changes. A rule the message does not mention is not
+accepted. Where such a rule covers the same date, amount or state as a new
+condition, add the result it now gives to the cases.
 
 For an uncovered commitment, apply the
 [material-change criteria](docs/APPROVALS.md#material-changes). Prepare the
