@@ -192,6 +192,11 @@ reply, ask whether the results are right and keep that question in the plan
 until they answer. The next agent has only the record and cannot notice a wrong
 reading.
 
+Do not ask again about what the user's message accepts as you had written it,
+such as an approved plan or a rule kept as is. A rule the message does not
+mention is not accepted. Where a new condition touches such a rule, show its
+result among the cases.
+
 For an uncovered commitment, apply the
 [material-change criteria](docs/APPROVALS.md#material-changes). Prepare the
 delta and obtain the actual owner's decision before affected work. Ask only

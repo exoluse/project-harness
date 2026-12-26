@@ -685,7 +685,7 @@ record the decision and its covered scope in its owner under
 [Approvals](APPROVALS.md#preparing-and-recording-one-decision).
 Replace the superseded instruction in its owner; version history keeps it. Update the affected owning
 definitions and the work item's current basis before the next action that
-relies on the decision, and always before you reply. Record and confirm the
+relies on the decision, and always before you reply. Record and confirm any
 [cases that test your reading](../AGENTS.md#authority-and-decisions) with it.
 A commit message cannot replace the current owning instructions. Unaccepted suggestions remain proposals.
 
