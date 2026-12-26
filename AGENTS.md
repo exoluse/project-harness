@@ -184,8 +184,11 @@ messages. Routine request-origin notes are not required under
 
 [Record in the project documents](docs/DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions)
 what the user decided or approved in conversation, before any work relies on it
-and always before you reply. Correct every line it overturns. Then test your
-reading of it. For each condition in it, such as a date limit, an amount or a
+and always before you reply. Correct every line it overturns. To find them,
+search all project documents for the same date, amount or state. A match often
+stops in the middle of a sentence, so print the lines around it and read the
+sentence to its end before you leave it unchanged. Then test your reading of
+the decision. For each condition in it, such as a date limit, an amount or a
 state, record one case that just meets it and one that just misses it, with the
 result of each, as acceptance criteria. Show the user these cases in the same
 reply, ask whether the results are right and keep that question in the plan
