@@ -275,6 +275,13 @@ write it as a [request](COLLABORATION.md#requests-from-other-areas) at the start
 of `project-docs/order/order-plan.md`. The next session in that area tells its
 user about it first.
 
+Suppose the user there wants to wait for the redesign of the orders page. The
+[request stays](COLLABORATION.md#answering-a-request), with that reason and the
+redesign as the time to look again. It also stays if they only turn down sharing
+the search formatter, because the page still shows one for zero. It goes once a
+check shows zero there, or once they decide to take the count off that page for
+good.
+
 Suppose the user reviews that revision and explicitly directs the agent to
 implement it. The work document can now state that the user, in the
 review of `a12bc34`, authorized the formatter correction and its regression

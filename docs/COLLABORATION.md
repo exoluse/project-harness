@@ -33,25 +33,56 @@ affected consumers, tests and fixtures under the
    beside its [position](DATA_MODEL.md#where-the-position-lives), at the start of
    its plan. Where the area has no documents yet, start its plan with the request
    and link it from the overview. A request changes none of that area's rules or
-   code, so neither it nor its answer needs agreement first. Tell the user that
+   code, so writing it or its answer needs no agreement first. Tell the user that
    you wrote it.
 3. In your own plan, name the work that waits and link the request. Continue
    the rest.
 
-A request states:
+A request is an [open item](DATA_MODEL.md#open-items) of the area that has to
+solve the problem. It states:
 
-- what is needed and why, with the defect, the failure observed or the evidence
-  that is missing;
+- the problem: what is needed and why, with the defect, the failure observed or
+  the evidence that is missing;
+- any solution you propose, apart from the problem;
+- what will show that the problem is solved;
 - the area it comes from, the affected consumers and the work that waits;
 - the next action and the point before which it is needed.
 
 If the same request is already there, add only what is new. Where the task
-allows no edits, report the request instead of writing it.
+allows no edits, report the request instead of writing it. Where a tracker owns
+open items, the request lives there instead.
+
+### Answering a request
 
 A session that starts in an area reads its requests first and tells the user
-about them. One that the user accepts becomes a requested item. Once a request
-is done or declined, delete it and write the answer in the plan that waits for
-it. Where a tracker owns open items, the request lives there instead.
+about them. One that the user accepts becomes a requested item.
+
+Declining a request does not solve its problem. A request therefore stays until
+you have confirmed one of these under
+[resolution and closure](WORKFLOW.md#resolution-closure-and-dependent-work):
+
+- The problem is solved. Making the proposed change does not prove that by
+  itself.
+- The problem no longer needs solving, because it no longer applies or the user
+  decided to drop it for good.
+
+Then write the answer in each plan that waits for it, repair the links to the
+request and delete it. Work that still lacks what it waited for stays blocked in
+its own plan.
+
+Any other answer leaves the problem unsolved:
+
+- **It is put off.** Keep the request. Record the deferral with its reason, the
+  next action and when to look again.
+- **Only the proposed solution is declined.** Keep the request. Record why, and
+  make finding another solution the next action.
+- **Another area has to solve it.** Write the request at the start of that area's
+  plan, with where it came from. Link it from the plans that wait. Only then
+  delete it here.
+- **It is unclear whether the user means for now or for good.** Keep the request.
+  Ask which they mean if later work depends on it.
+
+Follow a clear answer without asking again, in later sessions too.
 
 ### While work waits
 

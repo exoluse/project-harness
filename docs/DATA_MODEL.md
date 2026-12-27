@@ -425,7 +425,8 @@ assume so or report it as such.
 ### Taking over
 
 Enter from the position and read the records it links, in order. Tell the user
-about any requests from other areas. Then, before the next step:
+about any [requests from other areas](COLLABORATION.md#answering-a-request).
+Then, before the next step:
 
 1. Compare the position with the owning records and the actual checkout,
    including any effects an interrupted step may have had. Judge uncommitted
@@ -1059,7 +1060,9 @@ a dependency, unresolved impact or handoff, use the follow-up content below.
 
 Use the existing [item boundaries](#independent-items-and-supporting-detail).
 Keep a parent-specific question in the owning requirement, design, plan or
-task when it needs no separate management boundary. A separately
+task when it needs no separate management boundary. What another area has to
+solve goes to that area's plan as a
+[request](COLLABORATION.md#requests-from-other-areas). A separately
 assigned investigation, decision or shared issue with its own completion status
 owns a separate semantic path, such as `user/search-permission-question.md`.
 State whether it is a question, risk or other finding in its body. Retain

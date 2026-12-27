@@ -52,8 +52,10 @@ its documents:
    work that depends on it and continue the rest.
 6. **Leave another area its work in writing.** A change it still has to make, a
    defect you found there or a shared rule you changed goes at the top of its
-   plan as a [request](docs/COLLABORATION.md#requests-from-other-areas). Neither
-   the request nor its answer needs agreement first; tell the user you wrote it.
+   plan as a [request](docs/COLLABORATION.md#requests-from-other-areas). Writing
+   the request or its answer needs no agreement first; tell the user you wrote
+   it. A request stays until its problem is
+   [solved or no longer needs solving](docs/COLLABORATION.md#answering-a-request).
 7. **Report against the request.** Compare the result with each requested item,
    not only with the criteria you wrote. Report each as done, not done or done
    differently, with the reason.
@@ -103,7 +105,7 @@ subsections, read its opening and the subsections the work needs. In
 | Start product work directly, through tools or by delegation, or resume it | [Implementation boundary](docs/WORKFLOW.md#when-implementation-starts) and [plan approval](docs/APPROVALS.md#implementation-plan-approval) with [readiness](docs/APPROVALS.md#coverage-and-currentness). |
 | Establish scope, interpret delegated judgment, change a commitment or cancel | Relevant [Approvals](docs/APPROVALS.md) criteria, including [delegated judgment](docs/APPROVALS.md#decision-requests-and-delegated-judgment), and the actual request or decision. |
 | Start documented work, continue it, stop it or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state). |
-| Need something from another area, find a defect there or change something shared | [Between areas](docs/COLLABORATION.md#between-areas). |
+| Need something from another area, find a defect there, change something shared or answer another area's request | [Between areas](docs/COLLABORATION.md#between-areas). |
 | Work alongside other writers or integrate Git work | [Concurrent writers](docs/COLLABORATION.md#concurrent-writers). |
 | Write, organize or check project documents, or use an external tracker | The sections the [Information model](docs/DATA_MODEL.md) table names for that work. |
 | Apply the harness to a project, sync its harness copy or maintain its entry instructions | [Harness copy](docs/DATA_MODEL.md#harness-copy), [project instruction files](docs/DATA_MODEL.md#project-instruction-files) and, for a subtree, [path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files). |
