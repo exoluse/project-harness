@@ -62,11 +62,17 @@ from the items it covers. Capture these details before relying on approval.
 
 Use ordinary prose or links. No transcript, message ID, chat link or separate
 approval log is required. Keep the decision distinct from the agent's check
-results and the item's [execution mode](DATA_MODEL.md#what-the-task-declares).
+results and the item's [execution mode](DEVELOPMENT_METHOD.md#what-each-task-declares).
 
-## Clear implementation requests
+## Implementation plan approval
 
-Treat a direct implementation/fix request as clear when all of these hold:
+Before [implementation](WORKFLOW.md#when-implementation-starts), establish
+which scope already has explicit user approval. This applies equally to a
+[compact plan](DEVELOPMENT_METHOD.md#choosing-planning-depth).
+
+### What a request settles
+
+Treat a direct implementation or fix request as clear when all of these hold:
 
 - The requested action and target can be identified from the request, session
   context and relevant project inputs; investigation alone is not the request.
@@ -76,22 +82,19 @@ Treat a direct implementation/fix request as clear when all of these hold:
   requiring a material choice outside the agent's established authority or
   [delegated judgment](#decision-requests-and-delegated-judgment).
 
-A clear request settles the requested outcome and bounds. Record them on
-the [owning item](DATA_MODEL.md#what-the-task-declares). For permission to
-implement, apply [plan approval](#implementation-plan-approval).
+A clear request settles the requested outcome and bounds. Record them on the
+[owning item](DEVELOPMENT_METHOD.md#what-each-task-declares). It does not
+approve a plan written later.
 
 The user need not supply exact files, algorithms or test commands. Investigate
 technical unknowns and choose routine details within scope. Clarify missing
 outcomes, boundaries or material choices. Continue independent authorized work.
 
-## Implementation plan approval
+### Asking for approval
 
-Before [implementation](WORKFLOW.md#when-implementation-starts), establish
-which scope already has explicit user approval. This applies equally to a
-[compact plan](DEVELOPMENT_METHOD.md#choosing-planning-depth).
 For any scope that still needs approval, follow these steps.
 
-1. Finish the [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready)
+1. Finish the [planning checks](DEVELOPMENT_METHOD.md#planning-completion-checks)
    for the proposed scope. Resolve consequential gaps before seeking approval.
 2. Show the user the checked plan or link its reviewable version. In the
    message itself, list the requested items, every rule you decided yourself
@@ -102,9 +105,9 @@ For any scope that still needs approval, follow these steps.
 3. Ask the user to authorize implementation of the proposed scope. Wait for an
    explicit decision. While waiting, stay within authorized preparation
    and independent work already covered.
-4. [Record the decision](#preparing-and-recording-one-decision) before
-   starting covered work. Check [readiness](#coverage-and-currentness)
-   separately.
+4. [Record the decision](#preparing-and-recording-one-decision) and turn each
+   agreed proposal into a rule before starting covered work. Check
+   [readiness](#coverage-and-currentness) separately.
 
 A user who has reviewed an existing checked plan can authorize its
 implementation in the request itself. An explicit instruction to implement
@@ -113,6 +116,8 @@ Record and reuse the decision without another presentation or confirmation.
 No special wording is required. Merely naming or supplying a plan, agreeing
 on requirements, silence or advance permission for an unseen plan cannot
 establish approval. A [requested fix](#requested-fixes) is the one exception.
+
+### What an approval covers
 
 One decision may cover several identified plans or areas, or only part of
 one plan. Apply it only to the parts actually approved. Include shared and
@@ -124,8 +129,8 @@ file that holds it. Content added later to an approved or finished plan
 document is not covered. A new feature section, a task that adds scope and a
 [compact correction](DATA_MODEL.md#minimum-documentation-for-a-small-change)
 section each need their own approval, which a [requested fix](#requested-fixes)
-already has. Record each against the sub-scope it covers under
-[what the task declares](DATA_MODEL.md#what-the-task-declares).
+already has. Record each against the
+[sub-scope](DEVELOPMENT_METHOD.md#what-each-task-declares) it covers.
 
 The reverse also holds. Moving a task from a plan section into its own file,
 merging plans, moving sections or reordering work changes no approved scope
@@ -134,6 +139,69 @@ supporting step found while doing it, or an ordinary defect fixed before the
 work is reported finished. A defect found after that follows
 [requested fixes](#requested-fixes), also when it
 [withdraws a pass](WORKFLOW.md#pass-withdrawal).
+
+Within the approved scope, choose technical methods, switch between covered
+plans and run planned checks without further approval. Preserve the agreed
+requirements, contracts, constraints and verification criteria. Assess [material changes](#material-changes)
+by their effects. A new revision or changed record format alone needs no
+new decision.
+
+Preserving a check means it is not weakened, removed or given a different
+expected result. A check added for behavior the approved requirements already
+state stays within the approved scope. This holds also where a planned check
+[could pass with the defect present](WORKFLOW.md#claim-based-verification).
+Define the added check where the area's [checks are owned](WORKFLOW.md#check-status),
+not only in a brief or a report, and say in the report that it was added.
+A check that needs a change in one of the areas
+[material changes](#material-changes) lists is assessed as that change.
+Examples are a changed requirement or interface, a paid service and access to
+user data.
+
+### Coverage and currentness
+
+Check readiness before starting, selecting, delegating or resuming work, even
+when no checkout edit is expected. Compare the work's outcome, actions, paths,
+data, risks, constraints and checks with the decision in force. Confirm
+dependencies and required external permissions. Review the
+[open items](WORKFLOW.md#open-item-lifecycle) affecting the selected scope.
+
+For implementation, confirm the applicable planning checks passed and
+[approval](#implementation-plan-approval) covers the selected work.
+Trace the recorded decision to the user's actual authorization. Compare the
+reviewed version with current inputs and check for later changes or withdrawals.
+A label, handoff summary or earlier product request alone cannot establish
+coverage or readiness. If the basis is missing, contradictory or unreliable, hold affected
+implementation. Recover the basis or ask the user about just the uncertain part.
+
+Record only what the assessment finds missing, as blockers or open questions in
+the owning plan or task. A passed assessment needs no record or checklist, and
+moving to another covered work item needs no new approval. Changed inputs,
+failed checks, conflicting changes or unavailable permissions reopen the
+affected assessment.
+Use [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification) to determine
+which supporting checks remain applicable. Harness policy maintenance uses
+the Git/conversation basis specified in [AGENTS](../AGENTS.md#harness-policy-maintenance).
+
+Never widen an earlier decision's scope or copy evidence into a new PASS
+without assessment.
+
+### Assigning work to subagents
+
+Before approval, the main agent may delegate authorized research, code and
+document analysis, requirements work, design review, plan drafting and review,
+or independent checks for omissions and contradictions. Limit the brief to
+those outputs. Neither agent may start implementation for the unapproved scope.
+
+Before launching or redirecting a subagent for implementation, the main agent
+must confirm three things:
+
+- the written plan passed its [planning checks](DEVELOPMENT_METHOD.md#planning-completion-checks);
+- approval covers the intended outputs and actions;
+- the work item is [ready](#coverage-and-currentness).
+
+Link the plan and approval in the implementation brief. The subagent checks
+those limits before acting and returns gaps to the main agent. Parallelism,
+available capacity and speed never justify starting early.
 
 ### Requested fixes
 
@@ -185,51 +253,6 @@ Specific high-risk and external controls still apply.
 | Add a paid service or send user data to a new provider | Check spending, data and external permissions; obtain any uncovered decision before the effect. |
 | User requests a defined response-format migration | Use the specified outcome to revise the plan. Confirm approval covers the checked migration plan before implementing it. |
 
-## Coverage and currentness
-
-Before starting or resuming work, compare its outcome, actions, paths, data,
-risks, constraints and checks with the decision in force. Confirm dependencies
-and required external permissions.
-
-For implementation, confirm the applicable planning checks passed and
-[approval](#implementation-plan-approval) covers the selected work.
-Trace the recorded decision to the user's actual authorization. Compare the
-reviewed version with current inputs and check for later changes or withdrawals.
-A label, handoff summary or earlier product request alone cannot establish
-coverage. If the basis is missing, contradictory or unreliable, hold affected
-implementation. Recover the basis or ask the user about just the uncertain part.
-
-Record only what the readiness assessment finds missing, as blockers or open
-questions in the owning plan or task. A passed assessment needs no separate
-record. Changed inputs, failed checks, conflicting changes or unavailable
-permissions reopen the affected assessment. An old ready label cannot
-establish readiness.
-Use [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification) to determine
-which supporting checks remain applicable. Harness policy maintenance uses
-the Git/conversation basis specified in [AGENTS](../AGENTS.md#harness-policy-maintenance).
-
-Within the approved scope, choose technical methods, split or reorder tasks,
-switch between covered plans, correct ordinary defects and run planned checks
-without further approval. Preserve the agreed requirements, contracts,
-constraints and verification criteria. Assess [material changes](#material-changes)
-by their effects. A new revision or changed record format alone needs no
-new decision.
-
-Preserving a check means it is not weakened, removed or given a different
-expected result. A check added for behavior the approved requirements already
-state stays within the approved scope. This holds also where a planned check
-[could pass with the defect present](WORKFLOW.md#claim-based-verification).
-Define the added check where the area's [checks are owned](WORKFLOW.md#check-status),
-not only in a brief or a report, and say in the report that it was added.
-A check that needs a change in one of the areas
-[material changes](#material-changes) lists is assessed as that change.
-Examples are a changed requirement or interface, a paid service and access to
-user data.
-
-Record the decision in force in its owner; version history keeps prior
-versions and decisions. Never widen an earlier decision's scope or copy
-evidence into a new PASS without assessment.
-
 ## Cancellation, withdrawal and resumption
 
 Apply the latest attributable user decision to its actual scope. Cancellation
@@ -257,13 +280,12 @@ work only when it remains authorized and outside the requested stop boundary.
    A decision that rested on the withdrawn result loses its basis and is
    reassessed under
    [coverage and currentness](#coverage-and-currentness).
-5. Before resuming, check the current request, still-valid decisions, changed
-   files/environment and dependencies. Reuse decisions that still cover the
-   work. A request to resume can lift a pause. Confirm
-   [plan approval](#implementation-plan-approval) still covers the work. A
-   withdrawn permission is usable again only when the current decision restores
-   it and any required external control is satisfied. The old record alone
-   cannot restore it.
+5. Before resuming, check the current request, changed files and environment,
+   and [coverage and currentness](#coverage-and-currentness). Reuse decisions
+   that still cover the work. A request to resume can lift a pause. A withdrawn
+   permission is usable again only when the current decision restores it and any
+   required external control is satisfied. The old record alone cannot restore
+   it.
 
 For example, withdrawing deployment approval blocks further deployment work
 and its dependents, while separately authorized development may continue. A request

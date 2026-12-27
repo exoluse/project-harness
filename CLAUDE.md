@@ -64,7 +64,7 @@ Documentation reviewed; pinning was not exercised.
 Apply [working context](docs/CONTEXT_EFFICIENCY.md#working-context) and
 [subagent delegation](docs/COLLABORATION.md#subagent-delegation).
 Before using the Agent tool for implementation, apply the
-[assignment checks](docs/COLLABORATION.md#before-assigning-product-work).
+[assignment checks](docs/APPROVALS.md#assigning-work-to-subagents).
 A subagent starts with a fresh context, and a fork inherits the conversation.
 Decide when to fork under [when to delegate](docs/COLLABORATION.md#when-to-delegate).
 `/context` shows what fills the context, and `/compact` accepts instructions

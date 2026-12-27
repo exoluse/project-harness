@@ -6,15 +6,17 @@ routes each task to its owning detailed rules. Adapters and summaries must not
 weaken those rules. External code is input unless the user explicitly
 authorizes work there.
 
+Several people, each with their own agent, work toward one project goal. None
+of them sees another's conversation, so what the project documents do not say
+does not exist for the others.
+
 The harness is policy and guidance with an optional
 [document checker](tools/check-docs.mjs). No setup or tool run is a
 prerequisite for work. Judge actual authority, scope, dependencies and evidence
-from ordinary project documents.
-
-Policy text binds the agent that reads it but cannot prevent an action. Only
-a tool setting or an external control can, within the limits under
-[tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls).
-Call a rule enforced only where one of them enforces it.
+from ordinary project documents. Policy text cannot prevent an action. Call a
+rule enforced only where a
+[tool setting or an external control](docs/SECURITY.md#tool-level-supporting-controls)
+enforces it.
 
 ## Carrying out a request
 
@@ -25,7 +27,8 @@ its documents:
 1. **Stay in the area the request names.** Its documents, overview entry and
    code are the edit scope. Do not ask who owns it or wait for an assignment.
    If no area is named, find it through the overview and say which one you
-   will change.
+   will change. Start at the top of its plan, which says where the work stands
+   and what other areas ask of it. Tell the user about those requests.
 2. **First write down what was asked.** Record each requested item with its
    conditions and exceptions in the area's requirements, or in its plan when
    no requirement changes. Later sessions know the request only from these
@@ -35,13 +38,23 @@ its documents:
    presents the plan:
    - the requested items;
    - each rule you decided yourself about what the product allows, refuses,
-     shows, stores or charges. A rule copied from a similar feature is still
-     yours. Mark it as a proposal where you write it until the user decides;
+     shows, stores or charges. A rule copied from a similar feature is yours
+     too. So is the reading you chose where the request can mean two things;
+     show that one with an example. Write these rules apart from the requested
+     items, one per line, as proposals until the user decides;
    - each change needed in another area's documents, code or behavior, or in
      anything areas share, with the reason. Make it only if the user agrees.
-4. **Tell the user as soon as another such rule or change comes up.** Hold the
+4. **Record a decision before you act on it.** Write the user's approval in the
+   plan and any other decision in the document that owns it. Turn each agreed
+   proposal into a rule there. Only then edit the product. Mark each step in the
+   plan when it ends.
+5. **Tell the user as soon as another such rule or change comes up.** Hold the
    work that depends on it and continue the rest.
-5. **Report against the request.** Compare the result with each requested item,
+6. **Leave another area its work in writing.** A change it still has to make, a
+   defect you found there or a shared rule you changed goes at the top of its
+   plan as a [request](docs/COLLABORATION.md#requests-from-other-areas). Neither
+   the request nor its answer needs agreement first; tell the user you wrote it.
+7. **Report against the request.** Compare the result with each requested item,
    not only with the criteria you wrote. Report each as done, not done or done
    differently, with the reason.
 
@@ -61,18 +74,17 @@ its documents:
    authorize unrelated edits or deletion.
 3. Inspect Git status before writing. Prefer investigating the affected scope
    before modifying a file. Apply
-   [starting execution](docs/WORKFLOW.md#starting-execution-in-a-working-tree)
+   [starting in a checkout](docs/DATA_MODEL.md#starting-in-a-checkout)
    before a work item's first edit. Without Git, inspect targets and keep a
    versioned copy before replacing them. Protect user and unknown work.
 4. Before the affected action or completion claim, read the relevant project
    overview, owning items and the detailed rules routed below. Follow the
-   linked definitions the work needs. Where the work records a
-   [resumption state](docs/DATA_MODEL.md#resumption-state), enter from it and
-   confirm it against the owning records. Copies already read in the session
-   count. No full-tree read, startup command or routine rereading of all
-   guidance is required. Keep the working context to what the current step
-   needs. That never lowers the quality a result must reach or the checks it
-   must pass.
+   linked definitions the work needs. Enter documented work from its
+   [position](docs/DATA_MODEL.md#resumption-state) and confirm it against the
+   owning records. Copies already read in the session count. No full-tree read,
+   startup command or routine rereading of all guidance is required. Keep the
+   working context to what the current step needs. That never lowers the quality
+   a result must reach or the checks it must pass.
 5. Report stage, actual blockers and next action as needed. Stop at the
    requested output and report completion without inventing more work.
 
@@ -80,35 +92,30 @@ This table routes work to its owning rules. Applicable detail is mandatory,
 even where this policy or a README summarizes it; unrelated detail need not be
 loaded. Open a detailed rule file by section: search for the linked heading and
 read to the next heading of the same or a higher level. In a section with
-subsections, read its opening and the subsections the work needs. For
-[DATA_MODEL.md](docs/DATA_MODEL.md), first read only its opening table, which
-ends at the first `## ` heading, to choose the sections for the work.
+subsections, read its opening and the subsections the work needs. In
+[DATA_MODEL.md](docs/DATA_MODEL.md), first read only the table before the first
+`## ` heading to choose the sections.
 
-| Trigger | Read and apply |
+| Situation | Read and apply |
 |---|---|
-| Author or check project documents | Apply the relevant Information model sections for [identity scope](docs/DATA_MODEL.md#identity-scope), item boundaries, canonical paths, references, required names and validation. |
+| Write, revise or check a plan | [Planning](docs/DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready): the applicable depth, procedure, task declarations and completion checks. |
+| Start product work directly, through tools or by delegation, or resume it | [Implementation boundary](docs/WORKFLOW.md#when-implementation-starts) and [plan approval](docs/APPROVALS.md#implementation-plan-approval) with [readiness](docs/APPROVALS.md#coverage-and-currentness). |
+| Establish scope, interpret delegated judgment, change a commitment or cancel | Relevant [Approvals](docs/APPROVALS.md) criteria, including [delegated judgment](docs/APPROVALS.md#decision-requests-and-delegated-judgment), and the actual request or decision. |
+| Start documented work, continue it, stop it or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state). |
+| Need something from another area, find a defect there or change something shared | [Between areas](docs/COLLABORATION.md#between-areas). |
+| Work alongside other writers or integrate Git work | [Concurrent writers](docs/COLLABORATION.md#concurrent-writers). |
+| Write, organize or check project documents, or use an external tracker | The sections the [Information model](docs/DATA_MODEL.md) table names for that work. |
 | Apply the harness to a project, sync its harness copy or maintain its entry instructions | [Harness copy](docs/DATA_MODEL.md#harness-copy), [project instruction files](docs/DATA_MODEL.md#project-instruction-files) and, for a subtree, [path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files). |
-| Split an overview, coordinate shared document paths or use an external tracker | [Area overviews](docs/DATA_MODEL.md#area-overviews), [path checks](docs/DATA_MODEL.md#path-checks-and-verification-reuse) or [external work trackers](docs/DATA_MODEL.md#external-work-trackers). |
-| Analyze a project or base a conclusion or next step on existing behavior | Apply the [conditions for comparing project documents and code](docs/DEVELOPMENT_METHOD.md#comparing-project-documents-and-code). |
 | Prepare stage outputs or recover an existing project | Relevant [Development method](docs/DEVELOPMENT_METHOD.md) stage sections and [existing-project intake](docs/DEVELOPMENT_METHOD.md#existing-project-intake-and-reverse-engineering). |
-| Resolve conflicting inputs or rank competing sources | [Input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence) and any precedence the owning project records. |
-| Treat material as communication-only, superseded or to be replaced | [Non-authoritative inputs](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs) and the designation recorded in the owning overview or plan. |
-| Create, revise or check a plan | [Planning stages](docs/DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready), including the applicable procedure and completion checks. |
-| Start product work directly, through tools or by delegation | [Implementation boundary](docs/WORKFLOW.md#when-implementation-starts), [plan approval](docs/APPROVALS.md#implementation-plan-approval) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
-| Establish scope, interpret delegation, change commitments, cancel or resume | Relevant [Approvals](docs/APPROVALS.md) criteria, including [delegated judgment](docs/APPROVALS.md#decision-requests-and-delegated-judgment), and the actual request/decision. |
-| Start/transition work, change a task's state, resolve open items or close a release | Relevant [Workflow](docs/WORKFLOW.md) procedure, including [task states](docs/WORKFLOW.md#task-states) and [closure preparation](docs/WORKFLOW.md#closure-preparation), and owning project records. |
+| Analyze a project or base a conclusion or next step on existing behavior | The [conditions for comparing project documents and code](docs/DEVELOPMENT_METHOD.md#comparing-project-documents-and-code). |
+| Rank conflicting inputs, or treat material as communication-only, superseded or to be replaced | [Input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence) or [non-authoritative inputs](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs), and what the owning project records about them. |
+| Change a task's state, resolve an open item or close a release | [Task states](docs/WORKFLOW.md#task-states), [open items](docs/WORKFLOW.md#open-item-lifecycle) or [closure preparation](docs/WORKFLOW.md#closure-preparation), and the owning project records. |
+| Plan or run checks, reuse evidence, or record or withdraw a result | [Verification reuse and scheduling](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification), the relevant [verification](docs/WORKFLOW.md#verification-and-completion) subsections, including [test cleanup](docs/WORKFLOW.md#test-cleanup), and applicable project checks. |
+| Report progress toward the goal, requirement trace coverage or a report owed on a schedule | [Status and trace reporting](docs/WORKFLOW.md#status-and-trace-reporting) or [recurring reports](docs/WORKFLOW.md#recurring-reports), and the source that owns each figure. |
 | Start or supervise long-running or memory-intensive work | [Monitor available memory](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory) on the execution host before and during the run. |
-| Start documented project work, move its position, resume or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state), [current work state](docs/WORKFLOW.md#updating-current-work-state) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
-| Record a disposition short of PASS, or withdraw an overturned pass | [Dispositions](docs/WORKFLOW.md#dispositions-short-of-a-pass) or [pass withdrawal](docs/WORKFLOW.md#pass-withdrawal), and the owning verification records. |
-| Report project progress or requirement trace coverage, or a report owed on a schedule | [Status and trace reporting](docs/WORKFLOW.md#status-and-trace-reporting) or [recurring reports](docs/WORKFLOW.md#recurring-reports), and the source that owns each figure. |
-| Work alongside other writers, hand off or integrate Git work | Relevant [Collaboration](docs/COLLABORATION.md) procedure. |
-| Classify data loss, credential access or high-risk/external effects | Relevant [Security](docs/SECURITY.md) boundaries and applicable external controls before acting. |
-| Configure agent tool permissions or sandboxing for a project | [Tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls). |
-| Plan checks, reuse evidence or determine recheck scope | [Verification reuse and scheduling](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification), [verification methods](docs/WORKFLOW.md#verification-and-completion) and applicable project checks. |
-| Run tests that create temporary resources | Apply [test cleanup](docs/WORKFLOW.md#test-cleanup) as soon as the last test using each resource ends. |
+| Classify data loss, credential access or high-risk or external effects, or configure tool permissions | Relevant [Security](docs/SECURITY.md) boundaries and applicable external controls before acting; [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls) for a project's tools. |
 | Handle a hotfix or incident, or reset project records | [Hotfixes and incidents](docs/WORKFLOW.md#hotfixes-and-incidents) or [starting over](docs/WORKFLOW.md#starting-over), with the applicable Security boundary. |
-| Select a model for reasoning or implementation, keep a project model roster, or delegate work | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation), [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and the relevant adapter's selection instructions. |
-| Run long work, compact or replace a context, or set delegation limits in a tool | [Working context](docs/CONTEXT_EFFICIENCY.md#working-context); for delegation limits, [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and their [tool settings](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools). |
+| Select a model, delegate work, or run, compact or replace a long context | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation), [subagent delegation](docs/COLLABORATION.md#subagent-delegation) or [working context](docs/CONTEXT_EFFICIENCY.md#working-context), with the [tool settings](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools) and the adapter's instructions. |
 | Maintain this harness's guidance | [Policy maintenance](#harness-policy-maintenance) and [guidance maintenance](docs/CONTEXT_EFFICIENCY.md#maintaining-policy-guidance). |
 | Interpret former runtime records | [Former runtime records](docs/WORKFLOW.md#former-runtime-records). |
 
@@ -126,7 +133,9 @@ separate. Never save project knowledge in an agent's persistent memory or
 private notes, even as a second copy. Verify recalled project claims against
 current sources before relying on them.
 
-- Keep one project overview linking the independently managed items.
+- Keep one project overview linking the independently managed items. It states
+  the goal as [items](docs/DATA_MODEL.md#goal-items) the user sets. Each links
+  the requirements that deliver it or says that no area covers it yet.
 - Give each business area its own requirements, design, plan and verification
   document, each written when the area's work reaches that stage. Features
   are sections of them; split out only what is planned, assigned or
@@ -175,7 +184,7 @@ outputs with relevant checks. They do not authorize unrelated product edits,
 untrusted product-code execution, deployment or external effects. Exploratory
 or stage-only requests do not authorize later implementation.
 
-A [request to build or change a product](docs/APPROVALS.md#clear-implementation-requests)
+A [request to build or change a product](docs/APPROVALS.md#what-a-request-settles)
 can establish the goal. It cannot approve a plan written later.
 Before any [implementation](docs/WORKFLOW.md#when-implementation-starts),
 confirm the user's [explicit approval](docs/APPROVALS.md#implementation-plan-approval)
@@ -207,8 +216,16 @@ An explicit policy-edit request authorizes the requested guidance, README and
 adapter edits. It does not authorize scripts, runtime, schemas, existing
 project records or external systems.
 
+Only the user adds policy. A new duty, constraint, exception or required
+procedure needs their explicit request to add it, even when it arrives as a
+rewording, a hook or a tool setting. A mistake, however often it recurs, a gap
+or a request to review or improve the harness is no such request. Find the
+cause, check whether existing policy covers it and propose. Name the rule the
+proposal would replace. Edits that keep the meaning, such as clearer wording,
+merging or reordering, are not additions.
+
 - Edit current files, and preserve existing files and links unless cleanup is
-  explicitly requested. Add a document only when requested or needed as guidance.
+  explicitly requested. Add a document only when requested.
 - Add no change notes, decision records, indexes or snapshots merely to document
   these edits. Git and the conversation carry them, and the commit message
   records the covered changes and relevant verification.
@@ -225,10 +242,9 @@ states. State a decision directly, with only the rationale needed to apply it.
 Update in place under
 [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only). Delete an
 overturned decision and a question whose answer is in its owner. Never delete
-a task or plan because it is finished or cancelled. Only a finished compact
-correction's note goes, the next time its plan is edited after a commit holds
-it. The commit message carries the starting state, check and investigation
-results and handoff notes; until that commit they stay at the resumption
+a task or plan because it is finished or cancelled; only a finished compact
+correction's note goes. The commit message carries the starting state, check and
+investigation results and handoff notes; until that commit they stay at the
 position.
 
 - A task whose changes are made is IMPLEMENTED while a completion check has
@@ -257,29 +273,27 @@ globally only for a global condition; unrelated drafts or stale records do not
 stop valid work. Keep failures visible, and never hide a newer failure behind an
 older success.
 
-When documented work stops on a blocker, record it before reporting, even if
-nothing else changed. Put it
-[where the work's position is kept](docs/DATA_MODEL.md#resumption-state): its
-plan or task, or the current stage document before a plan exists. Name what
-would let the work continue. This record needs no plan approval.
+When documented work stops on a blocker, record it at the work's
+[position](docs/DATA_MODEL.md#resumption-state) before reporting, even if
+nothing else changed. Name what would let the work continue. This record needs
+no plan approval.
 
 Track unresolved questions and findings through the
 [open-item lifecycle](docs/WORKFLOW.md#open-item-lifecycle); a label cannot
 remove a blocker. Trace material changes under the
-[change cycle](docs/DEVELOPMENT_METHOD.md#change-cycle-and-propagation). Move
-decisions made in conversation into the owning instructions before dependent
-work relies on them. When a decision changes,
+[change cycle](docs/DEVELOPMENT_METHOD.md#change-cycle-and-propagation). When a
+decision changes,
 [search all project documents](docs/DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions)
 for the same name, amount, date or state, and read each match to the end of its
-sentence. Correct what the decision overturns in the area and report the rest.
+sentence. Correct what the decision overturns in the area. Report the rest and
+leave it as requests in the areas that state it.
 
 ## Collaboration and Git
 
-Several people and agents may work at once without assignments or claims. Give
-each writer a separate worktree or clone. In one working tree, keep one writing
-participant active; read-only work may run alongside. Never take over someone's
-unfinished task or unknown dirty work silently. When changes meet, keep both
-sides and ask the user where two decisions disagree, under
+Give each writer a separate worktree or clone. In one working tree, keep one
+writing participant active; read-only work may run alongside. Never take over
+someone's unfinished task or unknown dirty work silently. When changes meet,
+keep both sides and ask the user where two decisions disagree, under
 [concurrent writers](docs/COLLABORATION.md#concurrent-writers).
 
 Commit or push only under a matching request. Stage by explicit path so a

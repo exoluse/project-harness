@@ -52,7 +52,7 @@ The main model is selected through the client's model control, or `/model` in
 an interactive CLI session. Apply the shared capability-gap procedure when it
 is unsuitable; recommending a change does not perform one.
 
-Last checked: 2026-09-29 against the [Codex models](https://learn.chatgpt.com/docs/models)
+Last checked: 2026-12-27 against the [Codex models](https://learn.chatgpt.com/docs/models)
 documentation. Model switching was not exercised.
 
 To pin the main session under a project's
@@ -62,7 +62,7 @@ does not load project config for an untrusted project.
 A model in the client's model list can still be refused for the account.
 Confirm each roster model with a short `codex exec` run before listing it.
 
-Last checked: 2026-10-06 against the Codex
+Last checked: 2026-12-27 against the Codex
 [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
 The refusal was observed with Codex CLI 0.155.0 on a ChatGPT account.
 Project-scoped pinning was not exercised.
@@ -72,7 +72,7 @@ Project-scoped pinning was not exercised.
 Apply [working context](docs/CONTEXT_EFFICIENCY.md#working-context) and
 [subagent delegation](docs/COLLABORATION.md#subagent-delegation).
 Before spawning or redirecting a Codex agent for implementation, apply the
-[assignment checks](docs/COLLABORATION.md#before-assigning-product-work).
+[assignment checks](docs/APPROVALS.md#assigning-work-to-subagents).
 Check the spawn tool's history default. Select a fresh context explicitly
 when needed under [when to delegate](docs/COLLABORATION.md#when-to-delegate).
 Where finished threads stay open, they count against

@@ -10,11 +10,10 @@ Start at the target project's entry for this tool. Follow it to the governing
 
 ## Read before reporting status or continuing
 
-Even for a read-only question, open and read all three sections in the
+Even for a read-only question, open and read both sections in the
 project's harness copy before assessing the work.
 
-- `docs/DATA_MODEL.md` — **Resumption state**
-- `docs/WORKFLOW.md` — **Updating current work state**
+- `docs/DATA_MODEL.md` — **Resumption state**, with all its subsections
 - `docs/APPROVALS.md` — **Coverage and currentness**
 
 Current text already supplied or read in this session counts.
@@ -29,12 +28,13 @@ unverified. Do not proceed with work that depends on it.
 
 ## Establish the next authorized action
 
-1. Locate the requested area's current position in its plan, task or
-   stage document.
-   Read the records it points to in order. Before a plan exists, use the
-   current stage document. If the pointer is missing, check the owners
-   before asking for anything the project cannot establish.
-2. Compare the position with the actual checkout, dirty paths, prior effects
+1. Open the requested area's plan. It starts with the current position and
+   any requests from other areas. Report those requests.
+   Read the records the position points to in order. Before a plan exists,
+   use the current stage document. If the position is missing, check the
+   owners before asking for anything the project cannot establish.
+2. Follow **Taking over** and **Starting in a checkout**. Compare the
+   position with the actual checkout, dirty paths, prior effects
    and evidence. Check what an interrupted action already did before
    repeating it.
 3. Identify the first unfinished step, outstanding checks and blockers.

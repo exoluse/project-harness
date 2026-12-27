@@ -53,7 +53,7 @@ Examples in harness guidance illustrate paths; they do not create project items.
 
 | Information | Minimum useful content |
 |---|---|
-| Project overview | Objective, baseline, shared conventions and links to owning decisions, work and resumption positions. |
+| Project overview | Objective with its [goal items](#goal-items), baseline, shared conventions and links to owning decisions and plans. |
 | Project entry | Stack and runtime versions, build, test and static-check commands with where each runs (such as locally or in CI), the top-level code layout, writer rules no other record owns and any [model roster](CONTEXT_EFFICIENCY.md#project-model-roster). The project's [root instruction file](#project-instruction-files) owns these. |
 | Project conventions | Integration/branch model, quality criteria and shared verification environments, such as staging or a live-equivalent environment. The project overview owns these. |
 
@@ -74,8 +74,7 @@ Other records take their content from the rules that own them:
   [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation);
 - intake from
   [existing-project intake](DEVELOPMENT_METHOD.md#existing-project-intake-and-reverse-engineering);
-- contract-required handoff documents from
-  [transfer](COLLABORATION.md#transfer-and-integration).
+- contract-required handoff documents from [handing over](#handing-over).
 
 ## Document organization
 
@@ -99,10 +98,10 @@ all covered areas.
 Only one bounded correction of established behavior follows the
 [compact documentation](#minimum-documentation-for-a-small-change) exception.
 
-The overview holds the objective, shared project context, links to shared
-requirements and architecture, baseline, resumption links and an index of
-business areas. It also records document paths, folder conventions and shared
-ownership boundaries. It records the
+The overview holds the objective with its [goal items](#goal-items), shared
+project context, links to shared requirements and architecture, the baseline
+and an index of business areas. It also records document paths, folder
+conventions and shared ownership boundaries. It records the
 [project conventions](#suggested-information) once they are decided or observed,
 and states an undecided convention as such. It links the project entry for the
 stack and check commands. Each index entry states the area's scope, where its
@@ -138,6 +137,7 @@ the relevant input versions.
 When adding a new area, add its index entry and relevant dependency links.
 Otherwise update the overview only when something it owns changes:
 
+- a goal item, or a requirement that delivers one;
 - an area's scope line;
 - a dependency between areas;
 - a shared contract or shared document;
@@ -145,21 +145,33 @@ Otherwise update the overview only when something it owns changes:
 - an ownership boundary between areas;
 - a project-wide decision or convention.
 
-A feature added to an area, a task state change or progress alone changes
-none of these.
+A feature that delivers no goal item, a task state change or progress alone
+changes none of these.
 When scope changes, update the owning detail, affected links and overview
 summary, keeping the decisions and evidence that still apply. New work uses
 these boundaries even when earlier work lives in a large file; reference that
-baseline.
-Do not automatically split, move or rewrite existing records merely to adopt
-the layout. An authorized reorganization repairs path and anchor references;
-version history keeps the reviewed versions. A requested stage still ends at
-its own outputs.
+baseline. Do not automatically split, move or rewrite existing records merely
+to adopt the layout. A requested stage still ends at its own outputs. Before
+removing or renaming a heading or anchor, repair its links under
+[moves, splits and merges](#item-identity).
 
-Before removing or renaming a heading or anchor, search the project for links
-to it. Repair them in the same change, or keep the anchor. Keep it where a link
-lies outside the work's editing scope. An explicit HTML anchor can keep an old
-fragment working after its heading changes.
+### Goal items
+
+State the objective in the overview as goal items: what must be true for the
+project to be finished. Under each item, link the area requirements that
+deliver it, or say that no area covers it yet. Everyone can then see what is
+still open.
+
+- The user sets the items. Propose an item, or a change to one, and mark it as
+  a proposal until the user decides. Where an existing overview has no items,
+  propose them the next time the work edits it.
+- When a requirement that delivers an item is added, moved or removed, repair
+  that item's links in the same change.
+- Record no progress here. Derive it from the plans when someone asks, under
+  [status reporting](WORKFLOW.md#status-and-trace-reporting).
+
+A [compact work document](#minimum-documentation-for-a-small-change) that serves
+as the overview needs only its bounded objective.
 
 ### Summary ownership and updates
 
@@ -173,31 +185,25 @@ Keep each current fact in one owning location, within a file as well as across f
 - Verification records own planned checks and failures that still stand; open
   items own unresolved questions until their answer is in its owner.
 
-Designated tracker ownership follows [external work trackers](#external-work-trackers).
-A [compact correction](#minimum-documentation-for-a-small-change) keeps its
-note in its area's plan, and its check definitions there too where the area
-has no verification document.
+[External work trackers](#external-work-trackers) and
+[compact corrections](#minimum-documentation-for-a-small-change) state their own
+ownership.
 
-Use links for current navigation. Overviews and parent plans link work and its
-[resumption position](#resumption-state); they do not repeat child statuses,
-execution modes, blocker explanations, next actions or pass counts.
-A parent's own integration condition remains its responsibility, linked to its
-providers. Completing a child does not establish that condition.
+Use links for current navigation. Overviews and parent plans link the plans
+that hold each [position](#resumption-state); they do not repeat child statuses,
+execution modes, blocker explanations, next actions or pass counts. Update them
+when their own scope, dependency, navigation or decision changes, not for a
+child status change alone.
 
-For a progress request, read the owners and derive the answer at that time under
-[status reporting](WORKFLOW.md#status-and-trace-reporting).
-A kept report is a deliverable at its source version, not a current view.
-Derive a required current view from the owning records each time it is
-refreshed; a report cannot supply current readiness.
+For a progress request, derive the answer from the owners at that time under
+[status reporting](WORKFLOW.md#status-and-trace-reporting). Refresh a required
+current view the same way. A kept report is a deliverable at its source version:
+it supplies no current readiness and is not rewritten to match later events.
 
-Update an overview or parent when its own scope, dependency, navigation or
-decision changes. A child status change alone requires no parent edit.
 When affected work exposes an old duplicate current claim, replace it with an
-owner link. Do not rewrite a delivered report to match later events or launch
-an unrelated document migration.
-
-Before relying on a current fact, follow its owner link. Resolve discrepancies
-under [current-state updates](WORKFLOW.md#updating-current-work-state).
+owner link, without launching an unrelated document migration. Before relying on
+a current fact, follow its owner link. Resolve discrepancies as in
+[taking over](#taking-over).
 
 ### Area overviews
 
@@ -216,8 +222,8 @@ path, links back to the root and follows the same organization rules for its are
 
 | Content | Owning overview |
 |---|---|
-| Objective, shared constraints and specifications (or links), document root and shared folder mapping, area index, cross-area dependencies | Project (root) overview |
-| Area unit index, resumption links, area-specific folder conventions | Area overview |
+| Objective and goal items, shared constraints and specifications (or links), document root and shared folder mapping, area index, cross-area dependencies | Project (root) overview |
+| Area unit index with links to its plans, area-specific folder conventions | Area overview |
 | Detailed definitions, decisions and evidence | Owning item documents, as without areas |
 
 Each area index entry links the area overview. Area folder extensions must not
@@ -228,8 +234,9 @@ lead downward to their owners; apply
 [summary ownership](#summary-ownership-and-updates). An area may nest further
 only when it meets the same split criterion.
 
-Work in an area may edit that area's own entry in the root overview. Any other
-root change is a change to a shared document, which
+Work in an area may edit that area's own entry in the root overview, and the
+links from goal items to that area's requirements. Any other root change is a
+change to a shared document, which
 [needs the user's agreement](../AGENTS.md#carrying-out-a-request). New areas can
 start with their own overview. Moving existing index entries out of an
 established overview is a reorganization. It needs a matching request and
@@ -237,27 +244,22 @@ repairs affected links.
 
 ## Plans and tasks
 
-A plan organizes an outcome across work items. It defines:
+A plan organizes an outcome across work items. A task is a concrete output that
+the actual work assigns and completes as a separate unit. What a plan contains
+is under [writing the plan](DEVELOPMENT_METHOD.md#writing-the-plan), and what a
+task records is under
+[what each task declares](DEVELOPMENT_METHOD.md#what-each-task-declares).
+Every plan opens with its [position](#resumption-state).
 
-- the goal, and the scope it includes and excludes;
-- the input requirements and design;
-- dependencies and a feasible task order;
-- overall completion criteria.
-
-A project can use general, backend or screen implementation plans.
-A plan holds its tasks as sections, and links any task that has its own file.
-API contracts and screen specifications
-are inputs to plans, not plans themselves. Preserve established project
-meanings where they differ.
+A project can use general, backend or screen implementation plans. API
+contracts and screen specifications are inputs to plans, not plans themselves.
+Preserve established project meanings where they differ.
 
 Keep decisions that outlast the work in a design or specification owner. These
 include contracts, data rules and state transitions; the plan links them. Where
-an established plan already holds them, keep them in their own sections. When
-the plan's work ends, the plan stays, with its work marked finished, under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only).
+an established plan already holds them, keep them in their own sections.
 
-A task is a concrete output that the actual work assigns and completes as a
-separate unit. It has one owner, in one of two forms:
+Each task has one owner, in one of two forms:
 
 - a section of its area's plan, with a stable anchor. This is the default.
 - its own file, where it is planned, assigned or delivered separately under
@@ -265,210 +267,192 @@ separate unit. It has one owner, in one of two forms:
   the file and does not repeat its state.
 
 Having its own completion state is no reason for a file. Implementation steps
-serving the output stay with the task. In either form, the task records as far
-as the work needs them:
-
-- the expected output;
-- the affected paths and logical resources, and the inputs the work reads;
-- the requirement and design sections it serves, its other input links and
-  its prerequisites; a task file also links its parent plan;
-- current [state](WORKFLOW.md#task-states), ordered actions and concrete
-  completion checks;
-- the current execution mode with the approval that covers it, and the
-  declared stop conditions.
-
-The plan's [resumption state](#resumption-state) points at the current task
-by its anchor or path.
-
-Supply or link the implementation details and verification scenarios required by
-the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth).
-These are content requirements, not mandatory headings or front matter. A task
-stays where it is owned after it is done or cancelled, marked with that state,
-under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
-
-### Starting or resuming from the task
-
-Use the task's owning section or file as the entry point. Its opening
-description makes the current basis easy to find:
-
-- the scoped outcome;
-- the relevant requirement and design sections;
-- the current decided scope, input versions and any applicable
-  [plan approval](APPROVALS.md#preparing-and-recording-one-decision);
-- the completion checks;
-- the next action or blocker.
-
-Link existing owners and sections. Do not copy their content or build another
-index. Where no task is needed yet, the selected plan or stage-output document
-supplies this entry; do not create a placeholder task. Resolve conflicting
-inputs under the [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation)
-before relying on them, and follow links to affected shared constraints.
-
-### What the task declares
-
-A resuming session reads each of these from the item instead of reconstructing
-it from an earlier conversation.
-
-**Write scope.** Write only the paths and logical resources the task declares.
-
-- Declare a newly required path, shared file or generated artifact before
-  editing it.
-- Name excluded targets where an adjacent path would otherwise look in scope.
-- Reading an input does not make it writable. Keep the sources the work
-  consumes distinct from the targets it may change.
-
-Necessity does not widen the scope. Inside the requested area, extend the
-declaration under the
-[change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation), or stop when
-that extension needs a decision the work does not have. A path in another area,
-or one that areas share, needs the
-[user's agreement](../AGENTS.md#carrying-out-a-request) first.
-
-**Declared inputs.** Declare the inputs the item reads as deliberately as the
-targets it writes. Name the governing instructions, requirement and design
-sections, contracts, source files and prior outputs the result depends on. A
-missing, unreadable or changed input is then recognizable
-as a stop condition rather than a surprise mid-execution.
-
-Declare each input as a link to its file or section. Do not restate its content
-or record what reading it showed. A finding goes where
-[current state only](DEVELOPMENT_METHOD.md#current-state-only) puts it.
-
-Reading something outside that set is not a violation. Add it to the
-declaration when it turns out to carry the result, and reassess the item when
-it contradicts an input already declared.
-
-**Shared paths.** Where another item also owns or consumes a declared path,
-record it as shared and state how this item may touch it. The normal answer is
-consume-only, with any unavoidable registration or integration edit named as
-such.
-
-A defect in a shared component belongs to the item that owns it. Return it
-there under [fixes across work-item boundaries](WORKFLOW.md#fixes-across-work-item-boundaries); the
-consuming item's declared scope, review and evidence do not cover that
-component. Where two items must both write a shared path, order them before
-either starts.
-
-**Completion checks.** Record the actual commands or check targets and the
-environment they run in, referencing the
-[project entry and conventions](#suggested-information) where they exist. A resuming
-writer or a separate auditor then runs the same check instead of inventing an
-equivalent one.
-
-A check that cannot be named concretely is not yet a completion criterion.
-Naming a check does not run it; see
-[verification and completion](WORKFLOW.md#verification-and-completion).
-
-**Execution mode.** Record what the work may presently produce: analysis and
-specification only, review output only, or implementation and its checks.
-
-Derive the mode from the [decision in force](APPROVALS.md#preparing-and-recording-one-decision).
-While approval is pending, keep the affected scope in preparation or review
-and point to the missing decision. For implementation, link the approval
-covering the work. A mode cannot grant permission. Correct it if it differs
-from the actual decision.
-
-**Authorized sub-scopes.** A long-running item can hold several scopes
-authorized at different times. Keep the item's own mode at the narrowest
-current standing, and record each authorized sub-scope separately:
-
-- what it covers;
-- the applicable decision, including the plan approval for implementation;
-- its own write scope and exclusions;
-- its completion checks.
-
-A later authorization does not widen the earlier ones or lift the item's own
-mode. Mark a sub-scope finished once it is; the commit message carries its
-check results. One authorized part does not make the whole item
-implementable.
-
-**Stop conditions.** Record the conditions that stop the item before they
-occur. These are the inputs, contracts, fixtures, authority and scope
-boundaries whose absence or change makes continuing unsafe or meaningless.
-Declared stop conditions make a stop recognizable while the work runs rather
-than only in hindsight.
-
-They do not replace the
-[real blockers](../AGENTS.md#current-state-evidence-and-real-blockers), which stop
-affected work whether or not the item listed them. An unlisted condition is not
-permission to continue past it.
+serving the output stay with the task. Where no task is needed yet, the plan or
+stage document carries the work; do not create a placeholder task.
 
 ### Plans, tasks and their files
 
-**Requirements and boundaries.** Plans and tasks reference the requirements
-they cover; the relationship can be many-to-many. Keep each task definition
-with its one owner, a plan section or a task file.
+Keep each task's definition and execution status with its owner and nowhere
+else, also when several plans share the task. Where a designated
+[external tracker](#external-work-trackers) owns task status, it replaces the
+Markdown state.
 
-**Where status lives.** Keep each task's definition and execution status with
-its owner and nowhere else. A plan that links a task file does not repeat its
-state; a parent plan does not repeat a child plan's task states. Where a
-designated [external tracker](#external-work-trackers) owns task status, it
-replaces the Markdown state. Plans hold order, dependencies, their own tasks and
-navigation links. Apply
-[summary ownership and updates](#summary-ownership-and-updates) instead of
-copying detailed task states into each parent. A task shared by several plans
-retains one canonical path and one owning document.
-
-Assess completion of the planned outcome against its scope and criteria, using
-task outcomes and applicable combined verification. Planning itself ends when
-the plan and task definitions satisfy the completion checks for the selected
-[planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth). Planning
-completion does not require those tasks to have executed. Planning-only work
-records intended checks without claiming execution.
-
-**Parent and child plans.** A parent plan may organize child plans, such as
-area or work-stream plans. The parent owns the cross-plan goal, the scope split
-between children, integration work, ordering between children and overall
-completion criteria. Each child owns its own scope, tasks and checks.
+A parent plan may organize child plans, such as area or work-stream plans. The
+parent owns the cross-plan goal, the scope split between children, integration
+work, ordering between children and overall completion criteria. Each child owns
+its own scope, tasks and checks.
 
 The parent's planning completion checks cover that cross-plan content. They
 reuse a child's passed planning checks for its stated scope and versions, and
 recheck a child whose inputs changed. Completing every child does not complete
 the parent outcome while integration work or parent criteria remain.
 
-**Directories and edit scope.** Record the document root and folder conventions
-in the overview, and the actual edit scope in the task. Two tasks may work in
-one directory when their file and resource boundaries are clear.
+Record the actual edit scope in the task. Two tasks may work in one directory
+when their file and resource boundaries are clear.
 
-### Resumption state
+## Resumption state
 
-Keep a resumption position from the first step of documented project work,
-even when one session should suffice. Put it at the start of its owning
-document or link it from there. A single item's opening can serve as its
-position. Before tasks exist, use the current stage document.
+Anyone must be able to continue the work from the project documents alone. Each
+area's plan therefore opens with its position: where the work stands. Keep it
+from the first step of documented project work, even when one session should
+suffice.
 
-The plan owns this position for a single plan. An overview may own navigation
-across plans or [areas](#area-overviews); it links each plan's position.
-A standalone work item may hold its own position without a separate plan.
+### Where the position lives
 
-Point to the current item, its
+Keep the position in one place, at the start of the plan that owns the work.
+
+- Before a plan exists, the current stage document opens with it.
+- A standalone work item without a separate plan holds its own.
+- A parent plan holds the position of its own integration work and links its
+  child plans for theirs.
+- Overviews and entry files link the plans and state no progress.
+
+Say which existing item you take a request to mean. When the request names no
+area or item, read the start of each plan the overview links. Present the
+candidates before editing when several could match. Do not create a new item
+merely because no description matched.
+
+### What the position holds
+
+Give the current item and its
 [requested items](../AGENTS.md#carrying-out-a-request), the first sections to
-read and any next item in sequence. Link the item's state, execution mode,
-applicable decision, next action, prerequisites and blockers. Link any release,
-acceptance or closure conditions in their owning records.
+read, in order, and any next item in sequence. Then give the following. Link
+each fact that another section or document owns.
 
-Within the item, identify the first unfinished step and what remains to
-check. Point to the relevant actions and check definitions. For a partial
-step, identify what is already in place and how to check any uncertain effect
-before retrying. Where work must wait, name what would allow it to continue.
+- The item's state, execution mode, applicable decision, prerequisites and
+  blockers, and any release, acceptance or closure conditions.
+- The first unfinished step, what remains to check, and the actions and check
+  definitions for it.
+- For a partial step, what is already in place and how to check any uncertain
+  effect before retrying.
+- For work that must wait, what would allow it to continue.
+- The [requests from other areas](COLLABORATION.md#requests-from-other-areas).
+- Until the work is committed, the starting state and
+  [handoff notes](#handing-over). They stay here even when the position has
+  moved on to another item.
 
-Keep the starting state and handoff notes, including check results, only
-at the position until the work is committed. This applies even when the
-position has moved on to another item. Move them to the commit message in
-that commit, preserving [current instructions](WORKFLOW.md#updating-current-work-state)
-in their owners. Without Git, keep the notes and latest checks here.
-If this document owns one of those facts, keep it once and link its section.
-A short ordered reading list is enough; no second status table is needed.
+Keep each fact once. A short reading list is enough. Keep no second status
+table, no log of past positions and no finished items beyond those uncommitted
+notes. Link a commit only where the next action depends on it.
 
-Move the position when work actually moves. A changed task state requires an
-update to its owner, not a rewrite of every entry pointer.
-Version history keeps past positions; keep no position log. List no finished
-items here beyond those uncommitted notes; link a commit only where the next
-action depends on it.
-
-A pointer establishes no permission, readiness or pass. The actual decision
+A position establishes no permission, readiness or pass. The actual decision
 and evidence govern under [Approvals](APPROVALS.md#preparing-and-recording-one-decision)
 and [verification](WORKFLOW.md#verification-and-completion).
+
+### Keeping it current
+
+**Write first, then act.** When the user approves or decides something, record
+it in its owner and turn each agreed proposal into a rule. Only then make the
+edit that relies on it. Mark each step when it ends, before starting the next.
+
+At each step boundary, and before a handoff or deliberate context reset, record
+each change once:
+
+- a changed next action in its owner;
+- a changed result in the handoff notes, or in its owner when it is a failure
+  that still stands;
+- verified facts, approaches that failed, open problems and risks that later
+  steps need, in the handoff notes or in their owner;
+- the [standing](WORKFLOW.md#check-status) of each planned check that ran;
+- a finished task as DONE where it is owned, keeping the task;
+- a blocker as a link, without copying its state;
+- when work moves to another item, the position and its reading links.
+
+Resolve superseded instructions in their owner under
+[conversation decisions](DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions).
+Keep unresolved discrepancies visible; a position cannot settle them. A task
+state change alone needs no separate report, note or parent edit.
+
+At the commit, move the starting state and handoff notes into the commit
+message. First keep any constraint, decision or unfinished action still needed
+in its owner, and link evidence where the next action depends on it. Without
+Git, the notes and the latest checks stay at the position.
+
+### Starting in a checkout
+
+Before the first edit of a work item, document edits included, establish the
+actual state of the checkout you are about to write in.
+
+1. Confirm the checkout contains the governing instructions this work must
+   follow, including the policy, adapter and owning-document changes decided
+   for it. Otherwise update the checkout or state the gap before editing.
+2. Inspect uncommitted and staged changes.
+3. Compare them with the item's declared
+   [write scope](DEVELOPMENT_METHOD.md#what-each-task-declares).
+   - If the request covers the plan's current step and that step explains every
+     overlapping change, they are its interrupted work. Check how far it got
+     and continue.
+   - Otherwise do not edit the overlapping paths. Show the user the overlap and
+     ask.
+   - Existing changes outside the write scope do not block the item.
+4. Record the revision the work starts from, the uncommitted paths that were
+   already there and the outcome for any overlap. A later session needs them to
+   separate this item's diff from work it inherited.
+
+Prefer investigating a file's relevant scope before modifying it:
+
+- owning definitions and applicable instructions;
+- callers, consumers or incoming document references;
+- dependencies and affected checks.
+
+Scale the investigation to the expected impact and reuse findings that remain
+current. Expand it when new dependencies or uncertainty appear.
+
+This establishes the starting state and its limits. It grants no authority,
+covers no edit outside the scope and does not replace
+[readiness](APPROVALS.md#coverage-and-currentness).
+
+### Taking over
+
+Enter from the position and read the records it links, in order. Tell the user
+about any requests from other areas. Then, before the next step:
+
+1. Compare the position with the owning records and the actual checkout,
+   including uncommitted changes and any effects an interrupted step may have
+   had. Correct a position that has fallen behind.
+2. Apply the [conditions for comparing documents and code](DEVELOPMENT_METHOD.md#comparing-project-documents-and-code)
+   to the next step.
+3. Resolve conflicting inputs under the
+   [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation) before
+   relying on them, and follow links to affected shared constraints.
+4. Confirm [readiness and approval](APPROVALS.md#coverage-and-currentness), and
+   check the evidence supporting the next step. A request to resume supplies no
+   missing approval.
+5. Check permissions in the new environment and the current applicability of
+   retained [open items](WORKFLOW.md#open-item-lifecycle).
+
+Resolve discrepancies before repeating an action or continuing dependent work.
+
+### Handing over
+
+State the following in the commit message, or in the handoff notes at the
+position while the work is not committed:
+
+- the objective, each requested item with its standing, and the stopping point;
+- input and output versions;
+- dirty work, completed work and changed paths;
+- applicable decisions;
+- checks run with their results, failed or unrun checks, and approaches that
+  failed;
+- limits, outstanding obligations and next action;
+- links to retained open items, with their current state, blocking impact,
+  resolution criterion, who can resolve them, next action and needed-by or
+  review trigger. Include unpropagated resolutions and deferred work.
+
+Then walk the route from the project entry, using the linked project records
+alone. Do this also when the position changes and before a completion claim.
+Locate the objective, requested items, decisions in force, stopping point and
+work already done. Identify the next permitted action or blocker and the
+remaining checks. If an answer depends on the current conversation,
+[personal memory or private notes](CONTEXT_EFFICIENCY.md#what-a-context-holds),
+a diff or a session summary, correct the owning records first. Where evidence or
+editing authority is missing, report the gap and who can resolve it. Leave the
+affected handoff incomplete.
+
+A handoff or a Git transfer establishes no current permission, decision
+provenance or protected credential, and it does not widen the original
+decision. Receiving one is not resolution or consent. A handoff document that a
+delivery contract requires keeps that contract's format.
 
 <a id="item-ids"></a>
 
@@ -485,8 +469,7 @@ Each independently managed item has one owning document under
 A collection or compact work document may own supporting sections.
 Identify a referenced section by its owning path and stable fragment, such as
 `project-docs/user/user-requirement.md#user-search`.
-Use heading anchors or explicit HTML anchors; no separate sequence or item-ID
-registry is required.
+Use heading anchors or explicit HTML anchors.
 
 **Uniqueness and references.** Keep one current owning definition for each item.
 Different paths must not duplicate the same authoritative definition.
@@ -511,9 +494,10 @@ For version-dependent decisions, evidence or handoffs, include the commit/versio
 and owning path or fragment. Across repositories, also name the repository or project.
 A bare path does not identify an immutable candidate.
 
-**Moves, splits and merges.** Within an authorized reorganization, repair overview
-entries, incoming links and referenced fragments in the same change.
-Search references before removing a path or anchor.
+**Moves, splits and merges.** Search the project for links before removing or
+renaming a path, heading or anchor. Repair overview entries, incoming links and
+referenced fragments in the same change, or keep the anchor. An explicit HTML
+anchor can keep an old fragment working after its heading changes.
 Preserve an anchor or coordinate reference repair when a consumer is outside
 this work's editing scope. Unresolved required references block affected completion.
 
@@ -526,13 +510,11 @@ merely to preserve a former path.
 
 **Existing and external identities.** Existing numbered filenames and IDs remain valid.
 Preserve them and their meanings when revising their content.
-New documents use semantic paths; do not continue a counter merely because older
-records are numbered. Existing references may retain their established ID labels.
-Preserve externally required identities. Resolve any conflicting external numbering
-requirement before affected work; do not introduce a harness sequence.
-Keep external tracker keys with resolvable links under
+Do not continue a counter merely because older records are numbered, or derive a
+new document ID from a tracker key. Existing references may retain their
+established ID labels. Resolve any conflicting external numbering requirement
+before affected work. Keep external tracker keys with resolvable links under
 [external work trackers](#external-work-trackers).
-Do not add a harness sequence or derive a new document ID from a tracker key.
 A requested migration of existing records has its own scope and reference checks.
 
 ## Document paths
@@ -563,9 +545,9 @@ Apply [item boundaries](#independent-items-and-supporting-detail), including
 ### Folders by area and purpose
 
 Group new documents by business area when no established layout exists.
-Record the document root and folder conventions in the project overview.
-Shared definitions have one designated owning location.
-Existing kind-based folders remain valid; do not migrate them automatically.
+Record the document root, folder conventions and area folders in the project
+overview. Existing kind-based folders remain valid; do not migrate them
+automatically.
 
 | Purpose | Illustrative path beneath `project-docs/` |
 |---|---|
@@ -583,12 +565,9 @@ Existing kind-based folders remain valid; do not migrate them automatically.
 | Shared architecture | `shared/access-control-design.md` |
 | Research, guides, reviews and reports | An enduring subject name in its owning area or a recorded purpose folder |
 
-Every area gets the four area documents, each when its work reaches that stage
-under [document organization](#document-organization). The other rows
-illustrate placement; create those files only when their independently managed
-outputs are needed.
-A separately managed output needs its own meaningful subject or output name,
-not an incremented suffix. Relationships may span area folders through links.
+The rows beyond the four [area documents](#document-organization) illustrate
+placement; create those files only when their independently managed outputs are
+needed. Name each by its own subject or output, not by an incremented suffix.
 
 Choose and record a new area or purpose folder within authorized work when needed.
 The agent makes routine placement choices without asking the user to classify each document.
@@ -606,9 +585,8 @@ shared design in `shop/`.
 Create these folders when the overview first records folder conventions, from
 the business areas the scope already names. Moving documents later is a
 reorganization that needs a matching request and link repair, so a flat start
-tends to stay flat. Record the area folders in the overview.
+tends to stay flat.
 Do not create empty folders, placeholders or duplicate feature indexes.
-Shared conventions belong in the overview; detailed content stays with its owner.
 
 <a id="allocation-and-validation-reuse"></a>
 
@@ -618,8 +596,6 @@ Before creating a document, inspect the overview and search existing owning path
 and subjects. Check relevant version history when a proposed path may have prior use.
 Reuse an existing definition when it is the same item.
 Choose a distinct meaningful path for a different item.
-Do not maintain next-number counters, reserved ranges or document-ID dictionaries
-for new work.
 
 Use a checked baseline and subsequent changes to scope later checks.
 For new or moved documents, check path uniqueness, case, ownership and affected links
@@ -627,7 +603,8 @@ against current records and relevant history.
 Searching one folder cannot establish that another folder has no owner for the same item.
 Record check scope, version, result and limits under
 [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
-Create no separate path registry; use the overview, owning files and version history.
+Keep no path registry, next-number counter, reserved range or document-ID
+dictionary for new work; use the overview, owning files and version history.
 
 Working in one area does not permit duplicating a shared definition.
 Check current shared work before choosing a path.
@@ -681,44 +658,27 @@ Do not relabel that criterion as a new requirement.
 Before creating a requirement, check existing requirements. A correction that
 restores an already specified behavior references the existing requirement;
 adding a test for it does not create another requirement.
-Revise the same requirement at its existing path when it remains the same item; version history keeps the prior
-version. A new commitment or an actual split/merge follows the existing
+Revise the same requirement at its existing path when it remains the same item.
+A new commitment or an actual split/merge follows the existing
 [identity rules](#item-identity). Identity does not authorize a material
 change to the requirement or acceptance criteria.
 
 ### Related work and supporting detail
 
-Designs, plans, tasks, changes and verification reference the requirements
-they cover. These relationships may be many-to-many. A shared design or check
-has one owning definition linked to all relevant requirements. Keep each
-area's requirements, design, plan and verification in their separate files
-under [document organization](#document-organization), reusing shared
-definitions without creating a copy for every requirement.
+A shared design or check has one owning definition linked to all relevant
+requirements, without a copy for every requirement.
 
-Beyond those four area documents, give related work a separate owning file
-when the actual work needs any of these:
+Beyond the four [area documents](#document-organization), give related work a
+separate owning file only when the actual work needs any of these:
 
 - a separate plan for part of the area's work;
 - an output assigned to another writer or delivered separately;
 - a shared definition maintained across areas.
 
-These are the only grounds; [document organization](#document-organization)
-and the policy summary state the same three as planned, assigned or delivered
-separately. A task the area's own plan carries keeps its state as an entry in
-that plan. A feature added later, or work that merely has its own completion
-state, adds sections to the area's documents and gets no file of its own.
-
-Keep implementation steps and supporting explanations in their owning item.
 Merely being able to assign a step to someone else, run a test separately or
 link a paragraph is insufficient. Small size or a common owner does not remove
-a real separate work boundary.
-
-Expected behavior and acceptance criteria belong to the requirement. Planned
-checks and failures that still stand belong to the verification document
-referencing it; passed results go to the commit message, or to the handoff
-notes until the commit. Do not duplicate
-authoritative definitions or evidence. A failed check is a result, not by
-itself a new tracked item.
+a real separate work boundary. A failed check is a result, not by itself a new
+tracked item.
 
 Discovery, research, project overviews and other work can precede or support
 requirements. Use the appropriate document type and actual objective/source
@@ -765,9 +725,8 @@ definitions and any failure that still stands have one owner:
 - where the project has no documents at all, the single work document below
   owns them.
 
-Never record the same check or failure in two places. Passing results go to
-the commit message, or to the handoff notes while the work is uncommitted,
-under [check status](WORKFLOW.md#check-status).
+Never record the same check or failure in two places. Passing results follow
+[check status](WORKFLOW.md#check-status).
 An independently managed requirement or shared definition still has its own
 owner under [item boundaries](#independent-items-and-supporting-detail).
 Existing owners and required contractual files retain their roles.
@@ -775,10 +734,8 @@ Existing owners and required contractual files retain their roles.
 The work note holds or links the [implementation decision](APPROVALS.md#preparing-and-recording-one-decision).
 It also holds what the
 [compact procedure](DEVELOPMENT_METHOD.md#choosing-planning-depth) records
-before and during the work. Once the work is done, mark it DONE. Once a
-commit holds it in that state, remove it the next time the plan is edited,
-under [current state only](DEVELOPMENT_METHOD.md#current-state-only), which
-also says what stays behind. Link existing
+before and during the work. [Current state only](DEVELOPMENT_METHOD.md#current-state-only)
+says when to mark it DONE, when to remove it and what stays behind. Link existing
 verification records instead of copying them. Task declarations still apply;
 references to existing instructions satisfy them.
 
@@ -802,10 +759,8 @@ project has no root instruction file to own them.
 The normal identity, path and validation rules still apply.
 Entry links point to this document;
 its owned sections satisfy overview references without duplicating task state.
-When the work is done, mark its work sections DONE and remove them by the
-same rule, under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
-The check definitions and the expected behavior that only this document owns
-stay. The project context keeps serving as the overview.
+When the work is done, its work sections follow the same rule as a work note.
+The project context keeps serving as the overview.
 
 When authorized work expands beyond these conditions, establish a separate
 overview before starting the affected work. Transfer current shared context,
@@ -858,12 +813,11 @@ let the others route to it. Where a project has no root instruction file yet,
 its overview holds the project entry until one exists. Then move the entry and
 leave a link.
 
-Add a short entry pointer to the project overview, its
-[non-authoritative](DEVELOPMENT_METHOD.md#non-authoritative-inputs) designations
-and the owning [resumption state](#resumption-state) for work in progress.
-Keep separate pointers for separate streams or [areas](#area-overviews) instead
-of merging them into one list. Link the current position and ordered reading list there without
-maintaining another copy of task status in the entry file.
+Add a short pointer to the project overview and its
+[non-authoritative](DEVELOPMENT_METHOD.md#non-authoritative-inputs) designations.
+The overview leads to each area's plan, which opens with its
+[position](#resumption-state). The entry file holds no position, reading list or
+task status of its own.
 For an eligible [compact work document](#minimum-documentation-for-a-small-change)
 serving as the overview, the entry route points to that document and its sections.
 
@@ -874,8 +828,8 @@ the entry route against the project's actual state:
   entry file reaches the policy and that tool's adapter in the copy. Check
   the folder and source commit recorded in the project entry. Verify the
   [files and contents](#files-in-the-copy) against that revision.
-- The root instruction file reaches the project overview and, where work is
-  active, its current resumption record.
+- The root instruction file reaches the project overview, and the overview
+  reaches the position of each area where work is active.
 - The stack, actual check commands and top-level code layout are recorded
   here, and the overview's conventions are linked. Mark undecided entries
   honestly; do not invent commands to complete setup.
@@ -945,7 +899,8 @@ root with `HEAD` at the chosen commit. Choose an unused archive name.
 The line continuations use Git Bash syntax.
 
 ```sh
-git archive --format=zip --prefix=harness/ --output=harness.zip HEAD -- \
+git -c core.autocrlf=false archive --format=zip --prefix=harness/ \
+  --output=harness.zip HEAD -- \
   AGENTS.md CLAUDE.md CODEX_START_PROMPT.md LICENSE \
   docs/APPROVALS.md docs/COLLABORATION.md docs/CONTEXT_EFFICIENCY.md \
   docs/DATA_MODEL.md docs/DEVELOPMENT_METHOD.md docs/SECURITY.md docs/WORKFLOW.md \
@@ -973,7 +928,8 @@ Use each commit's own copy rules. Under the former full-copy rule the
 baseline includes every tracked file at the recorded commit.
 
 1. Compare the installed files with that baseline, including locally
-   committed changes and extra files. Check separately installed skills too.
+   committed changes and extra files. Ignore line endings, which a checkout may
+   convert. Check separately installed skills too.
    Preserve local or unknown work. Resolve ownership and differences before
    replacing or removing affected files.
 2. Prepare the target selection in isolation. Replace the managed files.
@@ -1042,13 +998,13 @@ the affected scope and reusable evidence.
 
 | Check | Evidence to verify |
 |---|---|
-| Coverage and ownership | Each independently managed item has one owning document under the boundary rules. Supporting detail stays with its owner. Work links covered requirements or pre-requirement sources. Compact work keeps planned checks apart from standing failures. Overviews link owners. |
+| Coverage and ownership | Each independently managed item has one owning document under the boundary rules. Supporting detail stays with its owner. Work links covered requirements or pre-requirement sources. Compact work keeps planned checks apart from standing failures. Overviews link owners. Each goal item links the requirements that deliver it or says that none does. |
 | Path identity | Canonical paths and referenced fragments resolve unambiguously. No case-only path collisions or duplicate owners exist. New paths do not repurpose unrelated retired items. Apply branch collision checks before integration. |
 | Project conventions | New ordinary names use semantic paths under the recorded root and area/purpose conventions. Check role distinctions, tracked case, stable anchors and repaired references after moves. New work has no sequential IDs, counters or reserved ranges. |
 | Existing and required-name files | Preserve established names, IDs and externally required identities. Index required-name deliverables by actual path and consumer constraint. Create no duplicate ordinary-name copies. |
 | Area overviews and trackers | Root and area entries resolve and hold only their owned content. Tracker-owned information has no parallel Markdown record. Tracker references carry resolvable keys/links. Record relied-on state with its decision, or in the commit message for completion or handoff. |
 | Links and trace | Overview and item/section links reach intended owners. Requirements, design, work and evidence cover the requested stage. No required link points to a removed path or anchor. Version-dependent references identify source version and path. Resolution alone does not establish meaning or coverage. |
-| Current instructions and navigation | Apply [current-state updates](WORKFLOW.md#updating-current-work-state) and follow the resumption route for active work. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
+| Current instructions and navigation | Keep the position current under [keeping it current](#keeping-it-current) and walk its route for active work. Remove superseded instructions. Check the [project entry route](#project-instruction-files) for adoption or entry-file changes. |
 | Planning detail and omissions | Apply the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth), including the [walkthrough from the documented starting point](DEVELOPMENT_METHOD.md#building-from-scratch). Check source coverage, executable work, scenarios, concrete verification and unknown dispositions. |
 | Open-item trace | Verify affected open items' [content](#open-items), owning references and [lifecycle disposition](WORKFLOW.md#open-item-lifecycle). Delete closed items only after incorporating answers and reassessing dependents. |
 | Scope and current state | No unauthorized migration of existing records. Keep only decisions in force, blocking questions, standing failures, current positions, the standing of planned checks and finished or cancelled tasks and plans marked with their state, under [current state only](DEVELOPMENT_METHOD.md#current-state-only). A finished correction note that a commit already holds is due for removal under that rule. Unrun checks are not success. |
@@ -1138,7 +1094,7 @@ keep a parallel Markdown list or a copy of its status, assignment or history;
 link the tracker item instead.
 
 The tracker key and its resolvable link identify an item the tracker owns.
-The tracker supplies any issue number; do not add a harness sequence.
+The tracker supplies any issue number.
 Tracker identity does not replace a Markdown document's canonical path.
 
 Some such items need a detailed Markdown definition, such as task implementation

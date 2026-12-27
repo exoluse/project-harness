@@ -210,8 +210,8 @@ keeping a fixed generation-to-tier mapping in policy.
 
 Reuse unchanged context and applicable evidence. Recheck when the subject,
 criteria, dependencies, environment, authority or external requirements change.
-Task splitting, ownership transfer or metadata edits alone do not justify
-repeating unaffected product checks.
+Task splitting, a handoff, recording a result or metadata edits alone do not
+justify repeating unaffected product checks.
 
 Use a known checked baseline with the recorded scope, criteria and results.
 Confirm that its tested output and check evidence can be identified under
@@ -223,9 +223,8 @@ Validate paths, anchors and logical ownership against the checked baseline and
 subsequent changes under [path checks](DATA_MODEL.md#path-checks-and-verification-reuse).
 
 Completion, handover or push requires reviewing evidence coverage and the actual
-diff. It does not alone invalidate a successful check. Do not repeat
-unaffected checks merely to restate their result. Rely on the original result
-where it still applies, and state what the incremental check covers.
+diff. It does not alone invalidate a successful check. Rely on the original
+result where it still applies, and state what the incremental check covers.
 
 Broaden verification when any of these holds:
 
@@ -274,10 +273,9 @@ A focused rerun can test the diagnosis. The original failures stand until a
 check of their scope passes; state what the later execution actually
 establishes.
 
-Once the relevant required checks pass, proceed within current authority. Repeat or broaden
-checks only when changed inputs, unresolved failures, uncertain evidence or
-project controls justify it. Recording a result or handing off work alone does
-not justify another full run.
+Once the relevant required checks pass, proceed within current authority. Repeat
+or broaden checks only when changed inputs, unresolved failures, uncertain
+evidence or project controls justify it.
 
 ## Monitoring available memory
 
@@ -324,7 +322,9 @@ deliverables. Only the first is a personal preference.
 
 Keep verified facts, reusable fixes, reasons for decisions and check evidence
 where [current state only](DEVELOPMENT_METHOD.md#current-state-only) assigns
-them. A recurring pitfall becomes a constraint or a writer rule.
+them. A recurring pitfall in project work becomes a constraint or a writer rule
+in the project's own files, not
+[harness policy](../AGENTS.md#harness-policy-maintenance).
 
 Private notes, even in Markdown, cannot override project records or establish
 approval, current state or a pass. If a note is the only source or conflicts
@@ -341,7 +341,6 @@ describe the needed correction without editing.
 - Keep an unverified hypothesis in the current context, or record it as an
   [open item](WORKFLOW.md#open-item-lifecycle). It never enters an owning
   record as fact.
-- Before a context ends, move what later work needs to its owner.
 - Resolve conflicting knowledge under
   [input precedence](DEVELOPMENT_METHOD.md#input-precedence); never overwrite
   it silently.
@@ -378,21 +377,9 @@ IMPLEMENTED, not DONE, under [task states](WORKFLOW.md#task-states).
 
 The checkpoint is the [resumption state](DATA_MODEL.md#resumption-state) with
 the owning records it links. Keep no separate checkpoint file or log.
-Apply [current-state updates](WORKFLOW.md#updating-current-work-state) at
-each step boundary and before a planned compaction or replacement.
-Make sure a fresh agent can find all of the following without the conversation.
-
-- the objective, and any requirement changed since it was set;
-- the current item, its state and the next step;
-- changed files and uncommitted work;
-- verified facts, decisions in force and check results;
-- approaches that failed, so they are not retried;
-- open problems and risks.
-
-Decisions in force go to their owners. Check results, failed approaches and
-other findings go in the handoff notes at the resumption state until the
-commit message carries them, under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only).
+[Keep it current](DATA_MODEL.md#keeping-it-current) at each step boundary and
+before a planned compaction or replacement. A fresh agent must find everything
+that section lists without the conversation.
 
 Some work has no place for a checkpoint:
 
@@ -405,13 +392,10 @@ where it edits files. Committing as a checkpoint still needs a matching
 request. Keep such work small enough for one context. Where it may not fit,
 finish and report one part before starting the next.
 
-After compaction, compare the result with the checkpoint. Recover current
-instructions from the owning documents and check the actual work against them
-under [current-state updates](WORKFLOW.md#updating-current-work-state).
-Recover any missing evidence from the artifacts and commit history.
-Before resuming implementation after compaction, handoff or a new session,
-check [approval coverage and currentness](APPROVALS.md#coverage-and-currentness)
-in the owning records. A context summary cannot supply a missing decision.
+After compaction, compare the result with the checkpoint and
+[take over](DATA_MODEL.md#taking-over) from it, as a new session does. Recover
+any missing evidence from the artifacts and commit history. A context summary
+cannot supply a missing decision.
 
 Replace a context with a fresh one when any of these holds:
 

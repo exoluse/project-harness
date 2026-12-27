@@ -1,34 +1,9 @@
 # Workflow
 
 Follow [AGENTS.md](../AGENTS.md) for the current workflow and authority.
-
-## The path as it runs today
-
-1. Identify the requested area and items, stage/stopping point, existing
-   decisions and relevant project records. For existing work, resolve the
-   request to its owning items through the overview and plans and state that
-   resolution. Start from the selected item's
-   [current basis](DATA_MODEL.md#starting-or-resuming-from-the-task) when its
-   owning document is already known. Present candidates before editing when
-   several items could match. Do not create a new item merely because no
-   description matched.
-2. Establish the current input versions and preserve existing progress.
-   Apply [checkout preparation](#starting-execution-in-a-working-tree)
-   before the first edit, including document edits.
-3. Produce and check the requested [stage outputs](DEVELOPMENT_METHOD.md#stage-contract).
-   Stop at the requested stage. For product work, finish the written plan
-   and pass its [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready).
-4. Before [implementation](#when-implementation-starts), confirm
-   [user approval](APPROVALS.md#implementation-plan-approval). Present the
-   checked plan for any uncovered scope and wait for approval.
-5. Apply [work-item readiness](#scope-decisions-and-work-item-readiness)
-   to the approved scope, recording only real blockers.
-6. Execute covered work and verify the changed deliverables against the agreed
-   criteria. Then compare the result with
-   [each requested item](../AGENTS.md#carrying-out-a-request) and report it,
-   with results and limits.
-7. Deliver the requested result. For releases or project closure, apply
-   [closure preparation](#closure-preparation).
+Starting, stopping and handing over work are under
+[resumption state](DATA_MODEL.md#resumption-state). Approval and readiness are
+under [Approvals](APPROVALS.md#implementation-plan-approval).
 
 ## When implementation starts
 
@@ -55,60 +30,6 @@ before starting. Later adoption of an experimental output also requires
 coverage before reuse. All [security controls](SECURITY.md#classifying-development-actions)
 still apply.
 
-## Scope decisions and work-item readiness
-
-[Approvals](APPROVALS.md#coverage-and-currentness) owns readiness criteria.
-Check them when selecting, delegating or resuming work, even when no
-checkout edit is expected. Review the
-[open items](#open-item-lifecycle) affecting the selected scope. Where the
-work records a [resumption state](DATA_MODEL.md#resumption-state), enter from
-it. It names the position, blockers and the first documents to read.
-Confirm it against the owning records before relying on it, and correct it
-where it has fallen behind. Record only the blockers the check finds; keep no
-readiness checklist, and require no new approval solely because the work item
-changes. Use [current-state updates](#updating-current-work-state) to
-reconcile the selected item's instructions and navigation.
-
-## Starting execution in a working tree
-
-Before the first edit of a work item, establish the actual state of the
-checkout you are about to write in.
-
-1. Confirm the checkout contains the governing instructions this work must
-   follow, including the policy, adapter and owning-document changes decided
-   for it. Work started from an earlier revision follows superseded
-   instructions; update the checkout or state the gap before editing.
-2. Inspect uncommitted and staged changes and record what was already there,
-   so your own diff stays separable from work you did not do.
-3. Compare that existing work against the item's declared write scope under
-   [what the task declares](DATA_MODEL.md#what-the-task-declares). Where they overlap, do not
-   edit the overlapping paths: show the user the overlap and ask. Existing work
-   outside the declared scope does not block the item.
-
-Prefer investigating a file's relevant scope before modifying it:
-
-- owning definitions and applicable instructions;
-- callers, consumers or incoming document references;
-- dependencies and affected checks.
-
-Scale the investigation to the expected impact and reuse findings that remain current.
-Expand it when new dependencies or uncertainty appear.
-The investigation does not authorize edits outside the covered scope.
-
-State what the checkout inspection established, and carry it into the commit message:
-
-- the revision the work starts from;
-- the uncommitted paths that were already there;
-- the outcome for any overlap with the declared write scope.
-
-Without these facts, a later session cannot separate this item's diff from work
-it inherited. While the work is uncommitted, keep them with its
-[current position](DATA_MODEL.md#resumption-state) until the commit; this
-needs no separate document.
-
-This establishes the starting state and its limits. It grants no authority and
-does not replace [work-item readiness](#scope-decisions-and-work-item-readiness).
-
 ## Task states
 
 Record a task's current state with these meanings. Equivalent project or
@@ -128,26 +49,16 @@ stay with their owners and are linked.
 DONE covers only the task's own completion checks. It does not establish a
 plan's outcome, another verification kind, acceptance or closure. A failed
 completion check returns the task to IN_PROGRESS, or to BLOCKED when the
-correction belongs to [another item](#fixes-across-work-item-boundaries).
+correction belongs to [another item](COLLABORATION.md#between-areas).
 
-CANCELLED means the task will not be completed. It is kept and never counts
-as done. Effects it already made stay under
-[cancellation](APPROVALS.md#cancellation-withdrawal-and-resumption). A
-requirement it served is unmet until another task delivers what remains,
-unless an authorized decision also cancelled that requirement or removed it
-from the approved scope. [Completion claims](#completion-claims) keeps task,
-plan and requirement completion apart.
+A CANCELLED task is kept and never counts as done. Effects it already made stay
+under [cancellation](APPROVALS.md#cancellation-withdrawal-and-resumption). What
+it leaves unmet is under [completion claims](#completion-claims).
 
-A task is owned by its section of the plan or by its own file, under
-[plans and tasks](DATA_MODEL.md#plans-and-tasks). Record its state only there.
-Where a designated [external tracker](DATA_MODEL.md#external-work-trackers)
-owns task status, the state lives in the tracker instead and the Markdown
-owner carries none.
-Keep a DONE or CANCELLED task under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only), which also
-says where its check results go. Never delete it for being finished. The one
-exception that rule names is a finished compact correction's note. Once a
-commit holds it, it leaves its plan the next time the plan is edited.
+Record a task's state only
+[where the task is owned](DATA_MODEL.md#plans-tasks-and-their-files). How a DONE
+or CANCELLED task is kept, and where its check results go, is under
+[current state only](DEVELOPMENT_METHOD.md#current-state-only).
 A later check that overturns DONE follows
 [pass withdrawal](#pass-withdrawal). The task then returns, where it is
 owned, to the state the evidence supports.
@@ -166,10 +77,8 @@ to record them. The lifecycle is maintained in ordinary project documents or a
 designated [external tracker](DATA_MODEL.md#external-work-trackers); it does
 not require a tracker, background monitor or additional approval stage.
 
-For a clarification answered, checked and incorporated in the same session
-without remaining follow-up, put the answer in its owner under
-[Open items](DATA_MODEL.md#open-items). The tracking steps below apply when
-follow-up remains; do not manufacture a lifecycle for a completed clarification.
+The tracking steps below apply when follow-up remains, not to a clarification
+answered, checked and incorporated in the same session.
 
 ### Capture and classify
 
@@ -219,10 +128,9 @@ OPEN, IN_PROGRESS or WAITING as appropriate; record the failed check in the
 item as a failure that still stands.
 
 When resolution checking, propagation and dependent-readiness review finish
-together, put the answer in its owners and delete the item in one change. The
-commit message carries the source and version of technical evidence.
-Routine user answers need no request-origin note. If propagation or a closure check remains, keep RESOLVED with the remaining action; finishing them
-together does not waive either condition.
+together, put the answer in its owners and delete the item in one change. If
+propagation or a closure check remains, keep RESOLVED with the remaining action;
+finishing them together does not waive either condition.
 
 ### Resolution, closure and dependent work
 
@@ -294,80 +202,6 @@ current state (OPEN, IN_PROGRESS or WAITING), action and affected
 dependents in their owning fields. Reassess their readiness and stop affected
 work as necessary. A genuinely different issue follows the normal item-boundary
 rules and links the commit that closed the earlier item instead of restoring it.
-
-## Updating current work state
-
-Keep the [current position](DATA_MODEL.md#resumption-state) accurate at each
-step boundary. Update it before a handoff or deliberate context reset.
-When switching or resuming work, align the instructions before relying on them.
-
-1. Read the selected work item's actual state, execution mode, prerequisites,
-   next action and evidence. Resolve superseded instructions in their owner under
-   [conversation decisions](DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions).
-   Keep unresolved discrepancies visible; a navigation pointer cannot settle them.
-2. Record each change once:
-   - Put a changed next action in its owner.
-   - Put a changed result in the commit message, unless it is a failure that
-     still stands. Until that commit it stays in the handoff notes at the
-     [resumption position](DATA_MODEL.md#resumption-state).
-   - Set the [standing](#check-status) of each planned check that ran.
-   - When work moves, move that position and its reading links.
-   - Mark a finished task DONE where it is owned, in its plan section or its
-     own file, and keep it. A plan keeps its link to a task file without
-     repeating the state.
-     [Current state only](DEVELOPMENT_METHOD.md#current-state-only) names what
-     stays.
-   - Reference blockers instead of copying their current state.
-3. Change parent or entry documents only when their own scope, dependencies or
-   navigation change. Where one repeats a child's state, next action or result,
-   replace that text with a link to its owner instead of updating it, under
-   [summary ownership](DATA_MODEL.md#summary-ownership-and-updates). A task
-   state change alone needs no separate report or note.
-4. Before removing handoff notes at commit, keep any still-needed constraint,
-   decision or unfinished action in its owner. Link evidence where the next
-   action depends on it.
-
-Check the route from the project entry when the position changes and before
-handoff or completion of documented work. Using the linked project records
-alone, locate the objective, requested items, decisions in force, stopping point
-and work already done. Identify the next permitted action or blocker and
-remaining checks. If an answer depends on the current conversation,
-[personal memory or private notes](CONTEXT_EFFICIENCY.md#what-a-context-holds),
-a diff or a session summary, correct the owning records first. Where evidence or
-editing authority is missing, report the gap and who can resolve it. Leave the
-affected handoff incomplete.
-
-On resumption, compare the recorded position with the actual checkout, including
-uncommitted changes, and any effects an interrupted step may have had.
-Apply the [conditions for comparing documents and code](DEVELOPMENT_METHOD.md#comparing-project-documents-and-code)
-to the next step.
-Confirm [readiness](#scope-decisions-and-work-item-readiness) and check the
-evidence supporting the next step. Resolve discrepancies before repeating
-an action or continuing dependent work.
-
-## Fixes across work-item boundaries
-
-When changing a shared contract, data format or component, check its affected
-consumers, tests and fixtures. Follow the [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation)
-and identify the owning work for each required correction.
-
-Keep corrections in their owning tasks. Within the requested area and already
-authorized scope, revise task allocations as needed. Declare changed write paths
-before editing; task boundaries alone require no new approval. This does not
-override explicit exclusions. A correction in another area, or in anything
-areas share, needs the [user's agreement](../AGENTS.md#carrying-out-a-request).
-
-If a required correction is deferred, record the following with the work that
-needs it or in an existing [open item](#open-item-lifecycle):
-
-- The defect, affected consumers and observed failure or missing evidence.
-- The task or area it belongs to.
-- The next action and the checkpoint before which the correction is needed.
-
-"Outside this task" or "outside this area" identifies a boundary but does not
-dispose of the defect. Report it. Keep dependent work blocked where the
-correction is a prerequisite; independent covered work can continue. Add scope
-to finished work [as new work](#adding-scope-to-finished-work).
 
 ## Verification and completion
 
@@ -470,7 +304,8 @@ is evidence about that stand-in. It says nothing about the route, build, data
 or environment the claim names.
 
 Where the claim is about real behavior, run the check against the real artifact
-and record which one. State what the check covered. Where a subject has
+and record which one. [Writing the plan](DEVELOPMENT_METHOD.md#writing-the-plan)
+says where a check may use a stand-in. State what the check covered. Where a subject has
 repeated or multiple instances, name the instances actually examined; a spot
 check is not a whole-subject result.
 
@@ -646,9 +481,11 @@ rather than a preference. Unaffected evidence keeps its standing under
 
 ### Adding scope to finished work
 
-**Add scope to finished work as new work.** A finished task stays as the
-record of what was done, so additional scope becomes a new task that links the same requirement and
-contracts. Update those owners where their criteria change. Changed subjects or
+**Add scope to finished work as new work.** A finished task stays as the record
+of what was done, so additional scope becomes a new task that links the same
+requirement and contracts. So does a later decision that alters the behavior,
+scope or checks its DONE state rested on. Updating its text alone changes no
+evidence. Update those owners where their criteria change. Changed subjects or
 criteria need applicable new checks; an overturned result follows
 [pass withdrawal](#pass-withdrawal).
 
@@ -657,11 +494,6 @@ added work is done and the plan's completion criteria pass for it. The earlier
 tasks keep their states, and their evidence covers what it checked and nothing
 added later. Earlier [plan approval](APPROVALS.md#implementation-plan-approval)
 does not cover the addition.
-
-Updating a finished task's text for a later decision changes no evidence.
-Where the change alters behavior, scope or checks that its DONE state rested
-on, that change is new work, and the earlier pass covers only what it checked
-under [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
 
 ### Test cleanup
 
@@ -695,7 +527,8 @@ progress from titles, labels or file counts alone.
 ### Scope and basis
 
 1. Identify the requested scope: the whole project, an area, one plan or one
-   requirement. Default to the whole project as indexed by the root overview.
+   requirement. Default to the whole project as indexed by the root overview,
+   and start it from the [goal items](DATA_MODEL.md#goal-items).
 2. Inspect Git status and record the baseline commit/snapshot, dirty work and
    the date. Treat unknown dirty files as someone else's work.
 3. Start from the [project overview](DATA_MODEL.md#document-organization) and
@@ -728,6 +561,7 @@ coverage judgments.
 | Section | Content |
 |---|---|
 | Basis | Scope, overview version/commit, date, dirty work, records read and records not read or not resolvable. |
+| Goal | For the whole project, one row per goal item: the requirements that deliver it and how far each has come. Name the items no area covers yet. An item is met only when those requirements are met and together deliver it. |
 | Stage summary | Derive the current stage and active work from owning records reached through the overview. Identify stale copied summaries as discrepancies. |
 | Requirement trace | One row per in-scope requirement. The row shows the covering design/contract and plan, plus its tasks with their [states](#task-states). It also shows each [verification kind](#verification-kinds) reached and its subject version, from the [evidence sources](#scope-and-basis) for committed and uncommitted work. It shows acceptance, failures that still stand and blocking open items. Unrun, failed, partial or stale verification is reported as such, not as a weaker pass. |
 | Coverage | Counts derived from the trace with stated denominators. Count separately: requirements in scope; with an owning design; with a plan; with every task they need DONE; with their plan's completion criteria passed; with evidence of each verification kind; accepted. List CANCELLED tasks on their own line, never as done. Apply the [completion claims](#completion-claims) below. Requirements whose records could not be read count as unresolved, never as covered. Subjects examined without a pass, blocked on a missing input, needing rework or not applicable are reported under their [own disposition](#dispositions-short-of-a-pass). They are never added to a pass count. A withdrawn pass is reported as withdrawn, with the condition for restoring it. |
@@ -781,8 +615,8 @@ is a deliverable, not a parallel current status.
 Repairing links, updating summaries or recording discrepancies as open items is
 separate work. It follows the usual
 [request authority](../AGENTS.md#authority-and-decisions). Propose it with the
-report and perform it when requested. Handoff notes reuse
-the same basis under [transfer](COLLABORATION.md#transfer-and-integration).
+report and perform it when requested. [Handoff notes](DATA_MODEL.md#handing-over)
+reuse the same basis.
 
 ### Recurring reports
 
@@ -850,11 +684,10 @@ satisfy an outstanding required obligation.
 ## Hotfixes and incidents
 
 Record the incident, affected version, smallest feasible repair scope and risk
-in its owning record. Check
-[plan approval](APPROVALS.md#implementation-plan-approval) for the repair. Reuse
-valid coverage or obtain approval of the checked repair plan for uncovered work.
-Check dependencies, fix, verify and report the outcome. Urgency does not create
-consent.
+in its owning record. The repair needs
+[plan approval](APPROVALS.md#implementation-plan-approval) like other work;
+urgency does not create consent. Check dependencies, fix, verify and report the
+outcome.
 
 Production rollback/redeployment, data repair, destructive actions and credential
 access keep the decisions and controls that

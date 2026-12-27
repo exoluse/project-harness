@@ -1,31 +1,86 @@
-# Collaboration and Handover
+# Collaboration
 
-Follow [AGENTS.md](../AGENTS.md). These rules keep concurrent changes from
-overwriting each other. They assign work to no one and grant no authority to
-act.
+Follow [AGENTS.md](../AGENTS.md). These rules carry what one area needs from
+another and keep concurrent changes from overwriting each other. They assign
+work to no one and grant no authority to act. Stopping, taking over and handing
+over are under [resumption state](DATA_MODEL.md#resumption-state).
 
-## Collaboration basis
+## Between areas
 
 Nobody needs an assignment before starting. The area a request names is the
 edit scope, and several people may work in the same area. Do not ask who owns
 an area, a document or an integration step, and do not hold work until someone
 is named.
 
-What writers share is already in the project documents, whatever tool they use:
+Writers share the [project documents](DATA_MODEL.md#document-organization),
+whatever tool each uses. On the same requirement they link the same definition.
+Do not create agent-specific copies of it. A handoff does not create another
+requirement. A project may still assign work in an
+[external work tracker](DATA_MODEL.md#external-work-trackers), which then owns
+that assignment.
 
-- the document root and [folder conventions](DATA_MODEL.md#folders-by-area-and-purpose);
-- [plans and tasks](DATA_MODEL.md#plans-and-tasks), with their states and edit
-  scopes;
-- [canonical paths](DATA_MODEL.md#item-identity), with one owning document for
-  each item.
+### Requests from other areas
 
-Writers on the same requirement link the same definition. Do not create
-agent-specific copies of it. A handoff does not create another requirement.
+Work in one area can show that another area has something to do. The work may
+need a change there, find a defect there or change something both areas rely
+on. When you change a shared contract, data format or component, check its
+affected consumers, tests and fixtures under the
+[change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation).
 
-A project may still assign work in an
-[external work tracker](DATA_MODEL.md#external-work-trackers). The tracker then
-owns its keys and the assignment or status it was given. Documents keep
-semantic paths and link the tracker items they concern.
+1. Tell the user what is needed and why. Change the other area, or anything
+   areas share, only if [the user agrees](../AGENTS.md#carrying-out-a-request).
+2. For what the other area still has to do or take into account, write a request
+   beside its [position](DATA_MODEL.md#where-the-position-lives), at the start of
+   its plan. Where the area has no documents yet, start its plan with the request
+   and link it from the overview. A request changes none of that area's rules or
+   code, so neither it nor its answer needs agreement first. Tell the user that
+   you wrote it.
+3. In your own plan, name the work that waits and link the request. Continue
+   the rest.
+
+A request states:
+
+- what is needed and why, with the defect, the failure observed or the evidence
+  that is missing;
+- the area it comes from, the affected consumers and the work that waits;
+- the next action and the point before which it is needed.
+
+If the same request is already there, add only what is new. Where the task
+allows no edits, report the request instead of writing it.
+
+A session that starts in an area reads its requests first and tells the user
+about them. One that the user accepts becomes a requested item. Once a request
+is done or declined, delete it and write the answer in the plan that waits for
+it. Where a tracker owns open items, the request lives there instead.
+
+### While work waits
+
+Waiting never authorizes making the change silently or writing a competing
+definition. "Outside this task" or "outside this area" identifies a boundary
+but does not dispose of a defect. Keep dependent work blocked where the change
+is a prerequisite.
+
+| Awaited | Work that waits |
+|---|---|
+| A change in another area or a shared contract | Only what needs its unresolved content or version. |
+| A merge or another Git step | That step and what needs its result. |
+| An update to a progress summary | Nothing. A missing decision is not a summary update. |
+
+Apply [summary currentness](DATA_MODEL.md#summary-ownership-and-updates) before
+a decision, dependent start, resumption, handoff or completion claim relies on
+a summary. A pending update cannot hide a failure, change actual readiness or
+establish integration success.
+
+### Corrections in another task
+
+Within the requested area, keep each correction in the task that owns it, and
+report it. Revise task allocations as needed within the authorized scope, and
+declare changed write paths before editing. Task boundaries alone require no new
+approval, but explicit exclusions still hold. Record a deferred correction with
+the work that needs it or in an existing
+[open item](WORKFLOW.md#open-item-lifecycle). Name the task it belongs to and
+give the content of a request.
+Add scope to finished work [as new work](WORKFLOW.md#adding-scope-to-finished-work).
 
 ## Concurrent writers
 
@@ -50,23 +105,20 @@ and migrations even when filenames differ, and resolve
 [path collisions](DATA_MODEL.md#branch-path-collisions-and-integration) before
 integration.
 
-### Coordination waits
+### Integration
 
-When work waits for a change it may not make itself, record that change, the
-affected work and what would let it continue in the plan or task. Continue the
-rest. A wait never authorizes making the change silently or writing a competing
-definition.
+Do not silently reset unknown work, discard recorded failure evidence or hide a
+newer failure behind an older success. Verify the actual integration impact; a
+changed writer or document layout alone is no reason to rerun unaffected checks.
 
-| Awaited | Work that waits |
-|---|---|
-| A change in another area or a shared contract | Only what needs its unresolved content or version. |
-| A merge or another Git step | That step and what needs its result. |
-| An update to a progress summary | Nothing. A missing decision is not a summary update. |
-
-Apply [summary currentness](DATA_MODEL.md#summary-ownership-and-updates) before
-a decision, dependent start, resumption, handoff or completion claim relies on
-a summary. A pending update cannot hide a failure, change actual readiness or
-establish integration success.
+Stage by explicit path. A whole-tree or whole-directory stage takes whatever
+else the checkout holds. That includes work that was already there and files
+outside the item's declared scope. The resulting commit no longer shows who
+changed what. Stage the paths the work actually changed, and confirm the staged
+set before committing. Leave another writer's uncommitted files unstaged,
+uncommitted and unreverted, and hand them back to that writer. Where a tool
+stages automatically, inspect the staged set and unstage what the item did not
+change.
 
 ## Subagent delegation
 
@@ -75,36 +127,18 @@ permitted by the current request without separate permission to use a subagent.
 Choose its capability under
 [model selection](CONTEXT_EFFICIENCY.md#model-selection-and-delegation). Edits,
 product-code execution, external effects and high-risk actions keep their own
-requirements. Writing subagents need edit scopes that do not overlap and follow
-the one-writer limit per working tree in
-[concurrent writers](#concurrent-writers). Where subagents share a checkout, run
-one writing subagent at a time and use read-only subagents for parallel work.
-User instructions or tool rules that limit or prohibit delegation remain
-binding.
+requirements. Implementation work also needs the
+[assignment checks](APPROVALS.md#assigning-work-to-subagents). Writing subagents
+need edit scopes that do not overlap and follow the one-writer limit per working
+tree in [concurrent writers](#concurrent-writers). Where subagents share a
+checkout, run one writing subagent at a time and use read-only subagents for
+parallel work. User instructions or tool rules that limit or prohibit delegation
+remain binding.
 
 The accountable agent orchestrates. It keeps the request and its requirements,
 the breakdown and its dependencies, decisions, integration, the work state and
 the completion checks. It delegates work whose detail it does not need to keep.
 Its own context follows [working context](CONTEXT_EFFICIENCY.md#working-context).
-
-### Before assigning product work
-
-Before approval, the main agent may delegate authorized research, code and
-document analysis, requirements work, design review, plan drafting and review,
-or independent checks for omissions and contradictions. Limit the brief to
-those outputs. Neither agent may start [implementation](WORKFLOW.md#when-implementation-starts)
-for the unapproved scope.
-
-Before launching or redirecting a subagent for implementation, the main
-agent must check the proposed assignment.
-
-- Confirm the written plan passed its [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready).
-- Confirm [user approval](APPROVALS.md#implementation-plan-approval) covers the intended outputs and actions.
-- Confirm [work-item readiness](WORKFLOW.md#scope-decisions-and-work-item-readiness).
-
-Link the plan and approval in the implementation brief. The subagent checks
-those limits before acting and returns gaps to the main agent. Parallelism,
-available capacity and speed never justify starting early.
 
 ### When to delegate
 
@@ -170,8 +204,9 @@ verify a claim. Check the result against the brief's acceptance criteria before
 relying on it. A result that misses them goes back with the gap, or the work is
 redone; it is never used as if complete. When parallel results come back, check
 the combined result, including the interfaces between the parts, under
-[check scope](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Delegated output is evidence for what it actually checked,
-under [accountability](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
+[check scope](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling). Delegated
+output is evidence only for what it actually checked, under
+[accountability](CONTEXT_EFFICIENCY.md#accountability-and-tool-limits).
 A consequential result gets a
 [separate check](WORKFLOW.md#inspection-and-separate-checks), not the writer's
 self-assessment.
@@ -191,46 +226,3 @@ self-assessment.
 - Give unrelated work to a fresh subagent, not to one that has finished.
 - Replace a subagent whose context has degraded, under
   [replacement](CONTEXT_EFFICIENCY.md#checkpoints-compaction-and-replacement).
-
-## Transfer and integration
-
-At transfer, state the following in the commit message:
-
-- the objective, each requested item with its standing, and the stopping point;
-- input/output versions;
-- dirty work, completed work and changed paths;
-- applicable decisions;
-- checks run with their results, and failed or unrun checks;
-- limits, outstanding obligations and next action.
-
-Where the work is not committed, keep these with the
-[current position](DATA_MODEL.md#resumption-state) until it is. Apply
-[current-state updates](WORKFLOW.md#updating-current-work-state) before the
-receiver relies on the entry pointers. A handoff document that a delivery
-contract requires keeps that contract's format.
-
-The recipient checks applicability and permissions in the new environment. A
-handoff or a Git transfer does not by itself establish current permissions,
-decision provenance or protected credentials. It does not widen the original
-decision either.
-
-Carry links to retained open items with their current state, blocking impact,
-resolution criterion, who can resolve them, next action and needed-by/review
-trigger. Include unpropagated resolutions and deferred work. Receipt of a
-handoff is not resolution or consent.
-Apply the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle) when the recipient
-checks current applicability and dependent-work readiness.
-
-Preserve both sides during integration. Do not silently reset unknown work,
-discard recorded failure evidence or hide a newer failure behind an older success.
-Verification should address the actual integration impact, rather than rerunning
-unaffected checks solely because the writer or document layout changed.
-
-Stage by explicit path. A whole-tree or whole-directory stage takes whatever
-else the checkout holds. That includes work that was already there and files
-outside the item's declared scope. The resulting commit no longer shows who
-changed what. Stage the paths the work actually changed, and confirm the staged
-set before committing. Leave another writer's uncommitted files unstaged,
-uncommitted and unreverted, handing them back under
-[concurrent writers](#concurrent-writers). Where a tool stages automatically,
-inspect the staged set and unstage what the item did not change.

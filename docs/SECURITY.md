@@ -174,13 +174,20 @@ Derive the entries from the project's actual paths and commands:
 The snippets below show shape only; tool syntax changes, so confirm the current
 documentation before adopting them.
 
-Last checked: 2026-10-03 against the
-[Claude Code permissions](https://code.claude.com/docs/en/permissions),
-[Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
-and [Codex rules](https://learn.chatgpt.com/docs/agent-configuration/rules.md)
-documentation; syntax compared, not exercised in the tools.
+Last checked: 2026-12-27 against the Claude Code
+[permissions](https://code.claude.com/docs/en/permissions) and
+[sandboxing](https://code.claude.com/docs/en/sandboxing) documentation, and the
+Codex [permission profiles](https://learn.chatgpt.com/docs/permissions),
+[Windows sandbox](https://learn.chatgpt.com/docs/windows/windows-sandbox),
+[configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+and [rules](https://learn.chatgpt.com/docs/agent-configuration/rules.md)
+documentation. Both examples ran on Windows on 2026-12-26 with Claude Code
+v2.1.358 and Codex CLI 0.177.1. Not exercised: macOS, Linux, Claude Code's
+sandbox and Codex's `elevated` sandbox.
 
-Claude Code, in `.claude/settings.json`. On Windows the agent also has a
+### Claude Code example
+
+Put the rules in `.claude/settings.json`. On Windows the agent also has a
 PowerShell tool, which Bash rules do not match:
 
 ```json
@@ -189,18 +196,22 @@ PowerShell tool, which Bash rules do not match:
     "deny": [
       "Read(.env)",
       "Read(.env.*)",
+      "Read(!.env.example)",
       "Read(secrets/**)"
     ],
     "ask": [
       "Bash(git push *)",
-      "Bash(git reset --hard *)",
+      "Bash(git reset *--hard*)",
       "Bash(git clean *)",
       "Bash(git branch -D *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch --delete *)",
       "Bash(rm *)",
       "PowerShell(git push *)",
-      "PowerShell(git reset --hard *)",
+      "PowerShell(git reset *--hard*)",
       "PowerShell(git clean *)",
       "PowerShell(git branch -D *)",
+      "PowerShell(git branch --delete *)",
       "PowerShell(Remove-Item *)"
     ]
   }
@@ -208,26 +219,48 @@ PowerShell tool, which Bash rules do not match:
 ```
 
 `Read` patterns use gitignore syntax relative to the working directory. A bare
-name such as `.env` matches at any depth beneath it, so `Read(.env)` also
-covers nested files. `Read` deny rules cover the built-in file tools and the file commands the
-tool recognizes in a shell. They do not cover a subprocess that opens the file
-itself; the tool's sandbox supplies that enforcement.
+name such as `.env` matches at any depth beneath it. A `!` entry reopens what
+an entry before it blocks, here the shared `.env.example`. The limits:
 
-Codex, as sandbox and approval settings in `config.toml` and command rules in
-a `rules/` folder next to it, such as `.codex/rules/project.rules`. Three limits
-apply:
+- The `Read` rules cover the built-in file tools and file commands such as
+  `cat`. A recursive `grep` or a script that opens the file still reads it.
+  The tool's sandbox stops that, but it does not run on native Windows.
+- The command rules miss `git -C . push`, `bash -c 'rm -rf tmp'` and a
+  deletion done by a script.
+- In a headless run, a prompt refuses the command.
 
-- project-scoped `.codex/` files load only after the user trusts the project;
-- rules govern commands that run outside the sandbox;
-- the rules format is marked experimental.
+### Codex example
+
+Put the settings in `config.toml` and the command rules in a `rules/` folder
+next to it, such as `.codex/rules/project.rules`. Project-scoped `.codex/`
+files load only after the user trusts the project.
 
 ```toml
 approval_policy = "on-request"
-sandbox_mode = "workspace-write"
+default_permissions = "project"
 
-[sandbox_workspace_write]
-network_access = false
+# Windows only. The denied reads depend on it there.
+[windows]
+sandbox = "mxc"
+
+[permissions.project]
+extends = ":workspace"
+
+[permissions.project.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.local" = "deny"
+"**/secrets" = "deny"
 ```
+
+The permission profile also stops a program from reading the denied files. The
+limits:
+
+- Profiles are in beta. Where `sandbox_mode` is set, Codex ignores the profile.
+- On Windows the denied reads need the `mxc` or `elevated` sandbox. The `mxc`
+  setting fails on a device that lacks it.
+- `.git` is read-only in the sandbox, so `git commit` has to run outside it,
+  with approval.
+- Name each local file. `"**/.env.*"` also denies `.env.example`.
 
 ```python
 prefix_rule(
@@ -235,7 +268,15 @@ prefix_rule(
     decision = "prompt",
     justification = "A push needs a matching delivery request.",
 )
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "prompt")
+prefix_rule(pattern = ["git", "clean"], decision = "prompt")
+prefix_rule(pattern = ["git", "branch", ["-D", "-d", "--delete"]], decision = "prompt")
+prefix_rule(pattern = [["rm", "Remove-Item", "ri", "del", "rd", "rmdir"]], decision = "prompt")
 ```
+
+The rules control what may run outside the sandbox. Their format is
+experimental. A rule compares only the start of a command, so these miss
+`git -C . push` and `git reset HEAD --hard`.
 
 ## Untrusted inputs
 

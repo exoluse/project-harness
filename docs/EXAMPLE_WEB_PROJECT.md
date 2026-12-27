@@ -18,6 +18,7 @@ from the documents a new agent reaches through the project entry and overview.
 
 | Owner | What the reader finds |
 |---|---|
+| Overview, goal | One item: visitors see how many names match what they type. It links the search requirement. |
 | Project entry | Open `index.html` directly in Firefox 140 with JavaScript enabled. No server, packages or build step. |
 | Search requirement | Show the count on load and after every edit. An empty query matches everyone. Show zero when nothing matches. |
 | Search design | Use the fixed names `Ada`, `Alan` and `Bea`. Match a literal prefix, ignoring ASCII letter case. Preserve spaces. |
@@ -41,13 +42,16 @@ that directory in an empty folder. The walkthrough catches a missing input
 even if every link resolves.
 
 Now suppose the user approved implementing the checked search plan, including
-both files and the browser check. The session ends after the markup is
-written. The plan points to the search task, marked IN_PROGRESS. Its next
+both files and the browser check. The agent records that approval in the plan
+before it creates a file. The session ends after the markup is written. The plan
+opens with its [position](DATA_MODEL.md#resumption-state): the search task,
+marked IN_PROGRESS, with the markup step done. Its next
 action is to create `search.js`, then wire it into the page and run the
 linked browser check. The handoff notes identify the starting revision and
-the uncommitted edit to `index.html`. A new agent
-checks the approval and actual files before continuing. If the script already
-exists, reconcile that change before writing it.
+the uncommitted edit to `index.html`. A new agent asked to continue
+checks the approval and actual files. The plan explains that edit, so the agent
+goes on from it. If a script it does not explain already exists, the agent
+shows it to the user before writing.
 
 ## 1. Recover the current specification
 
@@ -167,7 +171,8 @@ Its path below is illustrative:
 | Project context | Bounded objective, intake revision and analysis limits, document root, path conventions actually used, and observed check commands/environment while the project has no root instruction file to own them. Other features remain outside this analysis. |
 | Work and evidence | Current basis, source/expected behavior, approach, steps and checks, unresolved findings and failures that still stand, as described below. Keep each definition once; no separate overview or eligibility report is needed. |
 
-Project entry links lead to this work document. It is the next session's entry point:
+Project entry links lead to this work document. It opens with the
+[position](DATA_MODEL.md#resumption-state) and is the next session's entry point:
 
 - **Current basis and expected behavior:** link the inspected API definition.
   State the bounded zero/nonzero count expectation and the existing
@@ -204,7 +209,7 @@ product success.
 
 If the requested work instead changes the public count contract and requires
 independently assigned API and display changes, use the
-[detailed procedure](DEVELOPMENT_METHOD.md#detailed-planning-procedure). Reuse the
+[detailed procedure](DEVELOPMENT_METHOD.md#writing-the-plan). Reuse the
 inspected sources and existing decisions, then define the new contract,
 compatibility requirements, provider/consumer work, integration order and checks.
 Keep source-to-work/check coverage in the plan; link owning definitions rather
@@ -260,6 +265,12 @@ revision `a12bc34`. List the requested count fix, the effect on the orders page,
 the unchanged API and the zero, nonzero and pagination
 checks. Wait for [approval](APPROVALS.md#implementation-plan-approval).
 
+Had the orders page kept its own copy of the formatter, the correction would not
+touch it. Tell the user about that second defect. Unless they want it fixed now,
+write it as a [request](COLLABORATION.md#requests-from-other-areas) at the start
+of `project-docs/order/order-plan.md`. The next session in that area tells its
+user about it first.
+
 Suppose the user reviews that revision and explicitly directs the agent to
 implement it. The work document can now state that the user, in the
 review of `a12bc34`, authorized the formatter correction and its regression
@@ -282,9 +293,9 @@ for the checked change, including affected consumers. Independent approved
 search work continues.
 
 When the API task finishes, keep it marked DONE where it is owned and put the
-results in the commit message. Move the plan's resumption point to the next task.
-A new session follows the [current instructions](WORKFLOW.md#updating-current-work-state)
-to the approval and checks coverage before starting. If the record shows
+results in the commit message. Move the position at the start of the plan to the
+next task. A new session [takes over](DATA_MODEL.md#taking-over) from there and
+checks approval coverage before starting. If the record shows
 only a request to build sign-in, recover the decision or ask for the
 missing approval.
 

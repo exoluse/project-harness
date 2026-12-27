@@ -43,8 +43,8 @@ For a product request, confirm the goal and investigate sources and existing
 work. Write the [project documents](DATA_MODEL.md#document-organization)
 as each stage is reached. Reuse current definitions and applicable checks.
 Continue through planning, then follow
-[implementation plan approval](APPROVALS.md#implementation-plan-approval).
-Even a full-workflow request must wait for any missing approval.
+[implementation plan approval](APPROVALS.md#implementation-plan-approval), also
+for a full-workflow request.
 After approval, carry ready work through implementation, verification and
 reporting within scope. Apply acceptance, delivery and closure as required.
 
@@ -103,11 +103,10 @@ For compact work, write the work note in its area's plan under
    [claim-based verification](WORKFLOW.md#claim-based-verification).
    Fix the gaps found; keep unresolved prerequisites in the same work note.
 3. For implementation, confirm [approval covers the short plan](APPROVALS.md#implementation-plan-approval)
-   and check readiness. Report actual results and limits after execution.
-   Put them in the commit message. Keep a standing failure with the one owner
-   that [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change)
-   names: the area's verification document, or the work note where the area
-   has none.
+   and check readiness. Report actual results and limits after execution, and
+   record them where
+   [compact documentation](DATA_MODEL.md#minimum-documentation-for-a-small-change)
+   puts them.
 
 The first two steps establish compact planning completion. The
 [unknown dispositions](#planning-completion-checks) still apply. Do not add
@@ -117,73 +116,182 @@ Unchanged linked definitions need no ceremonial edit.
 If a detailed trigger appears, expand only affected planning before that work
 starts. Preserve useful analysis and evidence. Changing depth alone needs no approval.
 
-### Detailed planning procedure
+### Writing the plan
 
-For work requiring detailed planning, use this order. Reuse current
-inputs and applicable checks; update affected parts when later work reveals
-a gap. Keep the requested stopping point and actual implementation authority.
+Work that needs detailed planning follows this order. Reuse current inputs and
+applicable checks; update affected parts when later work reveals a gap. Keep
+the requested stopping point and actual implementation authority.
 
-1. **Establish the inputs.** Identify the requested outcome, stopping point,
-   source versions, actual decisions, existing progress and analysis boundaries.
-   Read the relevant original requests, specifications and constraints. Record
-   the [requested items](../AGENTS.md#carrying-out-a-request) first, without a
-   prompt reference. Extract each obligation and its supporting conditions into
-   a source-linked inventory in the owning documents. Separate confirmed
-   requirements, observed behavior, inferred needs, proposals and unknowns.
-   Record observed behavior only where it affects a requirement, gap or check,
-   and link its source instead of describing the code. Include exclusions and
-   unresolved contradictions; do not infer that uninspected inputs are covered.
+1. **Establish the inputs.** Read the relevant original requests,
+   specifications and constraints. Identify the requested outcome, stopping
+   point, source versions, actual decisions, existing progress and analysis
+   boundaries.
+   - Record the [requested items](../AGENTS.md#carrying-out-a-request) first,
+     without a prompt reference. Then extract each obligation and its
+     supporting conditions into a source-linked inventory in the owning
+     documents, with exclusions and unresolved contradictions.
+   - Separate confirmed requirements, observed behavior, inferred needs,
+     proposals and unknowns.
+   - Record observed behavior only where it affects a requirement, gap or
+     check, and link its source instead of describing the code.
+   - Do not infer that uninspected inputs are covered.
 2. **Define observable outcomes.** For each requirement, specify acceptance
-   details, normal behavior, applicable boundary/failure cases and constraints.
-   Walk through the affected user or system flow from trigger to final result.
-   Use the detail checklist below to find necessary supporting work that was
-   not explicitly named in the request. Record its rationale; newly proposed
-   commitments remain proposals until covered by an actual scope decision.
-   Plan [product-assumption checks](#testing-product-assumptions) where the
-   intended outcome depends on use that has not yet been observed.
+   details, normal behavior, applicable boundary and failure cases, and
+   constraints. Walk through the affected user or system flow from trigger to
+   final result.
+   - Use the [detail areas](#required-implementation-detail) to find supporting
+     work the request does not name, and record why it is needed. Newly proposed
+     commitments remain proposals until an actual scope decision covers them.
+   - Plan [product-assumption checks](#testing-product-assumptions) where the
+     outcome depends on use that has not yet been observed.
 3. **Resolve the approach.** Locate the affected components and existing
-   contracts. Specify behavior, interfaces, data changes and integration points
-   at the detail below, including feasibility, relevant alternatives and why
-   the selected approach fits. Choose the simplest approach that meets the
-   requirements, including any load criteria. Add complexity for speed only
-   where a measurement shows the need. Investigate technical unknowns within
-   current authority. Do not invent file paths, API contracts, limits or user
-   decisions to make the plan appear complete; label proposed elements and
-   unresolved ones.
-4. **Define executable work.** For each work item, record its source/requirement
-   links, concrete output, affected paths/logical resources, inputs and
-   prerequisites. Describe ordered actions, the applicable implementation
-   details and completion checks. Include setup, wiring, configuration,
-   compatibility, documentation and delivery work when needed by the scope.
-   Titles such as "implement API" or "add tests" alone do not define executable
-   work. Use existing document boundaries; steps and checklist entries do not
-   automatically become separate tasks or files.
+   contracts. Specify behavior, interfaces, data changes and integration points,
+   with feasibility, relevant alternatives and why the selected approach fits.
+   - Choose the simplest approach that meets the requirements, including any
+     load criteria. Add complexity for speed only where a measurement shows the
+     need.
+   - Investigate technical unknowns within current authority. Do not invent
+     file paths, API contracts, limits or user decisions to make the plan appear
+     complete. Label proposed elements and unresolved ones.
+4. **Define executable work.** Give each work item its
+   [declarations](#what-each-task-declares), with ordered actions and the
+   applicable implementation details. Include setup, wiring, configuration,
+   compatibility, documentation and delivery work the scope needs. Titles such
+   as "implement API" or "add tests" alone do not define executable work. Steps
+   and checklist entries do not automatically become separate tasks or files.
 5. **Order and connect the work.** Identify what each dependency supplies, its
-   provider and consumer, required version/contract and readiness condition.
+   provider and consumer, required version or contract and readiness condition.
    Include shared changes and integration work across task boundaries. Check
    for cycles, missing providers and incompatible assumptions. Separate work
    that can proceed from work blocked on a specific input or decision.
 6. **Plan verification with the work.** Cover every acceptance detail and
-   material failure/risk. For each, specify the scenario or input, expected
-   observable result, check method, environment/fixtures and responsible work
-   item. Include integration and affected regression checks. Apply
-   [claim-based verification](WORKFLOW.md#claim-based-verification) to ensure
-   the checks can distinguish a correct result from the relevant failure. Use the
-   [recorded check commands](DATA_MODEL.md#suggested-information) or known
-   commands/targets where available; otherwise specify the check to create and
-   how it will run. State unrun checks as planned, including any unavailable
-   environment or permission. Apply [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling)
-   to separate task, integration and release checks, including resource limits
-   for costly runs. For shared UI patterns or repeated assets, schedule the
-   [representative product inspection](WORKFLOW.md#visible-and-interactive-results)
-   before extending the treatment to the remaining instances.
-7. **Audit from the sources and hand off.** Apply all completion checks below
-   against the original inputs, linked definitions and candidate plan. Repair
-   omissions and check their effects. Keep unresolved findings and remaining
-   execution prerequisites in the plan as open questions. Report the reviewed
-   versions and coverage result and include them in any commit message.
-   Report completion only for the scope that passed. A narrower completed
-   subset does not complete the original request.
+   material failure or risk. For each, specify the scenario or input, expected
+   observable result, check method, environment and fixtures, and responsible
+   work item. Include integration and affected regression checks.
+   - **Check through the real code.** Observe the result the request names and
+     run every part of the code that produces it, code in other areas included.
+     Use a [stand-in](WORKFLOW.md#actual-subject-and-stand-ins) only for what
+     lies outside the repository or is not built yet.
+   - Apply [claim-based verification](WORKFLOW.md#claim-based-verification) so
+     that each check distinguishes a correct result from the relevant failure.
+   - Use the [recorded check commands](DATA_MODEL.md#suggested-information) or
+     known targets where available. Otherwise specify the check to create and
+     how it will run. State unrun checks as planned, including any unavailable
+     environment or permission.
+   - Apply [check scheduling](CONTEXT_EFFICIENCY.md#check-scope-and-scheduling)
+     to separate task, integration and release checks, with resource limits for
+     costly runs. Schedule the
+     [representative product inspection](WORKFLOW.md#visible-and-interactive-results)
+     of a shared UI pattern or repeated asset before extending the treatment to
+     the remaining instances.
+7. **Trace the coverage.** Keep a coverage table like the one below, or an
+   equivalent linked checklist, in the plan or owning work document. Start from
+   the requested items and the source inventory, not from the tasks already
+   written. Each input obligation and supporting acceptance detail must reach
+   the applicable requirement, design, work and planned verification, or have a
+   justified disposition.
+8. **Audit from the sources.** Apply the
+   [completion checks](#planning-completion-checks) against the original inputs,
+   linked definitions and candidate plan. Repair omissions and check their
+   effects. Report the reviewed versions and coverage result and include them in
+   any commit message. Report completion only for the scope that passed. A
+   narrower completed subset does not complete the original request.
+
+| Source/requirement and condition | Design/behavior definition | Work and dependencies | Verification scenario and expected result | Disposition/open item |
+|---|---|---|---|---|
+| Link to original input and owning requirement/condition | Link to the relevant contract or decision | Link to the implementing and integrating work | Link to the planned check details | Covered, existing with evidence, proposed, deferred, excluded or unresolved; include reason and authority where required |
+
+Supporting conditions need no separate item, and shared work may cover multiple
+rows. "Covered" means planning coverage, not successful verification. Existing
+implementation requires a baseline and applicable evidence; where evidence is
+missing, plan the needed verification. A deferred or excluded label cannot
+silently remove required scope. Preserve the requested boundary and identify
+any decision needed to change it.
+
+A new detailed plan uses this working order unless the project's existing
+layout already presents the same information clearly:
+
+1. [Position](DATA_MODEL.md#resumption-state) and next action, with any requests
+   from other areas.
+2. Requested items and, apart from them, the rules the agent decided, one per
+   line.
+3. Goal, scope and exclusions, baseline and source or decision links.
+4. Input inventory and requirement/acceptance coverage.
+5. Linked design and resolved implementation details, rationale and alternatives.
+6. Ordered work links or owned work steps, dependencies and integration.
+7. Verification scenarios, expected results, environment and coverage links.
+8. Overall completion criteria.
+9. Risks, unknowns, unresolved findings and remaining prerequisites, with
+   resolution work and readiness impact.
+
+This is a writing aid, not a mandatory set of documents. The
+[Information model](DATA_MODEL.md#plans-and-tasks) governs ownership and file
+boundaries.
+
+### What each task declares
+
+A resuming session reads these from the task instead of reconstructing them from
+an earlier conversation. In a detailed plan, every task records its output and
+trace, actions, write scope, inputs and completion checks. It records the rest
+as far as the work needs it. These are content requirements, not mandatory
+headings or front matter. The task's opening makes its outcome, requirement and
+design sections, decided scope, input versions, approval, checks and next action
+or blocker easy to find.
+
+- **Output and trace.** The expected output, the requirement and design sections
+  it serves and its prerequisites. A task file also links its parent plan.
+- **Progress.** The current [state](WORKFLOW.md#task-states) and ordered actions.
+- **Write scope.** The paths and logical resources the task may write, and no
+  others.
+  - Declare a newly required path, shared file or generated artifact before
+    editing it.
+  - Name excluded targets where an adjacent path would otherwise look in scope.
+  - Necessity does not widen the scope. Inside the requested area, extend the
+    declaration under the [change cycle](#change-cycle-and-propagation), or stop
+    when that needs a decision the work does not have. A path in another area,
+    or one that areas share, needs the
+    [user's agreement](../AGENTS.md#carrying-out-a-request) first, except for a
+    [request](COLLABORATION.md#requests-from-other-areas) or its answer.
+- **Inputs.** Links to the governing instructions, requirement and design
+  sections, contracts, source files and prior outputs the result depends on.
+  - Reading an input does not make it writable.
+  - Do not restate its content or what reading it showed. A finding goes where
+    [current state only](#current-state-only) puts it.
+  - A missing, unreadable or changed input is a stop condition.
+  - Reading something else is not a violation. Declare it when it turns out to
+    carry the result, and reassess the task when it contradicts a declared input.
+- **Shared paths.** Any declared path that another item also owns or consumes,
+  and how this task may touch it. The normal answer is consume-only, with any
+  unavoidable registration or integration edit named as such.
+  - Where two items must both write a shared path, order them before either
+    starts.
+  - A defect in a shared component goes back to the item that owns it, under
+    [between areas](COLLABORATION.md#between-areas). The consuming task's scope,
+    review and evidence do not cover that component.
+- **Completion checks.** The actual commands or check targets and their
+  environment, referencing the
+  [project entry and conventions](DATA_MODEL.md#suggested-information) where they
+  exist. A resuming writer or a separate auditor then runs the same check. A
+  check that cannot be named concretely is not yet a completion criterion.
+  Naming a check does not [run it](WORKFLOW.md#verification-and-completion).
+- **Execution mode.** What the work may presently produce: analysis and
+  specification only, review output only, or implementation and its checks.
+  - Derive it from the [decision in force](APPROVALS.md#preparing-and-recording-one-decision),
+    and link the approval for implementation. While approval is pending, keep
+    the scope in preparation or review and point to the missing decision.
+  - A mode cannot grant permission. Correct it if it differs from the actual
+    decision.
+- **Sub-scopes authorized at different times.** Each with what it covers, its
+  decision or plan approval, its write scope and exclusions, and its checks.
+  - Keep the item's own mode at the narrowest current standing. One authorized
+    part does not make the whole item implementable, and a later authorization
+    does not widen the earlier ones.
+  - Mark a sub-scope finished once it is.
+- **Stop conditions.** The inputs, contracts, fixtures, authority and scope
+  boundaries whose absence or change makes continuing unsafe or meaningless.
+  Name them before they occur. They do not replace the
+  [real blockers](../AGENTS.md#current-state-evidence-and-real-blockers): an
+  unlisted condition is not permission to continue past it.
 
 ### Required implementation detail
 
@@ -210,8 +318,7 @@ required even when this checklist does not name them.
 | Verification | Normal, boundary, failure, access and regression scenarios as applicable; concrete inputs, expected results, method, environment and task coverage, including integrated behavior. |
 
 Resolve consequential algorithms and ordering rules. Routine local coding
-choices may remain with the implementer. Keep each definition in its owner
-and link it from the work that uses it.
+choices may remain with the implementer.
 
 ### Building from scratch
 
@@ -253,42 +360,6 @@ working service cannot supply its missing contract. Fill gaps in the owning
 documents and repeat the affected part of the walkthrough. This review
 creates no product files and runs no product checks.
 
-### Coverage and working structure
-
-For detailed planning, keep a coverage table or equivalent linked checklist in
-the existing plan/owning work document. Start from the requested items and the
-source inventory, not from the tasks already written. Each input obligation and
-supporting acceptance detail must reach the applicable requirement, design, work
-and planned verification, or have a justified disposition. Use owning paths and
-stable section anchors; retain existing IDs where present. Supporting conditions
-need no separate item. Links point to authoritative definitions rather than
-duplicate them. Shared work may cover multiple rows.
-
-| Source/requirement and condition | Design/behavior definition | Work and dependencies | Verification scenario and expected result | Disposition/open item |
-|---|---|---|---|---|
-| Link to original input and owning requirement/condition | Link to the relevant contract or decision | Link to the implementing and integrating work | Link to the planned check details | Covered, existing with evidence, proposed, deferred, excluded or unresolved; include reason and authority where required |
-
-"Covered" here means planning coverage, not successful product verification.
-Existing implementation requires a baseline and applicable evidence; where
-evidence is missing, plan the needed verification. A deferred/excluded label
-cannot silently remove required scope. Preserve the requested boundary and
-identify any decision needed to change it.
-
-For a new detailed plan, use this working order unless the project's existing
-layout already presents the same information clearly:
-
-1. Objective, scope/exclusions, baseline and source/decision links.
-2. Input inventory and requirement/acceptance coverage.
-3. Linked design and resolved implementation details, rationale and alternatives.
-4. Ordered work links or owned work steps, dependencies and integration.
-5. Verification scenarios, expected results, environment and coverage links.
-6. Risks/unknowns, resolution work and readiness impact.
-7. Unresolved findings, remaining prerequisites and next action.
-
-This is a writing aid, not a mandatory set of documents. The
-[Information model](DATA_MODEL.md#plans-and-tasks) governs ownership and file
-boundaries.
-
 ### Planning completion checks
 
 For detailed planning, perform these distinct checks; compact plans use the
@@ -299,19 +370,20 @@ One writer can run these checks. No fixed number of review rounds is required.
 | Check | Passing condition |
 |---|---|
 | Original inputs to inventory | Each relevant request, requirement, supporting condition, constraint and decision in the inspected sources is represented. Check the originals independently of the drafted inventory; report any unavailable source and its impact. |
-| Inventory to implementation and verification | Every included obligation/acceptance detail has concrete design, work and check coverage. Each work item traces back to scope or a justified supporting need; exclusions/deferments respect actual authority. No unexplained empty cells or umbrella task titles stand in for detail. |
-| Plan back to the request | Each rule about what the product allows, refuses, shows, stores or charges traces to an original input or a user decision. Any other is marked as the agent's proposal. Each change outside the requested area is listed. Both are [shown to the user](../AGENTS.md#carrying-out-a-request) before implementation. |
+| Inventory to implementation and verification | Every included obligation or acceptance detail has concrete design, work and check coverage. Each work item traces back to scope or a justified supporting need; exclusions and deferments respect actual authority. No unexplained empty cells or umbrella task titles stand in for detail. |
+| Plan back to the request | Each rule about what the product allows, refuses, shows, stores or charges traces to an original input or a user decision. Any other stands apart from the requested items, marked as the agent's proposal. Each change outside the requested area is listed. Both are [shown to the user](../AGENTS.md#carrying-out-a-request) before implementation. |
+| Checks to the real result | Each requested result has a check that observes it through the real code that produces it. Every stand-in is named, with the reason the real part cannot run. |
 | Scenario walkthrough | Follow normal, alternate, boundary and failure flows through the affected components and task handoffs. Applicable checklist details have definitions, compatible contracts and expected results; include interactions between requirements. |
 | [Build from the documents](#building-from-scratch) | A new agent can trace the entire planned scope from the stated starting point to a working, integrated result and its checks. No step assumes an undocumented product artifact or decision. |
-| Executability and order | Each task states outputs, edit boundaries, actions, inputs, prerequisites and completion checks. Dependencies have providers and readiness conditions; order is feasible and integration work is included. Check scheduling identifies where task, integration and release evidence is obtained, with resource limits for costly checks and representative product inspection where applicable. |
-| Unknowns and decisions | Apply the disposition rules below; consequential scope/design unknowns are resolved for any scope claimed complete. Remaining prerequisites have resolution actions, timing and affected dependents. |
-| Document consistency | Apply [document validation](DATA_MODEL.md#document-validation), including links to owning definitions and consistency with source versions. Planning coverage is not reported as passed product testing. |
+| Executability and order | Each task has its [declarations](#what-each-task-declares). Dependencies have providers and readiness conditions; order is feasible and integration work is included. Check scheduling identifies where task, integration and release evidence is obtained, with resource limits for costly checks and representative product inspection where applicable. |
+| Unknowns and decisions | Apply the disposition rules below; consequential scope or design unknowns are resolved for any scope claimed complete. Remaining prerequisites have resolution actions, timing and affected dependents. |
+| Document consistency | Apply [document validation](DATA_MODEL.md#document-validation), including links to owning definitions and consistency with source versions. |
 
 Classify remaining unknowns explicitly:
 
 - An unknown that can change required behavior, acceptance, public contracts,
   data effects, the chosen approach or task feasibility blocks completion of
-  the affected implementation plan. Record an investigation/decision action,
+  the affected implementation plan. Record an investigation or decision action,
   who can answer it, expected output and affected work.
   An investigation plan may be complete for its own requested scope; it does
   not complete the dependent implementation plan. Do not hide this gap as
@@ -319,22 +391,21 @@ Classify remaining unknowns explicitly:
 - A later execution prerequisite, such as an environment becoming available
   or a specific deployment permission, may remain open when two conditions
   hold. First, its required state, resolution action, needed-by point and
-  dependent work are clear. Second, it does not conceal an unresolved
-  scope/design choice. Planning completion does not mark that work
-  execution-ready.
+  dependent work are clear. Second, it does not conceal an unresolved scope or
+  design choice. Planning completion does not mark that work execution-ready.
 - A routine local implementation choice may remain open when its constraints
   and observable result are fixed and it cannot change the reviewed commitments.
 
 Track follow-up under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle).
-These planning dispositions describe impact, not lifecycle states. An OPEN or
-WAITING execution prerequisite can be compatible with a complete plan. An
-unresolved consequential design choice cannot. Check resolution evidence
-and its propagation into the affected plan before removing that planning gap.
-Deferral or a status label alone does not satisfy a planning completion check.
+These dispositions describe impact, not lifecycle states. An OPEN or WAITING
+execution prerequisite can be compatible with a complete plan. Before removing
+a planning gap, check the resolution evidence and its propagation into the
+affected plan. Deferral or a status label alone does not satisfy a check.
 
 Fix the actual gaps these checks find, and recheck affected coverage and
-dependencies. Keep only unresolved findings, as open questions in the plan.
-Reuse unaffected review evidence. Do not:
+dependencies. Keep only unresolved findings and remaining execution
+prerequisites, as open questions in the plan. Reuse unaffected review evidence.
+Do not:
 
 - restart the entire plan for wording preferences;
 - stop after an arbitrary retry count;
@@ -342,8 +413,8 @@ Reuse unaffected review evidence. Do not:
   linked content.
 
 If essential input is unavailable, report the incomplete scope and needed input
-honestly. Subsequent source/scope changes
-reopen the affected coverage checks under the existing change rules.
+honestly. Subsequent source or scope changes reopen the affected coverage checks
+under the existing change rules.
 
 ### Testing product assumptions
 
@@ -512,50 +583,39 @@ dependent work. Keep the decided scope in its owner under
 [Approvals](APPROVALS.md#preparing-and-recording-one-decision).
 Do not require hashes or a fixed record format solely for ceremony.
 
-A changed version requires an applicability assessment of existing decisions
-and evidence. Replace or remove evidence that no longer applies; version
-history keeps the earlier observation. Keep a failure that still stands, under
-[current state only](#current-state-only). Reuse unaffected evidence only when
-it still supports the stated criterion, subject and environment. Reverify
-changed outputs and affected dependencies.
+When a version changes, assess whether existing decisions and evidence still
+apply, under [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
+Replace or remove evidence that does not. Keep a failure that still stands,
+under [current state only](#current-state-only).
 
 ### Current state only
 
-Project documents hold what a reader needs to know where the work stands
-now. They hold nothing that only records how it got there; version history
-carries that. What stands now is:
-
-- decisions in force, with any reason that still governs current work;
-- open questions that block work;
-- failures that still stand;
-- the [current position](DATA_MODEL.md#resumption-state) of active project work;
-- the [standing](WORKFLOW.md#check-status) of each planned check;
-- the tasks and plans of each area with their states, finished and cancelled
-  ones included, so other writers can see what the area has delivered and
-  what it dropped.
+Project documents hold where the work stands now, as
+[AGENTS](../AGENTS.md#current-state-evidence-and-real-blockers) lists it. They
+hold nothing that only records how it got there. Version history, in Git or the
+designated tracker, carries that; link the commit or version where current work
+depends on it.
 
 A document should not grow merely because time passes. A finished
 [compact correction](DATA_MODEL.md#minimum-documentation-for-a-small-change)
 adds no delivered scope: it restores behavior the area's definitions already
-state. Its working note is therefore not part of what stands now, while an
-area's tasks stay because they show what the area delivered.
+state. Its working note is therefore not part of what stands now. An area's
+tasks stay, finished and cancelled ones included, because they show other
+writers what the area delivered and what it dropped.
 
-Requirements, designs, contracts, plans and tasks are decisions.
-State their decided outcome, scope and constraints directly.
-Keep rationale concise and limited to what later work needs.
-Link necessary sources instead of reproducing discussions or a decision's history.
-Update the owning document in place when a decision changes.
-Version history, in Git or the designated tracker, carries the past;
-link the commit or version where current work depends on it.
+Requirements, designs, contracts, plans and tasks are decisions. State their
+decided outcome, scope and constraints directly, with only the rationale later
+work needs. Link necessary sources instead of reproducing discussions or a
+decision's history. Update the owning document in place when a decision changes.
 
 | Content | Handling |
 |---|---|
-| Checks run and their results, the starting state and handoff notes | Put them in the commit message when the work is committed, and report them until then. While work that has a [current position](DATA_MODEL.md#resumption-state) is uncommitted, keep the starting state and handoff notes there until the commit. The handoff notes include the check results and failed approaches the next session or context needs. Without Git, keep all of them there instead. The owner of a planned check shows only its [standing](WORKFLOW.md#check-status). |
+| Checks run and their results, the starting state and handoff notes | Report them. Keep them at the [position](DATA_MODEL.md#keeping-it-current) until the commit message carries them. The owner of a planned check shows only its [standing](WORKFLOW.md#check-status). |
 | History | Write none: no change notes or dated entries; no reopening, withdrawal or amendment notes; no session diaries, history files or archive snapshots. |
 | A decision overturned by a later one | Delete it and record the decision in force in its place. Where no new decision replaces it, record the user's cancellation or withdrawal as the decision in force. Update what relied on it under the [change cycle](#change-cycle-and-propagation). |
 | A superseded instruction or contract | Replace it with the current one. |
-| A finished or cancelled task | Keep it where it is owned, in its plan section or its own file, and never delete it. A compact correction's note follows its own row below. Set its state to DONE once its completion checks pass, or to CANCELLED once its cancellation is recorded where it is owned. A cancelled task [never counts as done](WORKFLOW.md#completion-claims). Its scope, steps and completion checks stay readable, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. A finished task is not frozen: when a later decision changes something it states, update it in place like any other document, without a change note. A change to what its checks verified is [new work](WORKFLOW.md#adding-scope-to-finished-work). Move any decision later work still needs to its owner and link it from the task. |
-| Finished work in a plan | Keep the plan and never delete it or its finished steps. Mark a step that the plan itself holds as done there. A task with its own file shows its state in that file, and the plan keeps its link without repeating the state. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan's work as finished or cancelled and move lasting decisions to their owner. Having no task left to do does not by itself meet those criteria. A finished plan can still be updated in place, and new work in the area adds to it under [adding scope to finished work](WORKFLOW.md#adding-scope-to-finished-work). The overview keeps its link to the plan and links those owners. |
+| A finished or cancelled task | Keep it where it is owned, with its [state](WORKFLOW.md#task-states), and never delete it. A compact correction's note follows its own row below. Its scope, steps and completion checks stay readable, so other writers can see what was done and a [withdrawn pass](WORKFLOW.md#pass-withdrawal) can reopen it. A finished task is not frozen: when a later decision changes something it states, update it in place like any other document, without a change note. A change to what its checks verified is [new work](WORKFLOW.md#adding-scope-to-finished-work). Move any decision later work still needs to its owner and link it from the task. |
+| Finished work in a plan | Keep the plan and never delete it or its finished steps. Mark a step that the plan itself holds as done there. Once the plan's completion criteria pass or its cancellation is recorded, mark the plan's work as finished or cancelled and move lasting decisions to their owner. Having no task left to do does not by itself meet those criteria. A finished plan can still be updated in place, and new work in the area adds to it under [adding scope to finished work](WORKFLOW.md#adding-scope-to-finished-work). The overview keeps its link to the plan and links those owners. |
 | A finished compact correction's note | Mark it DONE and keep it until a commit holds the note in that state. After that, remove it the next time its plan is edited, together with its approval record. Make no commit only to remove it. Whatever the note alone owns and still stands stays in the plan: a check definition, the expected behavior it verifies, a failure. Before removing it, repair any link to its anchor, a tracker item's included. A [withdrawn pass](WORKFLOW.md#pass-withdrawal) brings the note back from version history. The plan file itself is never deleted. Without Git, keep the note, since no history holds it. A cancelled correction's note is a cancelled task and stays, as the row above says. |
 | Investigation, survey and review results | Put them in the commit message or the report. Keep only what they produce: a decision, work for a gap, an open question or a failure that still stands. Keep no reading lists. Describe current code only where no design owns that behavior yet, as at [intake](#existing-project-intake-and-reverse-engineering). |
 | An answered open question | Put the answer in its owning definitions, then delete the question under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle). |
@@ -635,18 +695,15 @@ acceptance, data, authority, blockers and delivery commitments. An unchanged fil
 is not proof of no impact. Broaden investigation when links, baseline coverage
 or effects are uncertain. Group unaffected content with a common reuse basis;
 do not require a separate impact report or an N/A row for every project document.
-Assign required corrections under [fixes across work-item boundaries](WORKFLOW.md#fixes-across-work-item-boundaries).
+Assign required corrections under [between areas](COLLABORATION.md#between-areas).
 
 1. Identify the prior baseline and the applicable decided scope.
 2. Assess feasibility, alternatives, uncertainty and effects on behavior, data,
    dependencies, effort/schedule, verification and delivery.
-3. Update affected owning definitions into a reviewable current version. Keep
-   requirements, design, plans, tasks and verification in their owning files
-   or sections.
+3. Update affected owning definitions into a reviewable current version.
    Implementers must not have to reconstruct current instructions from a chain
    of change notes. Mark uncovered commitments as proposed until an actual
-   decision covers them. Identify affected and reusable work; version history
-   keeps the prior version.
+   decision covers them. Identify affected and reusable work.
 4. Recheck affected planning and dependencies. Keep the
    [build order](#building-from-scratch) usable from the current definitions
    after a change, including when earlier steps have been superseded.
@@ -667,11 +724,9 @@ Propagation is complete when all of these hold:
 - required checks for the requested stage are accounted for;
 - remaining blockers/obligations have next actions.
 
-Review actual results before claiming implementation complete; planned or
-failed checks are not passes.
+Review actual results before claiming implementation complete.
 Do not revisit unaffected documents without a new impact, contradictory evidence
-or a required project check. Reuse follows
-[verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
+or a required project check.
 
 Keep this trace in the owning plan or work document while the change is in
 progress. Delete it once propagation is complete; the current definitions and
@@ -684,19 +739,19 @@ process requires it.
 When the user settles a question or changes a prior decision in conversation,
 record the decision and its covered scope in its owner under
 [Approvals](APPROVALS.md#preparing-and-recording-one-decision).
-Replace the superseded instruction in its owner; version history keeps it. Update the affected owning
-definitions and the work item's current basis before the next action that
-relies on the decision, and before handoff or completion.
-A commit message cannot replace the current owning instructions. Unaccepted suggestions remain proposals.
+Replace the superseded instruction there. Update the affected owning definitions
+and the work item's current basis before the next action that relies on the
+decision, and before handoff or completion. A commit message cannot replace the
+current owning instructions. Unaccepted suggestions remain proposals.
 
 Then find what still states the old decision. Search all project documents for
 the same name, amount, date or state in each wording they use. Sentences wrap
 across lines, so read each match to the end of its sentence before judging it.
 Correct every overturned sentence in the requested area. Report one elsewhere
-with its location, and correct it only if the user agrees; until then record it
-under [coordination waits](COLLABORATION.md#coordination-waits). Do not present
-the old definition as current or claim propagation complete. In a report-only
-request, describe the needed amendments without editing files.
+with its location, and correct it only if the user agrees. Otherwise leave it as
+a [request](COLLABORATION.md#requests-from-other-areas) in the area that states
+it. Do not present the old definition as current or claim propagation complete.
+In a report-only request, describe the needed amendments without editing files.
 
 ### Discoveries during implementation
 
