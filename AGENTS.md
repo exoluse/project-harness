@@ -24,11 +24,11 @@ Build everything the user asked for, the way they asked for it. Never leave a
 part out or change it silently. For each request that changes the product or
 its documents:
 
-1. **Stay in the area the request names.** Its documents, overview entry and
-   code are the edit scope. Do not ask who owns it or wait for an assignment.
-   If no area is named, find it through the overview and say which one you
-   will change. Start at the top of its plan, which says where the work stands
-   and what other areas ask of it. Tell the user about those requests.
+1. **Stay in the area the user named.** Its documents, overview entry and code
+   are the edit scope. An area named once holds for the session until the user
+   changes it. Do not ask who owns it or wait for an assignment. If no area is
+   named, find it through the overview and say which one you will change. Start
+   at the top of its plan, which says where the work stands.
 2. **Write down what was asked, and mark what you add.** Record each requested
    item in the area's requirements, or in its plan when no requirement changes,
    with only the conditions and exceptions the user gave. Later sessions know
@@ -59,13 +59,7 @@ its documents:
    edit the product. Mark each step in the plan when it ends.
 5. **Tell the user as soon as another such rule or change comes up.** Hold the
    work that depends on it and continue the rest.
-6. **Leave another area its work in writing.** A change it still has to make, a
-   defect you found there or a shared rule you changed goes at the top of its
-   plan as a [request](docs/COLLABORATION.md#requests-from-other-areas). Writing
-   the request or its answer needs no agreement first; tell the user you wrote
-   it. A request stays until its problem is
-   [solved or no longer needs solving](docs/COLLABORATION.md#answering-a-request).
-7. **Report against the request.** Compare the result with each requested item,
+6. **Report against the request.** Compare the result with each requested item,
    not only with the criteria you wrote. Report each as done, not done or done
    differently, with the reason.
 
@@ -114,7 +108,7 @@ subsections, read its opening and the subsections the work needs. In
 | Start product work directly, through tools or by delegation, or resume it | [Implementation boundary](docs/WORKFLOW.md#when-implementation-starts) and [plan approval](docs/APPROVALS.md#implementation-plan-approval) with [readiness](docs/APPROVALS.md#coverage-and-currentness). |
 | Establish scope, interpret delegated judgment, change a commitment or cancel | Relevant [Approvals](docs/APPROVALS.md) criteria, including [delegated judgment](docs/APPROVALS.md#decision-requests-and-delegated-judgment), and the actual request or decision. |
 | Start documented work, continue it, stop it or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state). |
-| Need something from another area, find a defect there, change something shared or answer another area's request | [Between areas](docs/COLLABORATION.md#between-areas). |
+| Need something from another area, find a defect there or change something shared | [Between areas](docs/COLLABORATION.md#between-areas). |
 | Work alongside other writers or integrate Git work | [Concurrent writers](docs/COLLABORATION.md#concurrent-writers). |
 | Write, organize or check project documents, or use an external tracker | The sections the [Information model](docs/DATA_MODEL.md) table names for that work. |
 | Apply the harness to a project, sync its harness copy or maintain its entry instructions | [Harness copy](docs/DATA_MODEL.md#harness-copy), [project instruction files](docs/DATA_MODEL.md#project-instruction-files) and, for a subtree, [path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files). |
@@ -146,8 +140,7 @@ private notes, even as a second copy. Verify recalled project claims against
 current sources before relying on them.
 
 - Keep one project overview linking the independently managed items. It states
-  the goal as [items](docs/DATA_MODEL.md#goal-items) the user sets. Each links
-  the requirements that deliver it or says that no area covers it yet.
+  the goal as [items](docs/DATA_MODEL.md#goal-items) the user sets.
 - Give each business area its own requirements, design, plan and verification
   document, each written when the area's work reaches that stage. Features
   are sections of them; split out only what is planned, assigned or
@@ -297,8 +290,7 @@ remove a blocker. Trace material changes under the
 decision changes,
 [search all project documents](docs/DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions)
 for the same name, amount, date or state, and read each match to the end of its
-sentence. Correct what the decision overturns in the area. Report the rest and
-leave it as requests in the areas that state it.
+sentence. Correct what the decision overturns in the area and report the rest.
 
 ## Collaboration and Git
 

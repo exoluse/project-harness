@@ -137,7 +137,7 @@ the relevant input versions.
 When adding a new area, add its index entry and relevant dependency links.
 Otherwise update the overview only when something it owns changes:
 
-- a goal item, or a requirement that delivers one;
+- a goal item;
 - an area's scope line;
 - a dependency between areas;
 - a shared contract or shared document;
@@ -145,8 +145,8 @@ Otherwise update the overview only when something it owns changes:
 - an ownership boundary between areas;
 - a project-wide decision or convention.
 
-A feature that delivers no goal item, a task state change or progress alone
-changes none of these.
+A feature added to an area, a task state change or progress alone changes
+none of these.
 When scope changes, update the owning detail, affected links and overview
 summary, keeping the decisions and evidence that still apply. New work uses
 these boundaries even when earlier work lives in a large file; reference that
@@ -158,15 +158,11 @@ removing or renaming a heading or anchor, repair its links under
 ### Goal items
 
 State the objective in the overview as goal items: what must be true for the
-project to be finished. Under each item, link the area requirements that
-deliver it, or say that no area covers it yet. Everyone can then see what is
-still open.
+project to be finished.
 
 - The user sets the items. Propose an item, or a change to one, and mark it as
   a proposal until the user decides. Where an existing overview has no items,
   propose them the next time the work edits it.
-- When a requirement that delivers an item is added, moved or removed, repair
-  that item's links in the same change.
 - Record no progress here. Derive it from the plans when someone asks, under
   [status reporting](WORKFLOW.md#status-and-trace-reporting).
 
@@ -234,9 +230,8 @@ lead downward to their owners; apply
 [summary ownership](#summary-ownership-and-updates). An area may nest further
 only when it meets the same split criterion.
 
-Work in an area may edit that area's own entry in the root overview, and the
-links from goal items to that area's requirements. Any other root change is a
-change to a shared document, which
+Work in an area may edit that area's own entry in the root overview. Any other
+root change is a change to a shared document, which
 [needs the user's agreement](../AGENTS.md#carrying-out-a-request). New areas can
 start with their own overview. Moving existing index entries out of an
 established overview is a reorganization. It needs a matching request and
@@ -308,9 +303,11 @@ Keep the position in one place, at the start of the plan that owns the work.
 - Overviews and entry files link the plans and state no progress.
 
 Say which existing item you take a request to mean. When the request names no
-area or item, read the start of each plan the overview links. Present the
-candidates before editing when several could match. Do not create a new item
-merely because no description matched.
+item, read the start of the plan of the
+[area the user named](../AGENTS.md#carrying-out-a-request), or of each plan the
+overview links while none is named. Present the candidates before editing when
+several could match. Do not create a new item merely because no description
+matched.
 
 ### What the position holds
 
@@ -326,7 +323,6 @@ each fact that another section or document owns.
 - For a partial step, what is already in place and how to check any uncertain
   effect before retrying.
 - For work that must wait, what would allow it to continue.
-- The [requests from other areas](COLLABORATION.md#requests-from-other-areas).
 - Until the work is committed, the starting state and
   [handoff notes](#handing-over). They stay here even when the position has
   moved on to another item.
@@ -424,9 +420,8 @@ assume so or report it as such.
 
 ### Taking over
 
-Enter from the position and read the records it links, in order. Tell the user
-about any [requests from other areas](COLLABORATION.md#answering-a-request).
-Then, before the next step:
+Enter from the position and read the records it links, in order. Then, before
+the next step:
 
 1. Compare the position with the owning records and the actual checkout,
    including any effects an interrupted step may have had. Judge uncommitted
@@ -1020,7 +1015,7 @@ the affected scope and reusable evidence.
 
 | Check | Evidence to verify |
 |---|---|
-| Coverage and ownership | Each independently managed item has one owning document under the boundary rules. Supporting detail stays with its owner. Work links covered requirements or pre-requirement sources. Compact work keeps planned checks apart from standing failures. Overviews link owners. Each goal item links the requirements that deliver it or says that none does. |
+| Coverage and ownership | Each independently managed item has one owning document under the boundary rules. Supporting detail stays with its owner. Work links covered requirements or pre-requirement sources. Compact work keeps planned checks apart from standing failures. Overviews link owners. |
 | Path identity | Canonical paths and referenced fragments resolve unambiguously. No case-only path collisions or duplicate owners exist. New paths do not repurpose unrelated retired items. Apply branch collision checks before integration. |
 | Project conventions | New ordinary names use semantic paths under the recorded root and area/purpose conventions. Check role distinctions, tracked case, stable anchors and repaired references after moves. New work has no sequential IDs, counters or reserved ranges. |
 | Existing and required-name files | Preserve established names, IDs and externally required identities. Index required-name deliverables by actual path and consumer constraint. Create no duplicate ordinary-name copies. |
@@ -1060,9 +1055,7 @@ a dependency, unresolved impact or handoff, use the follow-up content below.
 
 Use the existing [item boundaries](#independent-items-and-supporting-detail).
 Keep a parent-specific question in the owning requirement, design, plan or
-task when it needs no separate management boundary. What another area has to
-solve goes to that area's plan as a
-[request](COLLABORATION.md#requests-from-other-areas). A separately
+task when it needs no separate management boundary. A separately
 assigned investigation, decision or shared issue with its own completion status
 owns a separate semantic path, such as `user/search-permission-question.md`.
 State whether it is a question, risk or other finding in its body. Retain

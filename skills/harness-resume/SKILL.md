@@ -28,8 +28,7 @@ unverified. Do not proceed with work that depends on it.
 
 ## Establish the next authorized action
 
-1. Open the requested area's plan. It starts with the current position and
-   any requests from other areas. Report those requests.
+1. Open the requested area's plan. It starts with the current position.
    Read the records the position points to in order. Before a plan exists,
    use the current stage document. If the position is missing, check the
    owners before asking for anything the project cannot establish.

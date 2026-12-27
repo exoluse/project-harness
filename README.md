@@ -60,7 +60,7 @@ You can start with either request below without choosing document names or paths
 
 If the goal is still unclear, start with discovery and requirements. The agent prepares evidence and options for decisions that need your input.
 
-**Starting with several people.** One person first has the agent write the overview with the goal items and the areas, and shares it. Then each person starts in their own session by naming the area in the request. See [Set up team work](#planning-stage-name-the-area).
+**Starting with several people.** One person first has the agent write the overview with the goal items and the areas, and shares it. The people then divide the areas among themselves, and each names their own when starting a session. See [Set up team work](#planning-stage-name-the-area).
 
 ### Applying it to another project
 
@@ -187,7 +187,7 @@ Work that changes the cost of such a path requires a passing load test on the ac
 
 **Separate [personal preferences and project knowledge](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds).** You may prefer replies in Korean while your project requires deliverables in English. Keep decisions, approvals and next steps in the documents or designated tracker that own them. A new writer must be able to find them without anyone's private notes or agent memory.
 
-**Start with the overview for the whole project, or the top of an area's plan for work there.** The overview states the goal as [items](docs/DATA_MODEL.md#goal-items) you set. Each item links the requirements that deliver it or says that no area covers it yet. An area's plan opens with where its work stands and what other areas ask of it. A task lives in its area's plan as a section, or in its own file when it is planned, assigned or delivered separately. Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks, each marked planned, not run, failed or passed, and failures that still stand. Passing results go to the commit message, and stay in the handoff notes until that commit. Plans manage order, dependencies and the current position. Overviews and parent plans link these owners without repeating task statuses or pass counts.
+**Start with the overview for the whole project, or the top of an area's plan for work there.** The overview states the goal as [items](docs/DATA_MODEL.md#goal-items) you set. An area's plan opens with where its work stands. A task lives in its area's plan as a section, or in its own file when it is planned, assigned or delivered separately. Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks, each marked planned, not run, failed or passed, and failures that still stand. Passing results go to the commit message, and stay in the handoff notes until that commit. Plans manage order, dependencies and the current position. Overviews and parent plans link these owners without repeating task statuses or pass counts.
 
 **After a session reset**, follow the project entry to the [current position](docs/DATA_MODEL.md#resumption-state). Even a short task identifies the first unfinished step, any blocker and the checks that remain. Before continuing, the agent [compares the documents with the actual work](docs/DATA_MODEL.md#taking-over) and confirms that approval still applies. It judges [uncommitted changes already there](docs/DATA_MODEL.md#existing-changes) by their effect on the work, not by who made them. It continues without asking when it can preserve them. It asks what a change is for when the change conflicts with your requirements, when it must alter one whose intent is unclear, or when it would have to undo one. Work the change does not affect continues meanwhile. A task status change alone requires no overview edit. Progress reports describe the records at the time of the report.
 
@@ -195,10 +195,10 @@ Write documents around the decisions in force. State the decided outcome, scope 
 
 | Document | What you can learn |
 |---|---|
-| Project overview | The goal as items and what delivers each, shared conventions, area index and links to the plans |
+| Project overview | The goal as items, shared conventions, area index and links to the plans |
 | Requirements | Customer outcomes and the conditions for satisfying them |
 | Design | How screens, APIs and data behave and connect |
-| Plan | At the top, the current position and requests from other areas. Then implementation order, dependencies, verification methods and completion criteria. Finished work stays marked done. The design holds the contracts. |
+| Plan | At the top, the current position. Then implementation order, dependencies, verification methods and completion criteria. Finished work stays marked done. The design holds the contracts. |
 | Task | What the work may currently produce, the inputs it reads and the paths it shares with other work, concrete execution steps, declared stop conditions, completion checks written as actual commands, and progress; kept once done or cancelled, marked with that state |
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
@@ -224,9 +224,11 @@ Use these optional details to refine the request.
 |---|---|---|
 | Stopping point | For product work, prepare and check the plan, then implement only approved, ready work | `plan only`, `define the task only` |
 | Exclusions | Production deployment, production data changes, destructive operations, protected credential access and final customer acceptance need separate approval even if unstated | `propose changes to the shared API contract, do not edit it` |
-| Area | The area you name is the edit scope. If you name none, the agent finds it in the overview and tells you | `authentication area` |
+| Area | The area you name is the edit scope for the whole session. If you name none, the agent finds it in the overview and tells you | `I am working in the authentication area` |
 
-Nobody needs to be assigned to an area first, and several people can work in the same one. If your request also needs a change in another area, the agent tells you before making it. If you leave it to that area, the agent writes a [request](docs/COLLABORATION.md#requests-from-other-areas) at the top of that area's plan. The next session there tells its user about it first. Other people see it once you commit and share it. A defect found in another area travels the same way. The request [stays](docs/COLLABORATION.md#answering-a-request) until its problem is solved or no longer needs solving. Putting it off or turning down only the proposed solution leaves it there. A problem that yet another area has to solve moves to that area's plan. If it is unclear whether your no is for now or for good and later work depends on it, the agent asks. One approval can cover the reviewed plans for several areas. The agent preserves uncommitted changes already there and keeps working where it can do so safely.
+Divide the areas among yourselves first, then name yours when you start a session. For example: "I am working in the order area. Add a date filter to the order list. Plan only." You need not repeat it in later requests. Name it again in a new session or after clearing the conversation, and say so when you switch areas.
+
+If your request also needs a change in another area, the agent tells you before making it. If you leave it to that area, the agent records [what waits for it](docs/COLLABORATION.md#while-work-waits) in your own area's plan, and you pass it on to the people there. One approval can cover the reviewed plans for several areas. The agent preserves uncommitted changes already there and keeps working where it can do so safely.
 
 `〈 〉` marks a placeholder; delete lines you do not need.
 
@@ -245,7 +247,7 @@ Nobody needs to be assigned to an area first, and several people can work in the
 > The areas are 〈authentication (src/auth), backend API (src/api), screens (web)〉.
 > Record the goal items, the areas, where their code lives, document path conventions and how changes land in the overview.
 
-The agent records these in the overview. Share it before the others start. Each request names its area, so no assignment or owner table is needed. To keep task status in a tool such as GitHub Issues, say so; documents then link its keys as issued.
+The agent records these in the overview. Share it before the others start. Everyone names their area when they start a session, so no assignment or owner table is needed. To keep task status in a tool such as GitHub Issues, say so; documents then link its keys as issued.
 
 Before integration, check for different items created at one path and duplicate definitions created at different paths. Where two people decided the same thing differently, the agent shows you both and asks. Reconcile the content, choose distinct subject or role names, and repair references under [path collisions and integration](docs/DATA_MODEL.md#branch-path-collisions-and-integration).
 
@@ -364,7 +366,7 @@ Before editing a file, we recommend investigating its related definitions, refer
 
 Do not copy or quote user prompts or replies into documents or commit messages. Routine decisions need no request-origin note or account of the conversation behind them. Record the decided content, scope and constraints, keeping technical rationale only when needed for application or verification. Separately required approval and acceptance evidence follows its owning rules. See [decision recording](docs/APPROVALS.md#preparing-and-recording-one-decision).
 
-When a decision is settled in conversation, the agent first records it and replaces the instruction it supersedes. Only then does it take the next action that depends on it. The agent also searches the project documents for sentences that still state the old decision and corrects them in the requested area. It reports the rest and leaves them as requests in the areas that state them. The next session should not need to recover the conversation to discover the current decision. For a report-only request, report the needed amendments without editing files.
+When a decision is settled in conversation, the agent first records it and replaces the instruction it supersedes. Only then does it take the next action that depends on it. The agent also searches the project documents for sentences that still state the old decision and corrects them in the requested area. It reports the rest. The next session should not need to recover the conversation to discover the current decision. For a report-only request, report the needed amendments without editing files.
 
 Concurrent agents use a separate worktree or clone for each writer, and a single working tree runs one writing agent at a time; see [collaboration](docs/COLLABORATION.md#concurrent-writers). Work that needs an unresolved contract or input waits; independent work with ready prerequisites can continue.
 

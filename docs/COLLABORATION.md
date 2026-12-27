@@ -1,15 +1,16 @@
 # Collaboration
 
-Follow [AGENTS.md](../AGENTS.md). These rules carry what one area needs from
-another and keep concurrent changes from overwriting each other. They assign
-work to no one and grant no authority to act. Stopping, taking over and handing
-over are under [resumption state](DATA_MODEL.md#resumption-state).
+Follow [AGENTS.md](../AGENTS.md). These rules keep concurrent changes from
+overwriting each other. They assign work to no one and grant no authority to
+act. Stopping, taking over and handing over are under
+[resumption state](DATA_MODEL.md#resumption-state).
 
 ## Between areas
 
-Nobody needs an assignment before starting. The area a request names is the
-edit scope, and several people may work in the same area. Do not ask who owns
-an area, a document or an integration step, and do not hold work until someone
+People divide the areas among themselves, and each names their own to their
+agent. That area is the [edit scope](../AGENTS.md#carrying-out-a-request).
+Nobody needs a recorded assignment before starting. Do not ask who owns an
+area, a document or an integration step, and do not hold work until an owner
 is named.
 
 Writers share the [project documents](DATA_MODEL.md#document-organization),
@@ -19,77 +20,12 @@ requirement. A project may still assign work in an
 [external work tracker](DATA_MODEL.md#external-work-trackers), which then owns
 that assignment.
 
-### Requests from other areas
-
-Work in one area can show that another area has something to do. The work may
-need a change there, find a defect there or change something both areas rely
-on. When you change a shared contract, data format or component, check its
-affected consumers, tests and fixtures under the
-[change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation).
-
-1. Tell the user what is needed and why. Change the other area, or anything
-   areas share, only if [the user agrees](../AGENTS.md#carrying-out-a-request).
-2. For what the other area still has to do or take into account, write a request
-   beside its [position](DATA_MODEL.md#where-the-position-lives), at the start of
-   its plan. Where the area has no documents yet, start its plan with the request
-   and link it from the overview. A request changes none of that area's rules or
-   code, so writing it or its answer needs no agreement first. Tell the user that
-   you wrote it.
-3. In your own plan, name the work that waits and link the request. Continue
-   the rest.
-
-A request is an [open item](DATA_MODEL.md#open-items) of the area that has to
-solve the problem. It states:
-
-- the problem: what is needed and why, with the defect, the failure observed or
-  the evidence that is missing;
-- any solution you propose, apart from the problem;
-- what will show that the problem is solved;
-- the area it comes from, the affected consumers and the work that waits;
-- the next action and the point before which it is needed.
-
-If the same request is already there, add only what is new. Where the task
-allows no edits, report the request instead of writing it. Where a tracker owns
-open items, the request lives there instead.
-
-### Answering a request
-
-A session that starts in an area reads its requests first and tells the user
-about them. One that the user accepts becomes a requested item.
-
-Declining a request does not solve its problem. A request therefore stays until
-you have confirmed one of these under
-[resolution and closure](WORKFLOW.md#resolution-closure-and-dependent-work):
-
-- The problem is solved. Making the proposed change does not prove that by
-  itself.
-- The problem no longer needs solving, because it no longer applies or the user
-  decided to drop it for good.
-
-Then write the answer in each plan that waits for it, repair the links to the
-request and delete it. Work that still lacks what it waited for stays blocked in
-its own plan.
-
-Any other answer leaves the problem unsolved:
-
-- **It is put off.** Keep the request. Record the deferral with its reason, the
-  next action and when to look again.
-- **Only the proposed solution is declined.** Keep the request. Record why, and
-  make finding another solution the next action.
-- **Another area has to solve it.** Write the request at the start of that area's
-  plan, with where it came from. Link it from the plans that wait. Only then
-  delete it here.
-- **It is unclear whether the user means for now or for good.** Keep the request.
-  Ask which they mean if later work depends on it.
-
-Follow a clear answer without asking again, in later sessions too.
-
 ### While work waits
 
-Waiting never authorizes making the change silently or writing a competing
-definition. "Outside this task" or "outside this area" identifies a boundary
-but does not dispose of a defect. Keep dependent work blocked where the change
-is a prerequisite.
+When work waits for a change it may not make itself, record that change, the
+affected work and what would let it continue in its own plan or task. Continue
+the rest. Waiting never authorizes making the change silently or writing a
+competing definition.
 
 | Awaited | Work that waits |
 |---|---|
@@ -104,13 +40,28 @@ establish integration success.
 
 ### Corrections in another task
 
+When you change a shared contract, data format or component, check its affected
+consumers, tests and fixtures under the
+[change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation).
+
 Within the requested area, keep each correction in the task that owns it, and
 report it. Revise task allocations as needed within the authorized scope, and
 declare changed write paths before editing. Task boundaries alone require no new
-approval, but explicit exclusions still hold. Record a deferred correction with
-the work that needs it or in an existing
-[open item](WORKFLOW.md#open-item-lifecycle). Name the task it belongs to and
-give the content of a request.
+approval, but explicit exclusions still hold. A correction in another area, or in
+anything areas share, needs the
+[user's agreement](../AGENTS.md#carrying-out-a-request).
+
+If a correction is deferred, record the following with the work that needs it or
+in an existing [open item](WORKFLOW.md#open-item-lifecycle):
+
+- the defect, the affected consumers and the failure observed or the evidence
+  that is missing;
+- the task or area it belongs to;
+- the next action and the point before which it is needed.
+
+"Outside this task" or "outside this area" identifies a boundary but does not
+dispose of a defect. Report it. Keep dependent work blocked where the correction
+is a prerequisite.
 Add scope to finished work [as new work](WORKFLOW.md#adding-scope-to-finished-work).
 
 ## Concurrent writers

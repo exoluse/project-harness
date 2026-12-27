@@ -212,8 +212,7 @@ any decision needed to change it.
 A new detailed plan uses this working order unless the project's existing
 layout already presents the same information clearly:
 
-1. [Position](DATA_MODEL.md#resumption-state) and next action, with any requests
-   from other areas.
+1. [Position](DATA_MODEL.md#resumption-state) and next action.
 2. Requested items and, apart from them, the agent's proposals.
 3. Goal, scope and exclusions, baseline and source or decision links.
 4. Input inventory and requirement/acceptance coverage.
@@ -250,8 +249,7 @@ or blocker easy to find.
     declaration under the [change cycle](#change-cycle-and-propagation), or stop
     when that needs a decision the work does not have. A path in another area,
     or one that areas share, needs the
-    [user's agreement](../AGENTS.md#carrying-out-a-request) first, except for a
-    [request](COLLABORATION.md#requests-from-other-areas) or its answer.
+    [user's agreement](../AGENTS.md#carrying-out-a-request) first.
 - **Inputs.** Links to the governing instructions, requirement and design
   sections, contracts, source files and prior outputs the result depends on.
   - Reading an input does not make it writable.
@@ -747,10 +745,10 @@ Then find what still states the old decision. Search all project documents for
 the same name, amount, date or state in each wording they use. Sentences wrap
 across lines, so read each match to the end of its sentence before judging it.
 Correct every overturned sentence in the requested area. Report one elsewhere
-with its location, and correct it only if the user agrees. Otherwise leave it as
-a [request](COLLABORATION.md#requests-from-other-areas) in the area that states
-it. Do not present the old definition as current or claim propagation complete.
-In a report-only request, describe the needed amendments without editing files.
+with its location, and correct it only if the user agrees; until then record it
+under [while work waits](COLLABORATION.md#while-work-waits). Do not present the
+old definition as current or claim propagation complete. In a report-only
+request, describe the needed amendments without editing files.
 
 ### Discoveries during implementation
 

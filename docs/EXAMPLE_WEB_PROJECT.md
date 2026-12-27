@@ -18,7 +18,7 @@ from the documents a new agent reaches through the project entry and overview.
 
 | Owner | What the reader finds |
 |---|---|
-| Overview, goal | One item: visitors see how many names match what they type. It links the search requirement. |
+| Overview, goal | One item: visitors see how many names match what they type. |
 | Project entry | Open `index.html` directly in Firefox 140 with JavaScript enabled. No server, packages or build step. |
 | Search requirement | Show the count on load and after every edit. An empty query matches everyone. Show zero when nothing matches. |
 | Search design | Use the fixed names `Ada`, `Alan` and `Bea`. Match a literal prefix, ignoring ASCII letter case. Preserve spaces. |
@@ -268,19 +268,6 @@ it. Show the user the checked plan in `project-docs/user/user-plan.md` at
 revision `a12bc34`. List the requested count fix, the effect on the orders page,
 the unchanged API and the zero, nonzero and pagination
 checks. Wait for [approval](APPROVALS.md#implementation-plan-approval).
-
-Had the orders page kept its own copy of the formatter, the correction would not
-touch it. Tell the user about that second defect. Unless they want it fixed now,
-write it as a [request](COLLABORATION.md#requests-from-other-areas) at the start
-of `project-docs/order/order-plan.md`. The next session in that area tells its
-user about it first.
-
-Suppose the user there wants to wait for the redesign of the orders page. The
-[request stays](COLLABORATION.md#answering-a-request), with that reason and the
-redesign as the time to look again. It also stays if they only turn down sharing
-the search formatter, because the page still shows one for zero. It goes once a
-check shows zero there, or once they decide to take the count off that page for
-good.
 
 Suppose the user reviews that revision and explicitly directs the agent to
 implement it. The work document can now state that the user, in the
