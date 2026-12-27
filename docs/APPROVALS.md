@@ -87,8 +87,9 @@ A clear request settles the requested outcome and bounds. Record them on the
 approve a plan written later.
 
 The user need not supply exact files, algorithms or test commands. Investigate
-technical unknowns and choose routine details within scope. Clarify missing
-outcomes, boundaries or material choices. Continue independent authorized work.
+technical unknowns and choose routine technical details within scope. Clarify
+missing outcomes, boundaries or material choices. Continue independent
+authorized work.
 
 ### Asking for approval
 
@@ -96,18 +97,16 @@ For any scope that still needs approval, follow these steps.
 
 1. Finish the [planning checks](DEVELOPMENT_METHOD.md#planning-completion-checks)
    for the proposed scope. Resolve consequential gaps before seeking approval.
-2. Show the user the checked plan or link its reviewable version. In the
-   message itself, list the requested items, every rule you decided yourself
-   and every change in another area or anything shared, under
-   [carrying out a request](../AGENTS.md#carrying-out-a-request). Then
+2. Show the user the checked plan or link its reviewable version. The message
+   itself shows the three things that
+   [carrying out a request](../AGENTS.md#carrying-out-a-request) names. Then
    summarize tradeoffs, dependencies, risks, outstanding prerequisites and
    planned verification.
 3. Ask the user to authorize implementation of the proposed scope. Wait for an
    explicit decision. While waiting, stay within authorized preparation
    and independent work already covered.
-4. [Record the decision](#preparing-and-recording-one-decision) and turn each
-   agreed proposal into a rule before starting covered work. Check
-   [readiness](#coverage-and-currentness) separately.
+4. [Record the decision](#preparing-and-recording-one-decision) before starting
+   covered work. Check [readiness](#coverage-and-currentness) separately.
 
 A user who has reviewed an existing checked plan can authorize its
 implementation in the request itself. An explicit instruction to implement
@@ -125,8 +124,9 @@ integration work only where covered. An approved part can start independently
 when its inputs are ready. Hold work that depends on an unapproved change.
 
 Approval attaches to the plan version and scope the user reviewed, not to the
-file that holds it. Content added later to an approved or finished plan
-document is not covered. A new feature section, a task that adds scope and a
+file that holds it. It does not cover a proposal the message left out, or
+content added later to an approved or finished plan document. A new feature
+section, a task that adds scope and a
 [compact correction](DATA_MODEL.md#minimum-documentation-for-a-small-change)
 section each need their own approval, which a [requested fix](#requested-fixes)
 already has. Record each against the

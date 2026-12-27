@@ -341,9 +341,9 @@ and [verification](WORKFLOW.md#verification-and-completion).
 
 ### Keeping it current
 
-**Write first, then act.** When the user approves or decides something, record
-it in its owner and turn each agreed proposal into a rule. Only then make the
-edit that relies on it. Mark each step when it ends, before starting the next.
+**Write first, then act**, as
+[carrying out a request](../AGENTS.md#carrying-out-a-request) requires. Mark
+each step when it ends, before starting the next.
 
 At each step boundary, and before a handoff or deliberate context reset, record
 each change once:

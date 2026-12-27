@@ -29,25 +29,34 @@ its documents:
    If no area is named, find it through the overview and say which one you
    will change. Start at the top of its plan, which says where the work stands
    and what other areas ask of it. Tell the user about those requests.
-2. **First write down what was asked.** Record each requested item with its
-   conditions and exceptions in the area's requirements, or in its plan when
-   no requirement changes. Later sessions know the request only from these
-   items. Use the project's own words; never copy prompts or replies into
-   documents or commit messages.
+2. **Write down what was asked, and mark what you add.** Record each requested
+   item in the area's requirements, or in its plan when no requirement changes,
+   with only the conditions and exceptions the user gave. Later sessions know
+   the request only from these items. Use the project's own words; never copy
+   prompts or replies into documents or commit messages.
+
+   Any other rule about what the product allows, refuses, shows, stores or
+   charges is your proposal until the user decides it for this case. Mark it as
+   one where you write it, on its own line. This includes:
+   - your answer to anything the request leaves open, even if it seems obvious,
+     changes nothing or leaves something out;
+   - a rule taken from a similar feature. Name that feature;
+   - your reading where the request allows another one. Add an example with real
+     values.
 3. **Before implementation, show three things together** in the message that
-   presents the plan:
+   presents the requirements, design or plan:
    - the requested items;
-   - each rule you decided yourself about what the product allows, refuses,
-     shows, stores or charges. A rule copied from a similar feature is yours
-     too. So is the reading you chose where the request can mean two things;
-     show that one with an example. Write these rules apart from the requested
-     items, one per line, as proposals until the user decides;
+   - every proposal, one per line. First check each line you wrote, also in the
+     design and planned checks, for the user's decision behind it;
    - each change needed in another area's documents, code or behavior, or in
      anything areas share, with the reason. Make it only if the user agrees.
+
+   Ask for one answer to all of it. Leave out what the user already decided and
+   technical choices that change no such rule.
 4. **Record a decision before you act on it.** Write the user's approval in the
    plan and any other decision in the document that owns it. Turn each agreed
-   proposal into a rule there. Only then edit the product. Mark each step in the
-   plan when it ends.
+   proposal into a rule there. One you did not show is not agreed. Only then
+   edit the product. Mark each step in the plan when it ends.
 5. **Tell the user as soon as another such rule or change comes up.** Hold the
    work that depends on it and continue the rest.
 6. **Leave another area its work in writing.** A change it still has to make, a

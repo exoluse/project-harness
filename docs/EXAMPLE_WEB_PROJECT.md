@@ -9,7 +9,7 @@ real approvals or verification evidence for this repository.
 For a **new web app**, start with the goal, research and project overview.
 Write the area's requirements and design, then its detailed implementation
 plan and verification scenarios. Check the plan and present it with the
-[requested items and your own rules](../AGENTS.md#carrying-out-a-request).
+[requested items and your proposals](../AGENTS.md#carrying-out-a-request).
 Until the user approves, even generating the app skeleton or
 assigning the search script to another agent must wait.
 

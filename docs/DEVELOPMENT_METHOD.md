@@ -19,7 +19,7 @@ for a bounded correction. Sprints are optional.
 | Requirements | Discovery and attributable evidence | Outcomes, acceptance criteria, priorities and trace are clear enough for the requested scope. |
 | Design | Versioned requirements and constraints | Components, interfaces, data, alternatives, risks and requirement coverage are described. |
 | Planning | Original scope sources, requirements, design and current progress | Write the implementation and verification plans. Check source coverage, detail, integration order, feasibility, outstanding prerequisites and verification. |
-| Implementation plan approval | Checked plan, the agent's own rules and other-area changes | The user explicitly authorizes implementation of an identified scope under [Approvals](APPROVALS.md#implementation-plan-approval). |
+| Implementation plan approval | Checked plan, the agent's proposals and other-area changes | The user explicitly authorizes implementation of an identified scope under [Approvals](APPROVALS.md#implementation-plan-approval). |
 | Implementation | Approved scope, ready inputs and permissions | Covered work is implemented. The plan shows what remains, and the commit message states what was done. |
 | Verification | Candidate version, criteria and check environment | Actual results, applicability and limits are stated for the declared [verification kinds](WORKFLOW.md#verification-kinds); failures that still stand stay in their owning documents. |
 | Acceptance | Candidate and applicable verification | The authorized customer gives attributable acceptance or feedback for the stated candidate. |
@@ -137,8 +137,9 @@ the requested stopping point and actual implementation authority.
    - Do not infer that uninspected inputs are covered.
 2. **Define observable outcomes.** For each requirement, specify acceptance
    details, normal behavior, applicable boundary and failure cases, and
-   constraints. Walk through the affected user or system flow from trigger to
-   final result.
+   constraints. Mark each answer the user did not give as a
+   [proposal](../AGENTS.md#carrying-out-a-request). Walk through the affected
+   user or system flow from trigger to final result.
    - Use the [detail areas](#required-implementation-detail) to find supporting
      work the request does not name, and record why it is needed. Newly proposed
      commitments remain proposals until an actual scope decision covers them.
@@ -213,8 +214,7 @@ layout already presents the same information clearly:
 
 1. [Position](DATA_MODEL.md#resumption-state) and next action, with any requests
    from other areas.
-2. Requested items and, apart from them, the rules the agent decided, one per
-   line.
+2. Requested items and, apart from them, the agent's proposals.
 3. Goal, scope and exclusions, baseline and source or decision links.
 4. Input inventory and requirement/acceptance coverage.
 5. Linked design and resolved implementation details, rationale and alternatives.
@@ -371,7 +371,7 @@ One writer can run these checks. No fixed number of review rounds is required.
 |---|---|
 | Original inputs to inventory | Each relevant request, requirement, supporting condition, constraint and decision in the inspected sources is represented. Check the originals independently of the drafted inventory; report any unavailable source and its impact. |
 | Inventory to implementation and verification | Every included obligation or acceptance detail has concrete design, work and check coverage. Each work item traces back to scope or a justified supporting need; exclusions and deferments respect actual authority. No unexplained empty cells or umbrella task titles stand in for detail. |
-| Plan back to the request | Each rule about what the product allows, refuses, shows, stores or charges traces to an original input or a user decision. Any other stands apart from the requested items, marked as the agent's proposal. Each change outside the requested area is listed. Both are [shown to the user](../AGENTS.md#carrying-out-a-request) before implementation. |
+| Plan back to the request | Each rule about what the product allows, refuses, shows, stores or charges traces to an original input or a user decision for this case, or is marked as a proposal, also in the design and planned checks. The [message to the user](../AGENTS.md#carrying-out-a-request) shows every proposal and each change outside the requested area. |
 | Checks to the real result | Each requested result has a check that observes it through the real code that produces it. Every stand-in is named, with the reason the real part cannot run. |
 | Scenario walkthrough | Follow normal, alternate, boundary and failure flows through the affected components and task handoffs. Applicable checklist details have definitions, compatible contracts and expected results; include interactions between requirements. |
 | [Build from the documents](#building-from-scratch) | A new agent can trace the entire planned scope from the stated starting point to a working, integrated result and its checks. No step assumes an undocumented product artifact or decision. |
@@ -638,8 +638,7 @@ precedence of its own, rank them:
 4. Current code, configuration and tests, as evidence of present behavior.
 5. Provisional material such as mock-ups, samples and drafts, as reference for
    what nothing above specifies.
-6. The agent's own proposal, which is the weakest basis and stays marked as
-   proposed until it is decided.
+6. The agent's own proposal, until it is decided.
 
 The ladder decides which input to follow so bounded work continues; it does not
 hide the conflict. Record the divergence where the losing input is owned, and
@@ -742,7 +741,7 @@ record the decision and its covered scope in its owner under
 Replace the superseded instruction there. Update the affected owning definitions
 and the work item's current basis before the next action that relies on the
 decision, and before handoff or completion. A commit message cannot replace the
-current owning instructions. Unaccepted suggestions remain proposals.
+current owning instructions.
 
 Then find what still states the old decision. Search all project documents for
 the same name, amount, date or state in each wording they use. Sentences wrap
