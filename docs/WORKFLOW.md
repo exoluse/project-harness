@@ -4,13 +4,14 @@ Follow [AGENTS.md](../AGENTS.md) for the current workflow and authority.
 
 ## The path as it runs today
 
-1. Identify the requested outcome, stage/stopping point, existing decisions and
-   relevant project records. For existing work, resolve the request to its
-   owning items through the overview and plans and state that resolution. Start
-   from the selected item's [current basis](DATA_MODEL.md#starting-or-resuming-from-the-task)
-   when its owning document is already known. Present candidates before
-   editing when several items could match. Do not create a new item merely
-   because no description matched.
+1. Identify the requested area and items, stage/stopping point, existing
+   decisions and relevant project records. For existing work, resolve the
+   request to its owning items through the overview and plans and state that
+   resolution. Start from the selected item's
+   [current basis](DATA_MODEL.md#starting-or-resuming-from-the-task) when its
+   owning document is already known. Present candidates before editing when
+   several items could match. Do not create a new item merely because no
+   description matched.
 2. Establish the current input versions and preserve existing progress.
    Apply [checkout preparation](#starting-execution-in-a-working-tree)
    before the first edit, including document edits.
@@ -22,8 +23,10 @@ Follow [AGENTS.md](../AGENTS.md) for the current workflow and authority.
    checked plan for any uncovered scope and wait for approval.
 5. Apply [work-item readiness](#scope-decisions-and-work-item-readiness)
    to the approved scope, recording only real blockers.
-6. Execute covered work, verify the changed deliverables against the agreed
-   criteria and report results and limits.
+6. Execute covered work and verify the changed deliverables against the agreed
+   criteria. Then compare the result with
+   [each requested item](../AGENTS.md#carrying-out-a-request) and report it,
+   with results and limits.
 7. Deliver the requested result. For releases or project closure, apply
    [closure preparation](#closure-preparation).
 
@@ -57,10 +60,9 @@ still apply.
 [Approvals](APPROVALS.md#coverage-and-currentness) owns readiness criteria.
 Check them when selecting, delegating or resuming work, even when no
 checkout edit is expected. Review the
-[open items](#open-item-lifecycle) affecting the selected scope, including
-unresolved owner or provider responsibilities. Where the work records a
-[resumption state](DATA_MODEL.md#resumption-state), enter from it. It names the
-position, blockers and the first documents to read.
+[open items](#open-item-lifecycle) affecting the selected scope. Where the
+work records a [resumption state](DATA_MODEL.md#resumption-state), enter from
+it. It names the position, blockers and the first documents to read.
 Confirm it against the owning records before relying on it, and correct it
 where it has fallen behind. Record only the blockers the check finds; keep no
 readiness checklist, and require no new approval solely because the work item
@@ -80,9 +82,8 @@ checkout you are about to write in.
    so your own diff stays separable from work you did not do.
 3. Compare that existing work against the item's declared write scope under
    [what the task declares](DATA_MODEL.md#what-the-task-declares). Where they overlap, do not
-   edit the overlapping paths: identify the owner and resolve the overlap, or
-   hand the item back with it recorded. Existing work outside the declared
-   scope does not block the item.
+   edit the overlapping paths: show the user the overlap and ask. Existing work
+   outside the declared scope does not block the item.
 
 Prefer investigating a file's relevant scope before modifying it:
 
@@ -106,8 +107,7 @@ it inherited. While the work is uncommitted, keep them with its
 needs no separate document.
 
 This establishes the starting state and its limits. It grants no authority and
-does not replace [work-item readiness](#scope-decisions-and-work-item-readiness)
-or the [collaboration basis](COLLABORATION.md#collaboration-basis).
+does not replace [work-item readiness](#scope-decisions-and-work-item-readiness).
 
 ## Task states
 
@@ -118,12 +118,12 @@ stay with their owners and are linked.
 
 | State | Meaning |
 |---|---|
-| PLANNED | Defined and not started. |
+| PLANNED | Defined and not started, including while its plan waits for approval. |
 | IN_PROGRESS | Work is underway, including rework after a failed completion check. |
-| BLOCKED | Work cannot start or continue until a named prerequisite, input or decision arrives, including a pause. Link where the blocker is recorded; a parent-specific question may stay in the task under [open items](DATA_MODEL.md#open-items). |
+| BLOCKED | Work cannot start or continue until a named prerequisite, input or decision other than its plan's approval arrives, including a pause. Link where the blocker is recorded; a parent-specific question may stay in the task under [open items](DATA_MODEL.md#open-items). |
 | IMPLEMENTED | The task's changes are made, but its completion checks have not all run. Link what keeps a check from running. |
 | DONE | The task's declared completion checks passed on an identified version. Uncommitted work counts once it is [identified](#reproducible-evidence); DONE does not wait for a commit. |
-| CANCELLED | An actual owner decision cancelled the task or excluded it from scope. That decision is recorded where the task is owned. |
+| CANCELLED | An actual user decision cancelled the task or excluded it from scope. That decision is recorded where the task is owned. |
 
 DONE covers only the task's own completion checks. It does not establish a
 plan's outcome, another verification kind, acceptance or closure. A failed
@@ -174,13 +174,11 @@ follow-up remains; do not manufacture a lifecycle for a completed clarification.
 ### Capture and classify
 
 Record a concrete question or finding when it needs follow-up. Identify its
-source/version, affected work, resolution criterion, accountable owner, next
+source/version, affected work, resolution criterion, who can resolve it, next
 action, needed-by point and next review trigger. Reuse unambiguous parent values
-under the Information model instead of copying them. If ownership is not yet known,
-state that it is unassigned and identify the assignment needed. In that case,
-do not pretend that a named team or external provider has accepted
-responsibility. Resolve accountability before starting dependent work that
-requires it.
+under the Information model instead of copying them. If nobody is known, say so
+and continue independent work. Do not pretend that a named team or external
+provider has accepted responsibility.
 
 Distinguish an unresolved scope/design choice from an execution prerequisite
 and a bounded local implementation choice under the
@@ -191,7 +189,7 @@ downgrade a consequential unknown merely to finish a plan.
 
 Investigate questions that can be answered from authorized sources. When a
 human decision is needed, present the question, relevant evidence, alternatives,
-recommendation and affected scope to the actual decision owner. Reuse valid
+recommendation and affected scope to the user. Reuse valid
 decisions; a clarification does not require approving the whole plan again.
 Waiting, silence or a target date passing never supplies an answer or permission.
 
@@ -207,8 +205,8 @@ under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 | State | Meaning and transition condition |
 |---|---|
 | OPEN | Follow-up is required and no resolution is established. Move to IN_PROGRESS when an identified action starts, or WAITING when a concrete outside input prevents progress. |
-| IN_PROGRESS | Investigation or resolution work is actually underway with an owner and next action. Move to WAITING for a named dependency, or RESOLVED when evidence satisfies the recorded resolution criterion. |
-| WAITING | A specific answer, dependency, assignment or permission is outstanding. Record who/what is awaited and when to revisit it. Return to IN_PROGRESS when useful resolution work resumes, or RESOLVED if the received evidence directly satisfies the criterion. |
+| IN_PROGRESS | Investigation or resolution work is actually underway with a next action. Move to WAITING for a named dependency, or RESOLVED when evidence satisfies the recorded resolution criterion. |
+| WAITING | A specific answer, dependency or permission is outstanding. Record who/what is awaited and when to revisit it. Return to IN_PROGRESS when useful resolution work resumes, or RESOLVED if the received evidence directly satisfies the criterion. |
 | RESOLVED | The answer/result meets the item's resolution criterion with attributable evidence or a valid decision. Propagation and dependent-readiness checks may still remain; this state alone does not unblock work. |
 | CLOSED | The resolution has been checked and the affected definitions and statuses updated, or a justified non-resolution closure below has been completed. Delete the item at this point; a tracker item is closed instead. This does not establish product acceptance or project closure. |
 
@@ -230,8 +228,8 @@ together does not waive either condition.
 
 Check the proposed answer or result against the recorded criterion and input
 version. An answer must come from an authoritative source when the question
-requires one. A question about intended behavior can be resolved by the actual
-owner's decision; a claim that behavior works needs the applicable verification.
+requires one. A question about intended behavior can be resolved by the user's
+decision; a claim that behavior works needs the applicable verification.
 A proposed fix, scheduled test or supplied credential/environment alone does
 not prove the dependent work's success. Do not store protected values as evidence.
 
@@ -242,7 +240,7 @@ Before CLOSED with a resolved disposition:
    [material-change rules](APPROVALS.md#material-changes) before performing
    work beyond existing authority; resolving a question is not implementation.
 2. Assess each affected dependency. Record what remains blocked by other items
-   or permissions, with remaining actions and owners. Reuse applicable evidence;
+   or permissions, with the remaining actions. Reuse applicable evidence;
    do not automatically resume canceled or paused work.
 3. Repair the links that pointed to the item, including overview links under
    [summary ownership and updates](DATA_MODEL.md#summary-ownership-and-updates).
@@ -251,7 +249,7 @@ Before CLOSED with a resolved disposition:
    Required approval evidence follows [decision recording](APPROVALS.md#preparing-and-recording-one-decision).
 
 Deferral leaves the item unresolved. Record the rationale, impact, authorized
-scope/timing decision when needed, accountable owner, next action and review
+scope/timing decision when needed, who can resolve it, next action and review
 trigger; retain its actual state and blocking effect. Moving an item to another
 plan, accepting a risk or moving a deadline does not by itself satisfy a required
 criterion. A required unresolved item still prevents the affected completion
@@ -276,14 +274,12 @@ project scan is required.
 
 When a needed-by point is missed or an item has no feasible next action:
 
-- surface the actual impact and needed decision/input to the user or
-  authorized owner;
-- update the action, responsibility and review trigger.
+- surface the actual impact and needed decision/input to the user;
+- update the action and review trigger.
 
-Report unassigned or unreachable owners explicitly. Do not invent a deadline
-extension, silently defer the work, or contact external parties without
-applicable authorization. Continue independent covered work while the affected
-work remains blocked.
+Do not invent a deadline extension, silently defer the work, or contact
+external parties without applicable authorization. Continue independent covered
+work while the affected work remains blocked.
 
 Reopen a RESOLVED or CLOSED item when any of these occurs:
 
@@ -294,7 +290,7 @@ Reopen a RESOLVED or CLOSED item when any of these occurs:
 
 A CLOSED item returns from version history with its identity. Record the new
 source/version and reason in the item's subject and source, and update the
-current state (OPEN, IN_PROGRESS or WAITING), owner, action and affected
+current state (OPEN, IN_PROGRESS or WAITING), action and affected
 dependents in their owning fields. Reassess their readiness and stop affected
 work as necessary. A genuinely different issue follows the normal item-boundary
 rules and links the commit that closed the earlier item instead of restoring it.
@@ -333,13 +329,13 @@ When switching or resuming work, align the instructions before relying on them.
 
 Check the route from the project entry when the position changes and before
 handoff or completion of documented work. Using the linked project records
-alone, locate the objective, decisions in force, stopping point and work
-already done. Identify the next permitted action or blocker and remaining checks.
-If an answer depends on the current conversation,
+alone, locate the objective, requested items, decisions in force, stopping point
+and work already done. Identify the next permitted action or blocker and
+remaining checks. If an answer depends on the current conversation,
 [personal memory or private notes](CONTEXT_EFFICIENCY.md#what-a-context-holds),
-a diff or a session summary, correct the owning records first. Where evidence
-or editing authority is missing, report the gap and who can resolve it.
-Leave the affected handoff incomplete.
+a diff or a session summary, correct the owning records first. Where evidence or
+editing authority is missing, report the gap and who can resolve it. Leave the
+affected handoff incomplete.
 
 On resumption, compare the recorded position with the actual checkout, including
 uncommitted changes, and any effects an interrupted step may have had.
@@ -355,25 +351,23 @@ When changing a shared contract, data format or component, check its affected
 consumers, tests and fixtures. Follow the [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation)
 and identify the owning work for each required correction.
 
-Keep corrections in their owning tasks. A single writer responsible for the
-affected tasks may revise their allocations within already authorized scope.
-Declare changed write paths before editing; task boundaries alone require no
-new owner approval. This does not override explicit exclusions or another
-writer's assignment. Coordinate shared writes under the
-[collaboration basis](COLLABORATION.md#collaboration-basis).
+Keep corrections in their owning tasks. Within the requested area and already
+authorized scope, revise task allocations as needed. Declare changed write paths
+before editing; task boundaries alone require no new approval. This does not
+override explicit exclusions. A correction in another area, or in anything
+areas share, needs the [user's agreement](../AGENTS.md#carrying-out-a-request).
 
-If a required correction is deferred, record the following in its owning item
-or an existing [open item](#open-item-lifecycle):
+If a required correction is deferred, record the following with the work that
+needs it or in an existing [open item](#open-item-lifecycle):
 
 - The defect, affected consumers and observed failure or missing evidence.
-- The responsible task and writer, or the assignment that is still missing.
+- The task or area it belongs to.
 - The next action and the checkpoint before which the correction is needed.
 
-"Outside this task" identifies a boundary but does not dispose of the defect.
-Keep dependent work blocked where the correction is a prerequisite; independent
-covered work can continue. Report missing assignments under the open-item
-lifecycle. Add scope to finished work
-[as new work](#adding-scope-to-finished-work).
+"Outside this task" or "outside this area" identifies a boundary but does not
+dispose of the defect. Report it. Keep dependent work blocked where the
+correction is a prerequisite; independent covered work can continue. Add scope
+to finished work [as new work](#adding-scope-to-finished-work).
 
 ## Verification and completion
 
@@ -566,7 +560,9 @@ conditions comparable across levels.
 For an existing path, compare against the version before the change. Reuse
 its measurements taken with the same profile and environment, or run it under
 those conditions. A metric that worsens beyond the variation between baseline
-runs fails the test.
+runs fails the test. Added work that the approved change itself requires is not
+worsening when the plan names it before the run and the measured increase
+matches it at every level.
 
 Skip the comparison only when the prior version cannot run under those
 conditions, for example because a dependency it needs has been withdrawn or
@@ -622,7 +618,7 @@ optimistic disposition hides it. Distinguish at least:
 Equivalent project labels are fine where their mapping is stated. None of these
 is a pass. Keep them out of pass counts and totals, and report each subject
 under its own disposition. Raise a missing required input as an open item so it
-is owned rather than carried as a silent gap. A disposition records the
+is tracked rather than carried as a silent gap. A disposition records the
 subject's current standing. It neither grants nor withholds the authority to
 continue.
 
@@ -751,10 +747,11 @@ Keep these claims apart. None establishes the one below it.
 | Claim | What establishes it |
 |---|---|
 | A task is done | Its own completion checks passed on an identified version. |
-| A task is cancelled | An owner decision that it will not be completed. The task is kept. |
+| A task is cancelled | A user decision that it will not be completed. The task is kept. |
 | A plan has no task left to do | Every task in it is DONE or CANCELLED. This completes nothing by itself. |
 | A plan is complete | Its own completion criteria pass, integration checks included, and the tasks those criteria need are DONE. |
 | A requirement is met | The tasks it needs are DONE and its acceptance criteria are verified. |
+| A request is fulfilled | Every requested item is met. One reported as not done or done differently is not met unless the user accepts it. |
 | The product is verified | The declared [verification kinds](#verification-kinds) passed for the candidate version. |
 | The customer accepted | Attributable acceptance of a stated candidate. |
 | The project is closed | [Closure preparation](#closure-preparation) is satisfied. |
@@ -853,10 +850,11 @@ satisfy an outstanding required obligation.
 ## Hotfixes and incidents
 
 Record the incident, affected version, smallest feasible repair scope and risk
-in its owning record. Check [plan approval](APPROVALS.md#implementation-plan-approval)
-for the repair. Reuse valid coverage or obtain approval of the checked
-repair plan for uncovered work. Check dependencies and ownership, fix, verify and
-report the outcome. Urgency does not create consent.
+in its owning record. Check
+[plan approval](APPROVALS.md#implementation-plan-approval) for the repair. Reuse
+valid coverage or obtain approval of the checked repair plan for uncovered work.
+Check dependencies, fix, verify and report the outcome. Urgency does not create
+consent.
 
 Production rollback/redeployment, data repair, destructive actions and credential
 access keep the decisions and controls that

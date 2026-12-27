@@ -8,8 +8,9 @@ real approvals or verification evidence for this repository.
 
 For a **new web app**, start with the goal, research and project overview.
 Write the area's requirements and design, then its detailed implementation
-plan and verification scenarios. Check the plan and present it with the key
-decisions. Until the user approves, even generating the app skeleton or
+plan and verification scenarios. Check the plan and present it with the
+[requested items and your own rules](../AGENTS.md#carrying-out-a-request).
+Until the user approves, even generating the app skeleton or
 assigning the search script to another agent must wait.
 
 Consider a small offline page that counts matching names. These are excerpts
@@ -125,9 +126,9 @@ affected consumers. A missing/null total outside that contract needs
 investigation; do not invent a zero fallback.
 Fix the findings, and keep only unresolved ones in this note; no eligibility
 report or separate review log is needed. Unchanged requirement, design and
-overview files need no edit. Confirm
-[approval of the compact plan](#2-prepare-one-concrete-implementation-decision)
-before editing the formatter or adding tests. Once the work is done, mark
+overview files need no edit. The requirement already states the result and no
+other page uses the formatter, so the request
+[approves this fix](APPROVALS.md#requested-fixes). Once the work is done, mark
 the note DONE. Once a commit holds the finished note, remove it the next time
 the plan is edited, under
 [current state only](DEVELOPMENT_METHOD.md#current-state-only).
@@ -143,7 +144,8 @@ Consider the same count defect in a repository with code and tests but no
 requirement, design or work documents. The user explicitly requests: "Fix the
 search count showing one for zero results; preserve the existing search API
 and verify zero and nonzero results." This fictional request identifies the
-desired correction. Approval of its implementation plan is still pending.
+desired correction. No project document states the behavior yet, so the
+implementation plan still needs approval.
 
 Inspect the relevant source revision, dirty work, API definition, formatter
 callers and test setup. Establish the intended count behavior from the request
@@ -162,8 +164,8 @@ Its path below is illustrative:
 
 | Owning section in `project-docs/user/user-plan.md` | Bounded content |
 |---|---|
-| Project context | Bounded objective, intake revision and analysis limits, document root, path conventions and ownership context actually used, and observed check commands/environment while the project has no root instruction file to own them. Other features remain outside this analysis. |
-| Work and evidence | Current basis and writer, source/expected behavior, approach, steps and checks, unresolved findings and failures that still stand, as described below. Keep each definition once; no separate overview or eligibility report is needed. |
+| Project context | Bounded objective, intake revision and analysis limits, document root, path conventions actually used, and observed check commands/environment while the project has no root instruction file to own them. Other features remain outside this analysis. |
+| Work and evidence | Current basis, source/expected behavior, approach, steps and checks, unresolved findings and failures that still stand, as described below. Keep each definition once; no separate overview or eligibility report is needed. |
 
 Project entry links lead to this work document. It is the next session's entry point:
 
@@ -174,7 +176,7 @@ Project entry links lead to this work document. It is the next session's entry p
 - **Approach:** identify the response-to-display flow and incorrect fallback;
   preserve valid zero while keeping the API contract. Reference the existing
   contract rather than copying it or creating another API record.
-- **Plan and execution:** state the writer, affected formatter/caller paths,
+- **Plan and execution:** state the affected formatter/caller paths,
   exclusions, ordered edit/check steps and status.
   Plan the compact example's zero, nonzero, paginated-total and applicable
   loading/error checks with the actual runner/environment found in the project.
@@ -235,10 +237,10 @@ These are illustrative states and decisions, not actual events.
 
 | Event | State, impact and required record |
 |---|---|
-| Gap discovered | OPEN. Link the response contract/version and contradictory or missing definition. The planning agent owns follow-up; the product/API decision owner must settle intended behavior. The affected display plan cannot be completed. Resolution requires an authoritative contract or attributable owner decision defining the missing-total behavior. |
+| Gap discovered | OPEN. Link the response contract/version and contradictory or missing definition. The agent follows up; the user must settle intended behavior. The affected display plan cannot be completed. Resolution requires an authoritative contract or attributable user decision defining the missing-total behavior. |
 | Investigation starts | IN_PROGRESS. Inspect authorized contract sources and callers; record what they establish and any remaining ambiguity. Needed-by point: before finalizing the display/state design. Next review: after that inspection, or sooner if a relevant input changes. |
-| Sources cannot settle intent | WAITING. Present the owner with alternatives, evidence and the affected scope. Record whose answer is needed and revisit on response or at the needed-by point. Independent work may continue; do not silently implement a zero fallback. |
-| Owner supplies a decision | RESOLVED only after checking its source and scope. Suppose the actual answer in this fictional variant is that a missing total must use the existing invalid-response state. Record the resulting decision in the item; this settles intent, not proof of product behavior. |
+| Sources cannot settle intent | WAITING. Present the user with alternatives, evidence and the affected scope. Record whose answer is needed and revisit on response or at the needed-by point. Independent work may continue; do not silently implement a zero fallback. |
+| User supplies a decision | RESOLVED only after checking its source and scope. Suppose the actual answer in this fictional variant is that a missing total must use the existing invalid-response state. Record the resulting decision in the item; this settles intent, not proof of product behavior. |
 | Answer incorporated | Update affected owning definitions, such as the contract, display design, work steps and planned missing-total check; retain applicable definitions unchanged. Assess implementation authority and other prerequisites. Once those propagation checks pass, close the question and delete it. Product implementation and testing remain separate work with their actual states. |
 | Later contradictory input | If a revised contract invalidates the answer, restore the same question from version history as OPEN. Record the new contract version, reason and next action, and reassess the affected plan and dependent work. |
 
@@ -251,14 +253,15 @@ test result.
 
 ## 2. Prepare one concrete implementation decision
 
-The count correction has a [clear goal](APPROVALS.md#clear-implementation-requests).
-Suppose no earlier approval covers it. Show the user the checked plan in
-`project-docs/user/user-plan.md` at revision `a12bc34`. Highlight the
-formatter change, the unchanged API and the zero, nonzero and pagination
+Suppose an orders page also uses the formatter and shows one for zero there.
+The count correction would change that page too, so the request does not approve
+it. Show the user the checked plan in `project-docs/user/user-plan.md` at
+revision `a12bc34`. List the requested count fix, the effect on the orders page,
+the unchanged API and the zero, nonzero and pagination
 checks. Wait for [approval](APPROVALS.md#implementation-plan-approval).
 
 Suppose the user reviews that revision and explicitly directs the agent to
-implement it. The work document can now state that the project owner, in the
+implement it. The work document can now state that the user, in the
 review of `a12bc34`, authorized the formatter correction and its regression
 tests, excluding API and storage changes. Check readiness and proceed.
 The same instruction identifying an already reviewed plan in the initial

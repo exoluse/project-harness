@@ -3,8 +3,7 @@
 Follow [AGENTS.md](AGENTS.md) as the governing policy. Read it and this adapter
 once per session; a current supplied/read copy counts. Use its
 [startup and routing rules](AGENTS.md#startup-and-context) to identify the
-requested scope and read applicable detailed rules before acting. All shared
-authority, documentation, ownership, verification and safety requirements apply.
+requested scope and read applicable detailed rules before acting.
 
 This adapter imports the shared policy.
 
@@ -50,23 +49,13 @@ Last checked: 2026-12-18 against the Claude Code
 [subagent model selection](https://code.claude.com/docs/en/sub-agents#choose-a-model),
 [effort selection](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level)
 and [model configuration](https://code.claude.com/docs/en/model-config) documentation.
-These are documented controls. The observation below concerns rule reading.
-
-Last checked: 2026-12-18 by observation in one Claude Code session.
-Subagents started without `effort` ran Sonnet 5.5 at medium and Opus 5.5 at
-xhigh. With `effort` set, each ran at the level given. On one small fixture
-task, both models read the detailed rules at xhigh. At medium, Sonnet read
-almost none and Opus read selected sections. Each combination ran three
-times. This small trial did not establish a general effect.
 
 To pin a project's main session under its
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
 the project's `.claude/settings.json`. The `--model` flag and the
-`ANTHROPIC_MODEL` variable take precedence over it. An
-`availableModels` allowlist applies only in managed settings; elsewhere the
-roster sets the limit.
+`ANTHROPIC_MODEL` variable take precedence over it.
 
-Last checked: 2026-10-06 against the Claude Code
+Last checked: 2026-12-27 against the Claude Code
 [model configuration](https://code.claude.com/docs/en/model-config) documentation.
 Documentation reviewed; pinning was not exercised.
 
@@ -96,13 +85,6 @@ Last checked: 2026-12-07 against the Claude Code
 [subagents](https://code.claude.com/docs/en/sub-agents) and
 [context window](https://code.claude.com/docs/en/context-window) documentation.
 Documentation reviewed; forks and `/context` were not exercised.
-
-Last checked: 2026-12-07 by observation in one Claude Code session.
-Subagents inherited `AGENTS.md` and `CLAUDE.md` as loaded at session start.
-All three trials after edits in that session tested the original wording.
-This behavior was not checked against official documentation. Follow the
-[fixture procedure](docs/CONTEXT_EFFICIENCY.md#testing-guidance-with-subagents)
-when testing changes to this harness.
 
 Claude Code compacts automatically by default as a conversation nears its
 auto-compact window. `autoCompactEnabled: false` in a settings file,
@@ -160,7 +142,3 @@ and the [CLI reference](https://code.claude.com/docs/en/cli-reference).
 On Windows with v2.1.267, a headless session with `--setting-sources project`
 listed all four copied skills. A `--restricted` session in the same project
 listed none of them. Check discovery in the mode you intend to use.
-In the first mode, two headless runs on `claude-opus-5[1m]` each invoked a
-copied `harness-resume` once. The status request opened none of the three
-rule sections the skill names. The continuation request opened all three
-before editing.

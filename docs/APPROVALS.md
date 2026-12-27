@@ -13,15 +13,15 @@ It cannot approve its own plan or infer permission from delegated judgment.
 
 ### Decision requests and delegated judgment
 
-Before asking the owner, distinguish the choice from the authority needed to make it.
+Before asking the user, distinguish the choice from the authority needed to make it.
 
 | Choice | Action |
 |---|---|
-| A commitment outside existing authority under the [material-change criteria](#material-changes) | Present the uncovered effect and obtain the owner's decision. |
+| A commitment outside existing authority under the [material-change criteria](#material-changes) | Present the uncovered effect and obtain the user's decision. |
 | Judgment explicitly delegated for a stated subject and limits | Choose within those limits and record the choice and rationale where it belongs. |
 | Routine implementation or work ordering within an approved plan | Choose and proceed when ready. Update affected instructions without another approval. |
 
-Record that the owner delegated judgment with the owning scope decision. State
+Record that the user delegated judgment with the owning scope decision. State
 the subject, allowed choices or constraints, exclusions and conditions for asking
 again. Use the request and its context; do not invent broader authority from
 phrases such as "use your judgment."
@@ -93,9 +93,12 @@ For any scope that still needs approval, follow these steps.
 
 1. Finish the [planning checks](DEVELOPMENT_METHOD.md#planning-complete-and-execution-ready)
    for the proposed scope. Resolve consequential gaps before seeking approval.
-2. Show the user the checked plan or link its reviewable version. Summarize
-   the proposed scope, key decisions and tradeoffs, dependencies, risks,
-   outstanding prerequisites and planned verification.
+2. Show the user the checked plan or link its reviewable version. In the
+   message itself, list the requested items, every rule you decided yourself
+   and every change in another area or anything shared, under
+   [carrying out a request](../AGENTS.md#carrying-out-a-request). Then
+   summarize tradeoffs, dependencies, risks, outstanding prerequisites and
+   planned verification.
 3. Ask the user to authorize implementation of the proposed scope. Wait for an
    explicit decision. While waiting, stay within authorized preparation
    and independent work already covered.
@@ -109,7 +112,7 @@ that version and scope suffices when the reference is unambiguous in context.
 Record and reuse the decision without another presentation or confirmation.
 No special wording is required. Merely naming or supplying a plan, agreeing
 on requirements, silence or advance permission for an unseen plan cannot
-establish approval.
+establish approval. A [requested fix](#requested-fixes) is the one exception.
 
 One decision may cover several identified plans or areas, or only part of
 one plan. Apply it only to the parts actually approved. Include shared and
@@ -120,17 +123,35 @@ Approval attaches to the plan version and scope the user reviewed, not to the
 file that holds it. Content added later to an approved or finished plan
 document is not covered. A new feature section, a task that adds scope and a
 [compact correction](DATA_MODEL.md#minimum-documentation-for-a-small-change)
-section each need their own approval. Record each against the sub-scope it
-covers under [what the task declares](DATA_MODEL.md#what-the-task-declares).
+section each need their own approval, which a [requested fix](#requested-fixes)
+already has. Record each against the sub-scope it covers under
+[what the task declares](DATA_MODEL.md#what-the-task-declares).
 
 The reverse also holds. Moving a task from a plan section into its own file,
 merging plans, moving sections or reordering work changes no approved scope
-and needs no new approval. Neither does a task split out of approved scope,
-or a supporting step found while doing it. Fixing an ordinary defect in work
-that an approval still covers stays inside it, also when a
-[withdrawn pass](WORKFLOW.md#pass-withdrawal) reopens a finished task against
-unchanged criteria. A correction requested separately, after that work is
-finished, is new work with its own plan and approval.
+and needs no new approval. Neither does a task split out of approved scope, a
+supporting step found while doing it, or an ordinary defect fixed before the
+work is reported finished. A defect found after that follows
+[requested fixes](#requested-fixes), also when it
+[withdraws a pass](WORKFLOW.md#pass-withdrawal).
+
+### Requested fixes
+
+A direct request to fix a defect approves the fix when all of these hold:
+
+- The user asked for this defect to be fixed. Reporting, discussing or finding
+  a defect is not such a request.
+- The project's documents already state the right behavior, and the fix
+  qualifies for [compact planning](DEVELOPMENT_METHOD.md#choosing-planning-depth).
+- The fix changes no other behavior, rule or existing data. Check everything
+  that uses the code before concluding this.
+
+Write the [work note](DATA_MODEL.md#minimum-documentation-for-a-small-change)
+with the request as its approval, make the fix, run its checks and report the
+cause, the change and the results. Where the defect has already stored wrong
+data, leave that data as it is, report which records and how many, and ask. If
+a condition fails or cannot be established, show the note, ask and wait.
+[High-risk controls](../AGENTS.md#high-risk-and-external-control) still apply.
 
 ## Material changes
 
@@ -157,9 +178,8 @@ Specific high-risk and external controls still apply.
 
 | Situation | Assessment and action |
 |---|---|
-| Restore an established calculation result | Use an existing approval covering the correction or present a checked compact plan if eligible. |
+| Restore an established calculation result | A request to fix it is the approval under [requested fixes](#requested-fixes). Without one, present a checked compact plan if eligible. |
 | Split an internal function or add regression tests while making that approved correction | Choose within the approved scope while preserving contracts and checks. |
-| Add a check for behavior the approved requirements already state, because a planned check could miss a defect | Within the approved scope. Define it where the checks are owned and report it. Where the check needs a change in one of the areas above, such as a changed interface, a paid service or access to user data, assess that change. |
 | "Improve this" without a target outcome or usable context | Investigate what can be established and clarify the missing outcome before selecting one. |
 | Change an API response format consumed by other systems during an internal fix | Material if compatibility change is not covered; present the effect and obtain a decision. |
 | Add a paid service or send user data to a new provider | Check spending, data and external permissions; obtain any uncovered decision before the effect. |
@@ -168,8 +188,8 @@ Specific high-risk and external controls still apply.
 ## Coverage and currentness
 
 Before starting or resuming work, compare its outcome, actions, paths, data,
-risks, constraints and checks with the decision in force. Confirm dependencies,
-ownership and required external permissions.
+risks, constraints and checks with the decision in force. Confirm dependencies
+and required external permissions.
 
 For implementation, confirm the applicable planning checks passed and
 [approval](#implementation-plan-approval) covers the selected work.
@@ -181,7 +201,7 @@ implementation. Recover the basis or ask the user about just the uncertain part.
 
 Record only what the readiness assessment finds missing, as blockers or open
 questions in the owning plan or task. A passed assessment needs no separate
-record. Changed inputs, failed checks, ownership conflicts or unavailable
+record. Changed inputs, failed checks, conflicting changes or unavailable
 permissions reopen the affected assessment. An old ready label cannot
 establish readiness.
 Use [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification) to determine
@@ -212,7 +232,7 @@ evidence into a new PASS without assessment.
 
 ## Cancellation, withdrawal and resumption
 
-Apply the latest attributable owner decision to its actual scope. Cancellation
+Apply the latest attributable user decision to its actual scope. Cancellation
 ends the selected work; a pause leaves it pending; withdrawal removes the
 specified permission. Identify affected work and its dependents. Continue other
 work only when it remains authorized and outside the requested stop boundary.
@@ -222,9 +242,10 @@ work only when it remains authorized and outside the requested stop boundary.
    effects. A stop request does not prove that an operation has stopped or that
    earlier effects have been undone.
 2. Where the work is owned, in its plan section, task file or work note, record
-   the owner's cancellation, pause or withdrawal as the decision in force. Record the affected scope and version,
-   effects that remain in place and any condition for resumption. Leave code,
-   product documents and evidence in place.
+   the user's cancellation, pause or withdrawal as the decision in force. Record
+   the affected scope and version, effects that remain in place and any
+   condition for resumption. Leave code, product documents and evidence in
+   place.
 3. Cancellation, pause or withdrawal alone does not authorize deletion, rollback
    or data repair. Those actions retain their own scope and applicable
    [external controls](SECURITY.md).
@@ -237,12 +258,12 @@ work only when it remains authorized and outside the requested stop boundary.
    reassessed under
    [coverage and currentness](#coverage-and-currentness).
 5. Before resuming, check the current request, still-valid decisions, changed
-   files/environment, dependencies and ownership. Reuse decisions that still
-   cover the work. A request to resume can lift a pause. Confirm
-   [plan approval](#implementation-plan-approval) still covers the work.
-   A withdrawn permission is usable again only when the current decision
-   restores it and any required external control is satisfied. The old
-   record alone cannot restore it.
+   files/environment and dependencies. Reuse decisions that still cover the
+   work. A request to resume can lift a pause. Confirm
+   [plan approval](#implementation-plan-approval) still covers the work. A
+   withdrawn permission is usable again only when the current decision restores
+   it and any required external control is satisfied. The old record alone
+   cannot restore it.
 
 For example, withdrawing deployment approval blocks further deployment work
 and its dependents, while separately authorized development may continue. A request

@@ -13,7 +13,7 @@ This repository provides policies and guidance for agents. There is no separate 
 [Getting started](#getting-started) · [Skills](#optional-skills) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion) · [Case study](#codex-and-claude-code-in-practice)
 
 <details>
-<summary><strong>Overview</strong> · Seven principles for continuity</summary>
+<summary><strong>Overview</strong> · Eight principles for faithful, continuous work</summary>
 
 ## Purpose
 
@@ -22,6 +22,7 @@ This repository provides policies and guidance for agents. There is no separate 
 
 | Principle | How it works in practice |
 |---|---|
+| Faithful implementation | Everything you asked for is built the way you asked for it. Anything missing or different is reported. |
 | Model independence | Every model follows the same requirements and design constraints. |
 | Tool independence | Teams keep shared project rules separate from tool instructions. |
 | Session independence | Work can start without chat history or agent memory. |
@@ -145,7 +146,7 @@ The agent handles routine choices as it goes. You decide which work to authorize
 | Requirements | Discovery results and supporting evidence | Intended outcomes, acceptance criteria, priorities, source trace | Whether these are the right requirements |
 | Design | Requirements at a fixed version, and constraints | Components, interfaces, data, alternatives, risks, requirement coverage | Which alternative to take |
 | Planning | Sources, requirements, design and current progress | Written implementation and verification plans, findings from planning checks | Any unresolved material choices |
-| Plan approval | Checked plan and key decisions | Explicit authorization for the selected scope | Which parts to implement |
+| Plan approval | Checked plan, the agent's own rules and other-area changes | Explicit authorization for the selected scope | Which parts to implement |
 | Implementation | Approved scope, ready inputs and permissions | Product changes and a plan showing what remains | Only changes beyond the approved scope |
 | Verification | Candidate version, criteria, check environment | Actual results, failures, limits of applicability | How far to verify |
 | Acceptance | The candidate and its verification | The authorized customer's acceptance or feedback | Whether to accept — never done on your behalf |
@@ -153,9 +154,9 @@ The agent handles routine choices as it goes. You decide which work to authorize
 | Closure | All contributing work, evidence, outstanding obligations | An honest disposition per item, and acceptance, delivery, handover and maintenance obligations settled | When to declare closure |
 | Maintenance | The released baseline, new requests and incidents | Traced changes and recheck results | The next request |
 
-**Before implementation.** A request to build a product lets the agent investigate, establish the project overview and write the stage documents. The agent checks for gaps, contradictions, dependencies, feasibility and test coverage. A planning-only request ends with the plan and findings. For implementation, the agent presents the plan and key decisions and waits for [your explicit approval](docs/APPROVALS.md#implementation-plan-approval) unless you have already approved that scope.
+**Before implementation.** A request to build a product lets the agent investigate, establish the project overview and write the stage documents. The agent checks for gaps, contradictions, dependencies, feasibility and test coverage. A planning-only request ends with the plan and findings. For implementation, the agent presents the plan with three lists: what you asked for, each rule it decided itself, and each change needed in another area. It then waits for [your explicit approval](docs/APPROVALS.md#implementation-plan-approval) unless you have already approved that scope.
 
-Detailed planning is the default for each business area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks as a section of that area's plan before the first product edit, even when one session finishes it. The [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still requires approval before implementation.
+Detailed planning is the default for each business area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks as a section of that area's plan before the first product edit, even when one session finishes it. A [requested fix](docs/APPROVALS.md#requested-fixes) that only restores documented behavior needs no separate approval. Any other use of the [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still waits for it.
 
 **Could another agent build it?** Before calling a plan complete, the agent [walks through the build](docs/DEVELOPMENT_METHOD.md#building-from-scratch) using only the linked documents. A new project starts from an empty folder. Work on an existing product starts from its documented baseline. The agent documents how to rebuild an existing product from an empty folder only when you ask for that. The documents must explain how to set up the environment, create and connect the parts, run the product and check the results. If the only way to learn a required behavior is to read the old code, the plan is incomplete. See the [small web app example](docs/EXAMPLE_WEB_PROJECT.md#a-new-app-from-an-empty-folder).
 
@@ -196,7 +197,7 @@ Write documents around the decisions in force. State the decided outcome, scope 
 | Requirements | Customer outcomes and the conditions for satisfying them |
 | Design | How screens, APIs and data behave and connect |
 | Plan | Implementation order, dependencies, verification methods, completion criteria and the current resumption point. Finished work stays marked done. The design holds the contracts. |
-| Task | Owner, what the work may currently produce, the inputs it reads and the paths it shares with other work, concrete execution steps, declared stop conditions, completion checks written as actual commands, and progress; kept once done or cancelled, marked with that state |
+| Task | What the work may currently produce, the inputs it reads and the paths it shares with other work, concrete execution steps, declared stop conditions, completion checks written as actual commands, and progress; kept once done or cancelled, marked with that state |
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
@@ -221,9 +222,9 @@ Use these optional details to refine the request.
 |---|---|---|
 | Stopping point | For product work, prepare and check the plan, then implement only approved, ready work | `plan only`, `define the task only` |
 | Exclusions | Production deployment, production data changes, destructive operations, protected credential access and final customer acceptance need separate approval even if unstated | `propose changes to the shared API contract, do not edit it` |
-| Area | Derived from the item record after planning | `authentication area` |
+| Area | The area you name is the edit scope. If you name none, the agent finds it in the overview and tells you | `authentication area` |
 
-Name the area during planning. Later requests can use the item records. One approval can cover the reviewed plans for several areas. Each part still needs clear ownership and ready inputs. The agent preserves others' uncommitted work and clarifies actual edit overlap or uncertain ownership. Being in the same area does not alone stop independent work.
+Nobody needs to be assigned to an area first, and several people can work in the same one. If your request also needs a change in another area, the agent tells you before making it. One approval can cover the reviewed plans for several areas. The agent preserves others' uncommitted work and asks where edits actually overlap.
 
 `〈 〉` marks a placeholder; delete lines you do not need.
 
@@ -239,17 +240,16 @@ Name the area during planning. Later requests can use the item records. One appr
 
 > This project has 〈3〉 people, each using a separate worktree on their own branch and merging through pull requests.
 > The areas are 〈authentication (src/auth), backend API (src/api), screens (web)〉.
-> Task assignment and status live in 〈GitHub Issues〉, and documents link the relevant issues.
-> Record the areas, document path conventions, where task status lives and how changes land in the overview.
+> Record the areas, where their code lives, document path conventions and how changes land in the overview.
 
-The agent records the area list, path conventions, tracker designation and change flow in the overview. Reference tracker keys as issued; do not add sequence numbers to Markdown documents. With separate worktrees and branches, issue assignees and reviewed pull-request merges as in this example, no separate owner table is needed. Shared documents can change within authorized scope through the same merge process.
+The agent records these in the overview. Each request names its area, so no assignment or owner table is needed. To keep task status in a tool such as GitHub Issues, say so; documents then link its keys as issued.
 
-Before integration, check for different items created at one path and duplicate definitions created at different paths. Reconcile ownership and content, choose distinct subject or role names, and repair references under [path collisions and integration](docs/DATA_MODEL.md#branch-path-collisions-and-integration).
+Before integration, check for different items created at one path and duplicate definitions created at different paths. Where two people decided the same thing differently, the agent shows you both and asks. Reconcile the content, choose distinct subject or role names, and repair references under [path collisions and integration](docs/DATA_MODEL.md#branch-path-collisions-and-integration).
 
 **Join and check the current state**
 
 > I am joining this project. The area I will work in is 〈authentication〉.
-> Read the overview and my area's items, and tell me the current stage, assigned tasks, open items and blockers.
+> Read the overview and my area's items, and tell me the current stage, tasks, open items and blockers.
 > Report only; do not edit documents.
 
 In a small project with a single area, the first line can simply be "tell me the current state".
@@ -278,14 +278,14 @@ If the behavior is not in any requirement, the agent reports that a requirement 
 > Start from that task in its plan and check the currently applicable requirements, design and decisions.
 > Follow the task's actions and completion checks, and continue through verification.
 
-This request explicitly authorizes the specified part of the reviewed plan. The agent confirms the task, version and prerequisites and proceeds without asking again. Documents of other areas and shared contracts can be edited when covered by the authorized scope and ownership/integration rules. Uncovered changes remain proposals. Changes to another writer's files go through that owner or the agreed merge process. The completion report lists the checks actually run and their results.
+This request explicitly authorizes the specified part of the reviewed plan. The agent confirms the task, version and prerequisites and proceeds without asking again. Documents of other areas and shared contracts change only where you agreed; other changes remain proposals. The completion report covers each requested item and lists the checks actually run and their results.
 
 **Fix a defect**
 
 > Fix 〈the lock notice not appearing after failed sign-ins〉.
 > Report the cause and affected scope first, then after the fix check 〈before lock, at lock and after unlock〉.
 
-The agent finds the related requirement from the symptom and reuses applicable definitions and verification. If the correction falls outside existing approval, the agent presents the checked repair plan and waits for approval. The correction itself does not become a separate requirement.
+The agent finds the related requirement from the symptom and reuses applicable definitions and verification. If the documents already state the right behavior and nothing else changes, it fixes the defect without asking again. Otherwise it presents the checked repair plan and waits. Data the defect already stored wrong stays as it is until you decide. The correction itself does not become a separate requirement.
 
 One writer handling one compact item without management records can use a single work document that also serves as its overview, subject to the [compact documentation conditions](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change). Distinguish project context, expected behavior, approach, steps and failures that still stand there. The commit message carries the actual verification. Additional independent items or concurrent writers require a separate overview. See the [small correction without existing documents](docs/EXAMPLE_WEB_PROJECT.md#small-correction-without-existing-management-documents).
 
@@ -328,7 +328,7 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 **Report a blocker and record an open item**
 
 > The 〈account lockout〉 task is blocked because 〈the sign-in API has no lock-status response definition〉.
-> Record it as an open item with affected work, resolution criterion, owner and needed-by point.
+> Record it as an open item with affected work, resolution criterion, who can resolve it and needed-by point.
 > Continue the remaining unblocked work.
 
 **Prepare for integration**
@@ -339,7 +339,7 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 
 **Hand off to another session or contributor**
 
-> Summarize the changes to my assigned items so far and the actual verification results.
+> Summarize the changes in the 〈authentication area〉 so far and the actual verification results.
 > Include unfinished work, blockers, pending shared-document changes and what the next contributor should do first.
 
 </details>
@@ -349,7 +349,7 @@ A scheduled report is a deliverable, not a status summary produced on request. I
 
 ## Implementation decisions and changes
 
-You decide the goals, priorities and constraints. You may approve all or part of a checked plan. The agent records [your decision](docs/APPROVALS.md#preparing-and-recording-one-decision) with its basis, version and limits. Approval covers the plan version and scope you reviewed, not the file. A feature, task or correction added to that document later needs its own approval, while splitting, merging or reordering the same scope does not. After a handoff or compaction, the agent confirms that the approval still applies. A general request to resume cannot supply missing approval.
+You decide the goals, priorities and constraints. You may approve all or part of a checked plan. The agent records [your decision](docs/APPROVALS.md#preparing-and-recording-one-decision) with its basis, version and limits. Approval covers the plan version and scope you reviewed, not the file. A feature or task added to that document later needs its own approval, while splitting, merging or reordering the same scope does not. After a handoff or compaction, the agent confirms that the approval still applies. A general request to resume cannot supply missing approval.
 
 When you delegate judgment, the agent records the [subject and limits](docs/APPROVALS.md#decision-requests-and-delegated-judgment), then records its choice and rationale within them. Delegated choices and routine implementation decisions need no repeated approval. A new specification version or plan prompts a coverage check against the actual delegation.
 
@@ -357,11 +357,11 @@ When an instruction, a specification, a contract, the running code and provision
 
 When a material commitment changes, such as behavior, cost, data handling or use of an external service, the agent presents the reason and impact and obtains any needed decision. Production deployment, production data changes, destructive actions, protected-credential access and final customer acceptance need specific authorization and safeguards for the subject and effect. Sending external messages also needs explicit authority. See [decisions](docs/APPROVALS.md) and [security](docs/SECURITY.md) for the boundaries.
 
-Before editing a file, we recommend investigating its related definitions, references, dependencies and affected checks. Scale the investigation to the expected impact and reuse current findings. For a correction, reuse applicable content and update affected owners. Changes to shared functions or APIs require checking consumers, tests and requirements. [Corrections across tasks](docs/WORKFLOW.md#fixes-across-work-item-boundaries) link to owning work; deferred corrections retain responsibility, a next action and a needed-by point. Update the overview when its own scope, dependencies or navigation change.
+Before editing a file, we recommend investigating its related definitions, references, dependencies and affected checks. Scale the investigation to the expected impact and reuse current findings. For a correction, reuse applicable content and update affected owners. Changes to shared functions or APIs require checking consumers, tests and requirements. [Corrections across tasks](docs/WORKFLOW.md#fixes-across-work-item-boundaries) link to owning work; deferred corrections record where they belong, a next action and a needed-by point. Update the overview when its own scope, dependencies or navigation change.
 
 Do not copy or quote user prompts or replies into documents or commit messages. Routine decisions need no request-origin note or account of the conversation behind them. Record the decided content, scope and constraints, keeping technical rationale only when needed for application or verification. Separately required approval and acceptance evidence follows its owning rules. See [decision recording](docs/APPROVALS.md#preparing-and-recording-one-decision).
 
-When a decision is settled in conversation, replace the instruction it supersedes in its owner before the next action that depends on it. The next session should not need to recover the conversation to discover the current decision. For a report-only request, report the needed amendments without editing files.
+When a decision is settled in conversation, replace the instruction it supersedes in its owner before the next action that depends on it. The agent also searches the project documents for sentences that still state the old decision, corrects them in the requested area and reports the rest. The next session should not need to recover the conversation to discover the current decision. For a report-only request, report the needed amendments without editing files.
 
 Concurrent agents use a separate worktree or clone for each writer, and a single working tree runs one writing agent at a time; see [collaboration](docs/COLLABORATION.md#concurrent-writers). Work that needs an unresolved contract or input waits; independent work with ready prerequisites can continue.
 
@@ -426,9 +426,10 @@ In these situations the agent stops the affected work and asks for a decision or
 - **Implementation needs approval.** The checked plan or the part about to start lacks clear user approval.
 - **The request alone cannot fix the outcome.** "Improve this" with no target, where the agent would have to choose the result for you.
 - **A material commitment exceeds existing authority.** Behavior or acceptance criteria, interfaces other systems rely on, data collection, retention or deletion, security or permission boundaries, cost, external services or delivery promises, or the assumptions behind an earlier decision. The agent presents the before and after and asks for a decision.
+- **Another area must change.** Completing the request needs a change in another area or in something areas share. The agent says what and why.
 - **A high-risk boundary is reached.** Production deployment, production data changes, destructive operations, secret access and final customer acceptance. Ordinary implementation approval is not enough; a human decision naming the subject, version and effect is needed.
-- **Essential input is missing.** Actual edit overlap with another writer needs coordination, the intended item is unclear among several candidates, or a scope/behavior choice cannot be resolved from available sources.
-- **The basis is unreliable.** Uncertain authority provenance, an ownership conflict, or contradictory current evidence.
+- **Essential input is missing.** The work overlaps another writer's unfinished changes, the intended item is unclear among several candidates, or a scope/behavior choice cannot be resolved from available sources.
+- **The basis is unreliable.** Uncertain authority provenance, conflicting changes or contradictory current evidence.
 
 The agent finds filenames and test commands when possible. Within the approved scope it chooses technical details, splits or reorders tasks, starts the next ready task, fixes ordinary defects and runs planned checks without asking again.
 
@@ -441,7 +442,7 @@ The agent finds filenames and test commands when possible. Within the approved s
 
 Look for three things in a result report:
 
-1. **Scope addressed:** which requirements and tasks were worked on, with each task's state.
+1. **What you asked for:** each requested item as done, not done or done differently, with the reason and its task's state.
 2. **Observed results:** what was checked, against which version and environment, and what passed or failed.
 3. **Remaining work:** unrun checks, unresolved issues, required decisions and next actions.
 
@@ -478,13 +479,13 @@ A subject examined without passing, one that cannot be checked because a require
 
 After taking the "lock the account after five failed sign-ins" task through verification, the report looks roughly like this.
 
-> **Scope addressed**: `project-docs/auth/auth-plan.md#account-lock` under `project-docs/auth/auth-requirement.md#account-lock`. Lock counter, lock response and lock notice text. Other tasks in `project-docs/auth/auth-plan.md` untouched.
+> **What you asked for** (`project-docs/auth/auth-requirement.md#account-lock`): lock after five failed sign-ins, done. Lock notice on the sign-in screen, done. Lock status in the API response, not done because `project-docs/auth/account-lock-api.md` does not define the field. Other tasks in `project-docs/auth/auth-plan.md` untouched.
 >
 > **Actually verified**: commit 9f3e21a, local Node 20 environment. `npm test`: 47 passed. Before-lock, at-lock and after-unlock scenarios confirmed by integration tests: INTEGRATION_VERIFIED. No browser check performed. Task state: IMPLEMENTED, because contract test `project-docs/auth/auth-verification.md#lock-response` cannot run yet.
 >
-> **Remaining**: `project-docs/auth/account-lock-api.md` still lacks the lock-status response field, recorded as `project-docs/auth/lock-response-question.md`, follow-up by minsu, needed before the next integration. Unlock notification is out of scope. The lock counter adds a write on each failed sign-in, so the sign-in load test runs at the integration item in `project-docs/auth/auth-plan.md`. Next action: run contract test `project-docs/auth/auth-verification.md#lock-response` once `project-docs/auth/account-lock-api.md` is updated.
+> **Remaining**: the missing response field is recorded as `project-docs/auth/lock-response-question.md`, needed before the next integration; minsu can answer it. Unlock notification is out of scope. The lock counter adds a write on each failed sign-in, so the sign-in load test runs at the integration item in `project-docs/auth/auth-plan.md`. Next action: run contract test `project-docs/auth/auth-verification.md#lock-response` once `project-docs/auth/account-lock-api.md` is updated.
 
-Three things to check in such a report: whether what was checked is stated as a command and environment, whether any unrun check is hidden, and whether each blocker has an owner and a next action.
+Three things to check in such a report: whether every item you asked for is there, whether each check names its command and environment with no unrun check hidden, and whether each blocker has a next action.
 
 The policy does not guarantee development speed or token savings. Results depend on planning quality, the project and how the guidance is applied.
 

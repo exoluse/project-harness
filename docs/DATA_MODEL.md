@@ -101,14 +101,13 @@ Only one bounded correction of established behavior follows the
 
 The overview holds the objective, shared project context, links to shared
 requirements and architecture, baseline, resumption links and an index of
-business areas.
-It also records document paths, folder conventions and shared ownership
-boundaries. It records the
-[project conventions](#suggested-information) once they are decided or
-observed, and states an undecided convention as such. It links the project
-entry for the stack and check commands.
-Each index entry states its scope and material dependencies and links the area's
-owning documents. Follow those links for current status under
+business areas. It also records document paths, folder conventions and shared
+ownership boundaries. It records the
+[project conventions](#suggested-information) once they are decided or observed,
+and states an undecided convention as such. It links the project entry for the
+stack and check commands. Each index entry states the area's scope, where its
+code lives and its material dependencies, and links its owning documents. Follow
+those links for current status under
 [summary ownership](#summary-ownership-and-updates).
 
 Use requirements as the primary basis for separating product scope under the
@@ -199,8 +198,6 @@ an unrelated document migration.
 
 Before relying on a current fact, follow its owner link. Resolve discrepancies
 under [current-state updates](WORKFLOW.md#updating-current-work-state).
-Coordinate edits to shared navigation through its owner under
-[collaboration](COLLABORATION.md#coordination-waits).
 
 ### Area overviews
 
@@ -219,23 +216,24 @@ path, links back to the root and follows the same organization rules for its are
 
 | Content | Owning overview |
 |---|---|
-| Objective, shared constraints and specifications (or links), document root and shared folder mapping, area index, cross-area dependencies, shared path ownership | Project (root) overview |
-| Area unit index, resumption links, area-specific folder conventions, path ownership | Area overview |
+| Objective, shared constraints and specifications (or links), document root and shared folder mapping, area index, cross-area dependencies | Project (root) overview |
+| Area unit index, resumption links, area-specific folder conventions | Area overview |
 | Detailed definitions, decisions and evidence | Owning item documents, as without areas |
 
-Each area index entry links the area overview and states its scope, accountable
-owner and material dependencies. Area folder extensions
-must not redefine a shared path or duplicate an owning definition.
-A requirement or design used by several areas has one owning definition. Keep it at the root or in a designated
-owning area, and link it from the others. Current-state links lead downward to
-their owners; apply [summary ownership](#summary-ownership-and-updates).
-An area may nest further only when it meets the same split criterion.
+Each area index entry links the area overview. Area folder extensions must not
+redefine a shared path or duplicate an owning definition. A requirement or
+design used by several areas has one owning definition. Keep it at the root or
+in a designated owning area, and link it from the others. Current-state links
+lead downward to their owners; apply
+[summary ownership](#summary-ownership-and-updates). An area may nest further
+only when it meets the same split criterion.
 
-Root overview edits follow its assigned owner under the
-[collaboration basis](COLLABORATION.md#collaboration-basis); area writers route
-root changes through that owner or an agreed transfer. New areas can start with
-their own overview. Moving existing index entries out of an established overview
-is a reorganization. It needs a matching request and repairs affected links.
+Work in an area may edit that area's own entry in the root overview. Any other
+root change is a change to a shared document, which
+[needs the user's agreement](../AGENTS.md#carrying-out-a-request). New areas can
+start with their own overview. Moving existing index entries out of an
+established overview is a reorganization. It needs a matching request and
+repairs affected links.
 
 ## Plans and tasks
 
@@ -270,7 +268,7 @@ Having its own completion state is no reason for a file. Implementation steps
 serving the output stay with the task. In either form, the task records as far
 as the work needs them:
 
-- the expected output, and the accountable writer or that it is unassigned;
+- the expected output;
 - the affected paths and logical resources, and the inputs the work reads;
 - the requirement and design sections it serves, its other input links and
   its prerequisites; a task file also links its parent plan;
@@ -282,12 +280,11 @@ as the work needs them:
 The plan's [resumption state](#resumption-state) points at the current task
 by its anchor or path.
 
-Supply or link the implementation details and verification scenarios required
-by the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth).
-Resolve ownership before concurrent execution. These are content requirements,
-not mandatory headings or front matter. A task stays where it is owned after
-it is done or cancelled, marked with that state, under
-[current state only](DEVELOPMENT_METHOD.md#current-state-only).
+Supply or link the implementation details and verification scenarios required by
+the selected [planning depth](DEVELOPMENT_METHOD.md#choosing-planning-depth).
+These are content requirements, not mandatory headings or front matter. A task
+stays where it is owned after it is done or cancelled, marked with that state,
+under [current state only](DEVELOPMENT_METHOD.md#current-state-only).
 
 ### Starting or resuming from the task
 
@@ -320,9 +317,12 @@ it from an earlier conversation.
 - Reading an input does not make it writable. Keep the sources the work
   consumes distinct from the targets it may change.
 
-Necessity does not widen the scope. Extend the declaration under the
+Necessity does not widen the scope. Inside the requested area, extend the
+declaration under the
 [change cycle](DEVELOPMENT_METHOD.md#change-cycle-and-propagation), or stop when
-that extension needs a decision the work does not have.
+that extension needs a decision the work does not have. A path in another area,
+or one that areas share, needs the
+[user's agreement](../AGENTS.md#carrying-out-a-request) first.
 
 **Declared inputs.** Declare the inputs the item reads as deliberately as the
 targets it writes. Name the governing instructions, requirement and design
@@ -346,9 +346,8 @@ such.
 A defect in a shared component belongs to the item that owns it. Return it
 there under [fixes across work-item boundaries](WORKFLOW.md#fixes-across-work-item-boundaries); the
 consuming item's declared scope, review and evidence do not cover that
-component. Where two items must both write a shared path, order them or assign
-one writer under the [collaboration basis](COLLABORATION.md#collaboration-basis)
-before either starts.
+component. Where two items must both write a shared path, order them before
+either starts.
 
 **Completion checks.** Record the actual commands or check targets and the
 environment they run in, referencing the
@@ -398,21 +397,17 @@ permission to continue past it.
 
 **Requirements and boundaries.** Plans and tasks reference the requirements
 they cover; the relationship can be many-to-many. Keep each task definition
-with its one owner, a plan section or a task file. Split a task into its own
-file only on the planned, assigned or delivered boundaries under
-[related work](#related-work-and-supporting-detail).
+with its one owner, a plan section or a task file.
 
 **Where status lives.** Keep each task's definition and execution status with
 its owner and nowhere else. A plan that links a task file does not repeat its
 state; a parent plan does not repeat a child plan's task states. Where a
 designated [external tracker](#external-work-trackers) owns task status, it
-replaces the Markdown state. Passed check results are in commit messages, or
-in the handoff notes until the commit, and failures that still stand in the
-verification documents. Plans hold order, dependencies, their own tasks and
+replaces the Markdown state. Plans hold order, dependencies, their own tasks and
 navigation links. Apply
 [summary ownership and updates](#summary-ownership-and-updates) instead of
 copying detailed task states into each parent. A task shared by several plans
-retains one canonical path, one owner and one writer.
+retains one canonical path and one owning document.
 
 Assess completion of the planned outcome against its scope and criteria, using
 task outcomes and applicable combined verification. Planning itself ends when
@@ -431,13 +426,9 @@ reuse a child's passed planning checks for its stated scope and versions, and
 recheck a child whose inputs changed. Completing every child does not complete
 the parent outcome while integration work or parent criteria remain.
 
-**Directories and ownership.** Directory ownership and task ownership
-complement each other. Record the document root and folder conventions in
-the overview, and the actual edit scope in the task. Two tasks may work in one
-directory when their file and resource boundaries are clear. A folder name or
-document path alone does not assign work. Use the
-[collaboration basis](COLLABORATION.md#collaboration-basis) to make these
-boundaries and shared paths visible to concurrent writers.
+**Directories and edit scope.** Record the document root and folder conventions
+in the overview, and the actual edit scope in the task. Two tasks may work in
+one directory when their file and resource boundaries are clear.
 
 ### Resumption state
 
@@ -450,10 +441,11 @@ The plan owns this position for a single plan. An overview may own navigation
 across plans or [areas](#area-overviews); it links each plan's position.
 A standalone work item may hold its own position without a separate plan.
 
-Point to the current item, the first sections to read and any next item in
-sequence. Link the item's state, execution mode, applicable decision, next
-action, prerequisites and blockers. Link any release, acceptance or closure
-conditions in their owning records.
+Point to the current item, its
+[requested items](../AGENTS.md#carrying-out-a-request), the first sections to
+read and any next item in sequence. Link the item's state, execution mode,
+applicable decision, next action, prerequisites and blockers. Link any release,
+acceptance or closure conditions in their owning records.
 
 Within the item, identify the first unfinished step and what remains to
 check. Point to the relevant actions and check definitions. For a partial
@@ -584,7 +576,6 @@ Existing kind-based folders remain valid; do not migrate them automatically.
 | Area plan | `user/user-plan.md` |
 | Separately planned parts of an area | `user/user-frontend-plan.md`, `user/user-backend-plan.md` |
 | Area verification | `user/user-verification.md` |
-| Separately managed acceptance criteria | `user/user-search-acceptance.md` |
 | API contract | `user/user-search-api.md` |
 | Screen specification | `user/user-search-screen.md` |
 | Separately assigned tasks | `user/user-search-api-task.md`, `user/user-search-ui-task.md` |
@@ -638,9 +629,7 @@ Record check scope, version, result and limits under
 [verification reuse](CONTEXT_EFFICIENCY.md#reuse-and-verification).
 Create no separate path registry; use the overview, owning files and version history.
 
-With concurrent writers, agree actual paths and logical outputs under the
-[collaboration basis](COLLABORATION.md#collaboration-basis).
-Area ownership does not permit duplicating a shared definition.
+Working in one area does not permit duplicating a shared definition.
 Check current shared work before choosing a path.
 A clean local checkout cannot prove another writer has not chosen it.
 
@@ -651,16 +640,15 @@ A clean local checkout cannot prove another writer has not chosen it.
 Before integrating isolated branches, compare new paths, subjects and owner links
 against the current integration branch and other changes being integrated.
 Writers may create the same path for different outputs, or different paths for one output.
-Resolve both cases with the affected owners.
-
-For the same item, reconcile content into one owner and repair references.
+For the same item, reconcile content into one owner and repair references. Where
+the contents disagree, show the user both and ask.
 For different items, choose distinct subject or role names and repair references.
-Never overwrite another writer's content or append a sequence to avoid deciding ownership.
+Never overwrite another writer's content or append a sequence to avoid deciding.
 
 Keep source versions and former paths where earlier decisions or evidence still rely on them.
 Preserve published history and reviewed artifacts.
 Repair required external references through their authorized owner.
-Unresolved ownership or ambiguous required references block affected integration.
+Undecided content or ambiguous required references block affected integration.
 
 ## Independent items and supporting detail
 
@@ -686,8 +674,8 @@ Keep the conditions, rationale, examples, parent-specific acceptance criteria
 and check methods that explain one requirement with that requirement. A
 separately executable assertion or test does not alone make a new requirement.
 Stages, algorithms, code files and test commands are not requirement boundaries.
-When an acceptance criterion actually needs its own acceptance disposition,
-use a separate acceptance-criterion document linked to its requirement.
+An acceptance criterion that needs its own acceptance disposition gets its own
+section and anchor within the requirement, not a file.
 Do not relabel that criterion as a new requirement.
 
 Before creating a requirement, check existing requirements. A correction that
@@ -742,10 +730,10 @@ when separately managed; requirements do not replace every other identity.
 |---|---|
 | Login and search have distinct requirements, even with the same owner | Separate requirement sections, each in its own area's requirements document; the overview lists the areas. |
 | Search results must be exportable as a file in addition to being searchable | A separate export requirement section in the same area's requirements document, linked to the search requirement and relevant work. |
-| An empty search result must display a count of zero | A condition/acceptance detail in the search requirement, unless separately managed acceptance requires an acceptance-criterion item. |
+| An empty search result must display a count of zero | A condition/acceptance detail in the search requirement. |
 | One requirement has input examples, rationale and parent-specific acceptance details | Sections of that requirement; no new file or identity for each explanation. |
 | A fix restores the specified search count, or a regression test checks it | Reference the existing search requirement from the change/work and checks; no new requirement solely for the fix or test. |
-| An acceptance criterion is separately tracked with its own disposition | Its own acceptance-criterion file, linked to the parent requirement. |
+| An acceptance criterion is separately tracked with its own disposition | Its own section and anchor within the parent requirement. |
 | A plan's tasks are carried out by the area's own writer | Sections of the plan, each with its state. No task files. |
 | A backend plan includes tasks assigned or delivered separately | Each such task has its own file under the project path convention; the plan links it and holds sequence/dependency information. |
 | Several plans cover the same requirement | Reference the same owning requirement section rather than copy its definition. |
@@ -1086,8 +1074,8 @@ remaining follow-up or independent management boundary.
 Put the answer into the affected definition or check.
 For technical evidence, give its source and version in the commit message.
 Routine user answers need no separate attribution under
-[decision recording](APPROVALS.md#preparing-and-recording-one-decision). No note, separate open item, owner/timing
-fields or transition log is required for that completed clarification. This
+[decision recording](APPROVALS.md#preparing-and-recording-one-decision). No note, separate open item
+or transition log is required for that completed clarification. This
 shortcut does not supply human decisions or product verification: actual
 authority, evidence and material-change rules still apply. If the answer leaves
 a dependency, unresolved impact or handoff, use the follow-up content below.
@@ -1102,14 +1090,14 @@ existing identities and link actual decisions and resolution tasks without copyi
 issue. Small size alone does not exempt independently managed items.
 
 For items needing continued follow-up, use the following content. Inherit
-owner, scope and review milestone from the parent when unambiguous; record
-only differing values locally. Do not invent dates, owners or intermediate
+scope and review milestone from the parent when unambiguous; record
+only differing values locally. Do not invent dates, people or intermediate
 states merely to fill fields.
 
 | Content | What to record in the owning item or linked authoritative section |
 |---|---|
 | Subject and source | The concrete question, missing input or conflicting observations. Include technical sources and relevant versions where needed; distinguish facts from assumptions. |
-| State and accountability | Current lifecycle state, accountable follow-up owner, actual resolver/decision authority where different, and any explicitly unassigned responsibility. |
+| State and resolver | Current lifecycle state and who can resolve it. If nobody is known, say so. |
 | Impact | Affected requirements, criteria, plans/tasks and dependents; what cannot be planned, started or completed, and what can proceed independently. |
 | Next action and timing | Investigation, decision or prerequisite action; provider being awaited, expected output, needed-by milestone/date and next review trigger. Use event-based timing when no date is established. |
 | Resolution criterion | Observable evidence or attributable decision that will answer the question or satisfy the prerequisite, and how it will be checked. |
@@ -1133,7 +1121,7 @@ A project may designate an existing tracker — GitHub Issues, Jira, Linear — 
 the authoritative record for selected kinds of management information. Task
 assignment and status, open items and progress are the usual ones.
 
-Designation is an actual owner decision. A tracker link, an existing integration
+Designation is an actual user decision. A tracker link, an existing integration
 or an authenticated tool does not designate one. Record the designation in the
 project overview, or in the relevant [area overview](#area-overviews):
 
@@ -1177,5 +1165,5 @@ These are external effects, and they need matching authorization under
 Where the tracker is unavailable, note pending updates in the current work note
 and apply them when access returns. That note is not the authoritative status.
 
-Changing or ending a designation is an owner decision. Preserve existing items
+Changing or ending a designation is a user decision. Preserve existing items
 and links, and record where each kind of information is owned from then on.

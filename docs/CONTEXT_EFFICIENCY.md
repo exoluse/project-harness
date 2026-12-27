@@ -96,9 +96,9 @@ fresh read.
 3. Score each run using only the fixture's files and Git state. Do not use
    the subagent's report for scoring.
 
-See the [Claude Code observation](../CLAUDE.md#context-and-subagents)
-on which instructions a subagent may inherit. Trial subagents count toward
-the [delegation limits](COLLABORATION.md#limits-and-ending).
+A subagent may inherit the policy as it was loaded at session start, without
+your edits. Trial subagents count toward the
+[delegation limits](COLLABORATION.md#limits-and-ending).
 
 ### Testing discovery and resumption
 
@@ -518,8 +518,7 @@ Set reasoning effort together with the model. Lower effort can leave an agent
 acting without the detailed rules the policy routes to, as can a weaker model.
 Where work must apply those rules, use an effort at which the model reads
 them, or put the rules in its [brief](COLLABORATION.md#briefs-and-results).
-A tool's default effort can differ by model. The adapters record what was
-observed for each tool.
+A tool's default effort can differ by model.
 
 When implementation exposes a need for analysis, design, planning or a material
 decision, return that part to the strongest tier before dependent edits continue.
@@ -569,7 +568,7 @@ Before listing a model, confirm with a short run that the tool and account
 accept it. A model shown in a client's model list can still be refused.
 
 Select only from the roster. An unlisted model, or a tier below what the work
-requires, needs the project owner's decision. A roster change is a project
+requires, needs the user's decision. A roster change is a project
 decision, recorded where the roster lives.
 
 Pin the main session to a strongest-tier model through tool configuration; the

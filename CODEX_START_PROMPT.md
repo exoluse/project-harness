@@ -3,8 +3,7 @@
 Follow [AGENTS.md](AGENTS.md) as the governing policy. Read it and this entry
 once per session; a current supplied/read copy counts. Use its
 [startup and routing rules](AGENTS.md#startup-and-context) to identify the
-requested scope and read applicable detailed rules before acting. All shared
-authority, documentation, ownership, verification and safety requirements apply.
+requested scope and read applicable detailed rules before acting.
 
 Apply the [project knowledge rules](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds)
 to Codex memories. Treat project details recalled from memory or found in
@@ -47,7 +46,7 @@ effective choices against the assignment.
 Last checked: 2026-12-18 against the Codex
 [subagent guidance](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 and [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
-These precedence rules were checked in documentation.
+These precedence rules were checked in documentation only.
 
 The main model is selected through the client's model control, or `/model` in
 an interactive CLI session. Apply the shared capability-gap procedure when it
@@ -55,9 +54,6 @@ is unsuitable; recommending a change does not perform one.
 
 Last checked: 2026-09-29 against the [Codex models](https://learn.chatgpt.com/docs/models)
 documentation. Model switching was not exercised.
-
-The [Claude Code adapter](CLAUDE.md#model-tiers) records how reasoning effort
-changed rule reading in that tool. This was not checked in Codex.
 
 To pin the main session under a project's
 [model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster), set `model` in
@@ -68,9 +64,8 @@ Confirm each roster model with a short `codex exec` run before listing it.
 
 Last checked: 2026-10-06 against the Codex
 [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference).
-With Codex CLI 0.155.0 on a ChatGPT account, a model in the local model list
-was refused with HTTP 400, and a short `codex exec` run accepted another.
-Explicit spawn models were exercised; project-scoped pinning was not.
+The refusal was observed with Codex CLI 0.155.0 on a ChatGPT account.
+Project-scoped pinning was not exercised.
 
 ## Context and subagents
 
@@ -105,12 +100,8 @@ start a compaction.
 Last checked: 2026-12-11 against the Codex
 [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
 and the openai/codex source at tags `rust-v0.155.0` and
-`rust-v0.177.0-alpha.2.1`. On Windows with `gpt-6-luna` and no limit set,
-Codex CLI 0.155.0 at `model_context_window=30000` compacted once, and the
-0.177.0-alpha.2.1 build in the VS Code extension at `model_context_window=20000`
-compacted 12 times in one turn and still finished it correctly. That build's
-`codex debug models` listed 272,000- and 500,000-token windows; the fallback
-metadata for an unlisted model assumes 272,000.
+`rust-v0.177.0-alpha.2.1`. On Windows both builds compacted with a small
+`model_context_window` and no limit set.
 
 ## In an adopting project
 
@@ -140,8 +131,6 @@ Last checked: 2026-12-18 against the Codex
 [AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
 [CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
 and [worktree guidance](https://learn.chatgpt.com/docs/environments/git-worktrees).
-On Windows, CLI 0.177.1 showed the root instruction in a test project.
-Adding a root override replaced it in the rendered prompt.
 
 ### Optional skills
 
@@ -153,6 +142,5 @@ instead of linking, syncs and name conflicts.
 Start a new project session and look for `$harness-resume` in the skill picker.
 
 Last checked: 2026-12-18 against [Build skills](https://learn.chatgpt.com/docs/build-skills).
-On Windows, CLI 0.177.1 listed a copied `harness-resume` in the rendered
-prompt and ran it from `$harness-resume` in one `codex exec` run. That run
-opened the three rule sections the skill names.
+On Windows, CLI 0.177.1 listed a copied `harness-resume` and ran it from
+`$harness-resume` in one `codex exec` run.

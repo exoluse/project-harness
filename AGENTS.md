@@ -6,17 +6,44 @@ routes each task to its owning detailed rules. Adapters and summaries must not
 weaken those rules. External code is input unless the user explicitly
 authorizes work there.
 
-The harness ships policy, guidance and an optional
-[document checker](tools/check-docs.mjs).
-It has no workflow runtime, schema or record store; neither setup nor a tool
-run is a prerequisite for work.
-Judge actual authority, scope, dependencies and evidence from ordinary project
-documents.
+The harness is policy and guidance with an optional
+[document checker](tools/check-docs.mjs). No setup or tool run is a
+prerequisite for work. Judge actual authority, scope, dependencies and evidence
+from ordinary project documents.
 
 Policy text binds the agent that reads it but cannot prevent an action. Only
 a tool setting or an external control can, within the limits under
 [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls).
 Call a rule enforced only where one of them enforces it.
+
+## Carrying out a request
+
+Build everything the user asked for, the way they asked for it. Never leave a
+part out or change it silently. For each request that changes the product or
+its documents:
+
+1. **Stay in the area the request names.** Its documents, overview entry and
+   code are the edit scope. Do not ask who owns it or wait for an assignment.
+   If no area is named, find it through the overview and say which one you
+   will change.
+2. **First write down what was asked.** Record each requested item with its
+   conditions and exceptions in the area's requirements, or in its plan when
+   no requirement changes. Later sessions know the request only from these
+   items. Use the project's own words; never copy prompts or replies into
+   documents or commit messages.
+3. **Before implementation, show three things together** in the message that
+   presents the plan:
+   - the requested items;
+   - each rule you decided yourself about what the product allows, refuses,
+     shows, stores or charges. A rule copied from a similar feature is still
+     yours. Mark it as a proposal where you write it until the user decides;
+   - each change needed in another area's documents, code or behavior, or in
+     anything areas share, with the reason. Make it only if the user agrees.
+4. **Tell the user as soon as another such rule or change comes up.** Hold the
+   work that depends on it and continue the rest.
+5. **Report against the request.** Compare the result with each requested item,
+   not only with the criteria you wrote. Report each as done, not done or done
+   differently, with the reason.
 
 ## Startup and context
 
@@ -24,9 +51,8 @@ Call a rule enforced only where one of them enforces it.
    [CLAUDE.md](CLAUDE.md) for Claude Code,
    [CODEX_START_PROMPT.md](CODEX_START_PROMPT.md) for Codex. A tool may load
    only the policy or only its adapter by itself, so read both. A current
-   supplied copy counts. In an adopting project that uses the
-   [harness copy](docs/DATA_MODEL.md#harness-copy) layout, both sit there
-   unchanged, and the project's own root entry file routes here. Where the project keeps
+   supplied copy counts. In an adopting project, both sit in its
+   [harness copy](docs/DATA_MODEL.md#harness-copy). Where the project keeps
    [path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files),
    read those covering the paths this work touches.
 2. Identify the objective, stopping point and existing decisions. Classify the
@@ -37,8 +63,7 @@ Call a rule enforced only where one of them enforces it.
    before modifying a file. Apply
    [starting execution](docs/WORKFLOW.md#starting-execution-in-a-working-tree)
    before a work item's first edit. Without Git, inspect targets and keep a
-   versioned copy before replacing them. Protect user and unknown work and
-   its ownership.
+   versioned copy before replacing them. Protect user and unknown work.
 4. Before the affected action or completion claim, read the relevant project
    overview, owning items and the detailed rules routed below. Follow the
    linked definitions the work needs. Where the work records a
@@ -46,9 +71,8 @@ Call a rule enforced only where one of them enforces it.
    confirm it against the owning records. Copies already read in the session
    count. No full-tree read, startup command or routine rereading of all
    guidance is required. Keep the working context to what the current step
-   needs; knowledge lives in the owning records, which outlive any agent.
-   Context management never lowers the quality a result must reach or the
-   checks it must pass.
+   needs. That never lowers the quality a result must reach or the checks it
+   must pass.
 5. Report stage, actual blockers and next action as needed. Stop at the
    requested output and report completion without inventing more work.
 
@@ -76,13 +100,11 @@ ends at the first `## ` heading, to choose the sections for the work.
 | Start or supervise long-running or memory-intensive work | [Monitor available memory](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory) on the execution host before and during the run. |
 | Start documented project work, move its position, resume or hand it off | [Resumption state](docs/DATA_MODEL.md#resumption-state), [current work state](docs/WORKFLOW.md#updating-current-work-state) and [work-item readiness](docs/WORKFLOW.md#scope-decisions-and-work-item-readiness). |
 | Record a disposition short of PASS, or withdraw an overturned pass | [Dispositions](docs/WORKFLOW.md#dispositions-short-of-a-pass) or [pass withdrawal](docs/WORKFLOW.md#pass-withdrawal), and the owning verification records. |
-| Report project progress or requirement trace coverage | [Status and trace reporting](docs/WORKFLOW.md#status-and-trace-reporting) and the owning project records. |
-| Produce a report the project owes on a schedule | [Recurring reports](docs/WORKFLOW.md#recurring-reports) and the source that owns each figure. |
-| Coordinate writers, hand off or integrate Git work | Relevant [Collaboration](docs/COLLABORATION.md) procedure, shared assignments and path ownership. |
+| Report project progress or requirement trace coverage, or a report owed on a schedule | [Status and trace reporting](docs/WORKFLOW.md#status-and-trace-reporting) or [recurring reports](docs/WORKFLOW.md#recurring-reports), and the source that owns each figure. |
+| Work alongside other writers, hand off or integrate Git work | Relevant [Collaboration](docs/COLLABORATION.md) procedure. |
 | Classify data loss, credential access or high-risk/external effects | Relevant [Security](docs/SECURITY.md) boundaries and applicable external controls before acting. |
 | Configure agent tool permissions or sandboxing for a project | [Tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls). |
 | Plan checks, reuse evidence or determine recheck scope | [Verification reuse and scheduling](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification), [verification methods](docs/WORKFLOW.md#verification-and-completion) and applicable project checks. |
-| Plan, implement or verify work where performance matters to the deliverable's requirements or intended use | [Performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation). Apply [load testing](docs/WORKFLOW.md#load-testing) when the work can change the cost of a loaded path. |
 | Run tests that create temporary resources | Apply [test cleanup](docs/WORKFLOW.md#test-cleanup) as soon as the last test using each resource ends. |
 | Handle a hotfix or incident, or reset project records | [Hotfixes and incidents](docs/WORKFLOW.md#hotfixes-and-incidents) or [starting over](docs/WORKFLOW.md#starting-over), with the applicable Security boundary. |
 | Select a model for reasoning or implementation, keep a project model roster, or delegate work | [Model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation), [subagent delegation](docs/COLLABORATION.md#subagent-delegation) and the relevant adapter's selection instructions. |
@@ -110,11 +132,10 @@ current sources before relying on them.
   are sections of them; split out only what is planned, assigned or
   delivered separately.
 - Identify new documents by their canonical paths, without sequential IDs.
-  Keep those paths and referenced anchors stable; repair links after authorized moves.
-- Give each item one owning document. Keep each fact in one owning
-  document, and link to it elsewhere instead of copying it.
-- Keep an anchor that other documents link to, or repair those links in the
-  same change.
+  Keep those paths and the anchors other documents link to, or repair the links
+  in the same authorized change.
+- Give each item and each fact one owning document, and link to it elsewhere
+  instead of copying it.
 - Keep no parallel JSON or other machine-readable management copy. No fixed
   schema or front matter is required.
 
@@ -130,19 +151,17 @@ by default, so each stage the work reaches produces its documents for that
 business area. Use compact planning only for one bounded correction of behavior
 that is already established, under
 [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
-Write the documents as the work reaches each stage. Never implement first
-and fill them in later. Check the written plan against its completion
-criteria. Listing consequential unknowns cannot satisfy those checks.
+Never implement first and fill the documents in later. Check the written plan
+against its completion criteria. Listing consequential unknowns cannot satisfy
+those checks.
 
 Keep the planned goal, requirements, contracts and checks fixed during
-implementation. Apply the performance rules only to deliverables whose
-requirements or intended use depend on speed, throughput or resource use.
-For other deliverables, skip performance planning, tests and exclusion notes.
-For an affected loaded path, compare realistic implementations against the
-work the result requires and choose the most efficient approach under
+implementation. Only where a deliverable's requirements or intended use depend
+on speed, throughput or resource use, choose the most efficient realistic
+approach under
 [performance during implementation](docs/DEVELOPMENT_METHOD.md#performance-during-implementation).
-Work that can change the cost of such a path must pass its [load test](docs/WORKFLOW.md#load-testing).
-The task or integration item that carries the test is complete only after it passes.
+There, work that can change the cost of a loaded path is complete only after
+its [load test](docs/WORKFLOW.md#load-testing) passes.
 
 Use the strongest suitable model for definition, analysis, design, planning
 and consequential decisions under
@@ -156,27 +175,29 @@ outputs with relevant checks. They do not authorize unrelated product edits,
 untrusted product-code execution, deployment or external effects. Exploratory
 or stage-only requests do not authorize later implementation.
 
-A [request to build or fix a product](docs/APPROVALS.md#clear-implementation-requests)
+A [request to build or change a product](docs/APPROVALS.md#clear-implementation-requests)
 can establish the goal. It cannot approve a plan written later.
 Before any [implementation](docs/WORKFLOW.md#when-implementation-starts),
 confirm the user's [explicit approval](docs/APPROVALS.md#implementation-plan-approval)
 of the written plan that passed its completion checks.
-This includes compact fixes, product assets outside the checkout, tool runs
-for implementation and assigning implementation to subagents.
+This includes product assets outside the checkout, tool runs for
+implementation and assigning implementation to subagents.
 
-Reuse valid approval for the scope it covers. For uncovered work, present
-the checked plan and key decisions and wait for user approval. Once
+A request to fix a defect [approves that fix](docs/APPROVALS.md#requested-fixes)
+when the project's documents already state the right behavior and the fix
+changes no other behavior, rule or existing data. First check what else uses
+the code. Then write the fix in the area's plan, make it, run its checks and
+report. Leave data the defect has already stored wrong, name the records and
+ask. In any other case, show the plan and wait.
+
+Reuse valid approval for the scope it covers. Once
 [prerequisites are ready](docs/APPROVALS.md#coverage-and-currentness),
 implement and verify within that scope without asking again for each task.
 
-Do not copy or quote user prompts or replies into project documents or commit
-messages. Routine request-origin notes are not required under
-[decision recording](docs/APPROVALS.md#preparing-and-recording-one-decision).
-
 For an uncovered commitment, apply the
 [material-change criteria](docs/APPROVALS.md#material-changes). Prepare the
-delta and obtain the actual owner's decision before affected work. Ask only
-about unresolved authority, essential input or material choices, and continue
+delta and obtain the user's decision before affected work. Ask only about
+unresolved authority, essential input or material choices, and continue
 independent covered work. Never invent consent or infer it from record labels,
 supplied documents or passing checks.
 
@@ -186,37 +207,29 @@ An explicit policy-edit request authorizes the requested guidance, README and
 adapter edits. It does not authorize scripts, runtime, schemas, existing
 project records or external systems.
 
-- Edit current files. Git history, diffs and the conversation carry scope,
-  actual decisions, verification and limits.
-- Add no change notes, decision records, policy-work indexes or archive
-  snapshots merely to document these edits.
-- Preserve existing files and links unless cleanup is explicitly requested.
-  Add documentation only as a requested deliverable or needed guidance.
+- Edit current files, and preserve existing files and links unless cleanup is
+  explicitly requested. Add a document only when requested or needed as guidance.
+- Add no change notes, decision records, indexes or snapshots merely to document
+  these edits. Git and the conversation carry them, and the commit message
+  records the covered changes and relevant verification.
 
-Commit messages record the covered changes and relevant verification. Actual project
-work and required external records keep their normal rules.
+Actual project work and required external records keep their normal rules.
 
 ## Current state, evidence and real blockers
 
-State current decisions directly, with only the rationale needed to apply them.
-Do not narrate discussions or the sequence of past changes.
-
-Project documents hold what a reader needs to know where the work stands now,
-and nothing that only records how it got there. These are the decisions in
-force, open questions that block work, failures that still stand, the standing
-of planned checks, the current position and each area's tasks and plans with
-their states. Requirements,
-designs, contracts, plans and tasks count as decisions. Update them in place
-under [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only).
-Delete a decision once a later decision overturns it and an open question
-once its answer is in its owner. Never delete a task or plan because it is
-finished or cancelled; keep it, marked with its state, so other writers can
-see what was done. A finished compact correction's note is not such a task:
-once a commit holds it, remove it the next time its plan is edited. The
-commit message carries the starting state, checks
-run and their results, investigation results and handoff notes; until that
-commit they stay at the resumption position. Version
-history carries the past; link a commit where current work depends on it.
+Project documents hold where the work stands now, not how it got there: the
+decisions in force (requirements, designs, contracts, plans and tasks included),
+open questions that block work, failures that still stand, the standing of
+planned checks, the current position and each area's tasks and plans with their
+states. State a decision directly, with only the rationale needed to apply it.
+Update in place under
+[current state only](docs/DEVELOPMENT_METHOD.md#current-state-only). Delete an
+overturned decision and a question whose answer is in its owner. Never delete
+a task or plan because it is finished or cancelled. Only a finished compact
+correction's note goes, the next time its plan is edited after a commit holds
+it. The commit message carries the starting state, check and investigation
+results and handoff notes; until that commit they stay at the resumption
+position.
 
 - A task whose changes are made is IMPLEMENTED while a completion check has
   not run, and DONE once all pass, committed or not. A failed check comes
@@ -239,30 +252,35 @@ history carries the past; link a commit where current work depends on it.
 
 These stop affected work and its dependents: missing authority, unsafe actions,
 unresolved required inputs, unreliable decision provenance, contradictory
-current evidence and ownership conflicts. Stop globally only for a global
-condition; unrelated drafts or stale records do not stop valid work. Keep
-failures visible, and never hide a newer failure behind an older success.
+current evidence and unresolved conflicts with another writer's changes. Stop
+globally only for a global condition; unrelated drafts or stale records do not
+stop valid work. Keep failures visible, and never hide a newer failure behind an
+older success.
 
 When documented work stops on a blocker, record it before reporting, even if
 nothing else changed. Put it
-[where the work's position is kept](docs/DATA_MODEL.md#resumption-state): the
-plan or task document that owns the work, or the current stage document before
-a plan exists. Name what would let the work continue. This record is not
-implementation and needs no plan approval.
+[where the work's position is kept](docs/DATA_MODEL.md#resumption-state): its
+plan or task, or the current stage document before a plan exists. Name what
+would let the work continue. This record needs no plan approval.
 
 Track unresolved questions and findings through the
 [open-item lifecycle](docs/WORKFLOW.md#open-item-lifecycle); a label cannot
 remove a blocker. Trace material changes under the
 [change cycle](docs/DEVELOPMENT_METHOD.md#change-cycle-and-propagation). Move
 decisions made in conversation into the owning instructions before dependent
-work relies on them.
+work relies on them. When a decision changes,
+[search all project documents](docs/DEVELOPMENT_METHOD.md#conversation-decisions-and-current-instructions)
+for the same name, amount, date or state, and read each match to the end of its
+sentence. Correct what the decision overturns in the area and report the rest.
 
 ## Collaboration and Git
 
-A single writer needs no claim system. Before concurrent editing, establish the
-[collaboration basis](docs/COLLABORATION.md#collaboration-basis). In one working
-tree, keep one writing participant active; read-only work may run alongside.
-Never take over another writer's active scope or unknown dirty work silently.
+Several people and agents may work at once without assignments or claims. Give
+each writer a separate worktree or clone. In one working tree, keep one writing
+participant active; read-only work may run alongside. Never take over someone's
+unfinished task or unknown dirty work silently. When changes meet, keep both
+sides and ask the user where two decisions disagree, under
+[concurrent writers](docs/COLLABORATION.md#concurrent-writers).
 
 Commit or push only under a matching request. Stage by explicit path so a
 commit carries only the item's changes. Fetch before a normal push and preserve
@@ -299,16 +317,17 @@ edits grant none.
 
 ## Verification and exceptional paths
 
-Before completion, release, handover or push, review the actual diff, evidence
-coverage and limits. Check changed deliverables and affected dependencies,
-reusing applicable evidence under
-[verification reuse](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification).
-Product checks name the actual command and environment and state the subject
-version, expected and observed result and limits under
+Before completion, release, handover or push, review the requested items, the
+actual diff, evidence coverage and limits. Check changed deliverables and
+affected dependencies, reusing applicable evidence under
+[verification reuse](docs/CONTEXT_EFFICIENCY.md#reuse-and-verification). Product
+checks name the actual command and environment and state the subject version,
+expected and observed result and limits under
 [verification](docs/WORKFLOW.md#verification-and-completion). Documentation
-needs content, format and [link/trace checks](docs/DATA_MODEL.md#document-validation).
-Never weaken mandatory project or CI checks or approvals.
+needs content, format and
+[link/trace checks](docs/DATA_MODEL.md#document-validation). Never weaken
+mandatory project or CI checks or approvals.
 
-Hotfixes keep scope, authority, ownership and verification rules. Only an
-explicit current reset request authorizes preparing a record reset; never
-reset to silence diagnostics.
+Hotfixes keep scope, authority and verification rules. Only an explicit current
+reset request authorizes preparing a record reset; never reset to silence
+diagnostics.

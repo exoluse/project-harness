@@ -11,9 +11,9 @@ point and intended recipient. Keep a readiness review read-only.
 Read the applicable sections named below before assessing or updating records.
 
 1. Apply **Transfer and integration** in `docs/COLLABORATION.md`. Reconcile
-   ownership, revision, dirty work, decisions and remaining obligations
-   with the checkout. Distinguish checks that passed from failures and
-   checks still to run. Mark ownership unknown when it cannot be verified.
+   the requested items, revision, dirty work, decisions and remaining
+   obligations with the checkout. Distinguish checks that passed from
+   failures and checks still to run.
 2. For an authorized update, follow **Updating current work state** in
    `docs/WORKFLOW.md` and **Resumption state** in `docs/DATA_MODEL.md`.
    Update the existing owners and entry pointers. Preserve the scope of
