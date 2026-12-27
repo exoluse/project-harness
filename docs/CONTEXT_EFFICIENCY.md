@@ -141,8 +141,10 @@ The [Codex](../CODEX_START_PROMPT.md#in-an-adopting-project) and
 
 ### Document checker
 
-`node tools/check-docs.mjs [path ...]` checks that relative link targets exist,
-that heading and HTML anchors resolve and that `Last checked:` dates are recent.
+`node tools/check-docs.mjs [path ...]` checks that the files, folders and images
+that links name exist, in Markdown and in HTML `href`, `src` and `srcset` values.
+It also checks that heading and HTML anchors resolve and that `Last checked:`
+dates are recent.
 It needs Node and no packages, reads Markdown and writes nothing; a governed
 project can point it at its own document root. In an adopting project, run it
 from the [harness copy](DATA_MODEL.md#harness-copy). For example, run
@@ -175,13 +177,33 @@ Scope scans where earlier records retain copies with the same legacy ID.
 
 The checker reports link paths whose letter case differs from disk names.
 GitHub matches paths case-sensitively even when a local filesystem does not.
+These are errors too:
+
+- a backslash in a link path, which only Windows resolves;
+- a path on one machine, such as `C:/work/a.md` or a `file:` address;
+- an empty target, an image target that is a folder and a slash after a file name.
+
+A path that starts with `/` is found from the repository root, as on GitHub.
+A `[text][name]` link without a definition gives a warning, because it can also
+be plain text. So does a code fence or an HTML comment that never closes, since
+nothing after it is checked, and a `Last checked:` date that is no past date.
+
 Compare new link targets with tracked names, such as `git ls-files`.
 A fragment matches an anchor as written or lowercased.
 Hosts differ on HTML anchor case; lowercase anchors and links avoid that difference.
 
+Links in code and in HTML comments are skipped, and external addresses are not
+opened. The checker reads only part of Markdown and HTML. A stray backtick or
+fence mark inside an HTML block can hide a link after it. It can also report text
+that GitHub shows literally, such as a Markdown link inside an HTML block or a
+link definition right below a line of text.
+
 After changing the checker, run its regression tests in the source repository with
 `node --test tools/check-docs.test.mjs`. They write their fixtures to a
-temporary directory, not to the repository.
+temporary directory, not to the repository. The source repository's `Check`
+workflow runs them on Ubuntu and Windows for pushes to `main` and pull requests.
+It also checks the repository and an isolated [harness copy](DATA_MODEL.md#harness-copy),
+which `node --test tools/harness-copy.test.mjs` does locally.
 
 A pass covers only the checks described above. Content, path conventions,
 logical ownership, trace coverage and meaning still need their own review.

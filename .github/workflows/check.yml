@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Windows is included because letter case and path rules differ there.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the document checker
+        run: node --test tools/check-docs.test.mjs
+      - name: Check links, images, anchors and dated facts
+        if: ${{ !cancelled() }}
+        run: node tools/check-docs.mjs
+      - name: Check the copy that other projects receive
+        if: ${{ !cancelled() }}
+        run: node --test tools/harness-copy.test.mjs
