@@ -115,10 +115,10 @@ Stage by explicit path. A whole-tree or whole-directory stage takes whatever
 else the checkout holds. That includes work that was already there and files
 outside the item's declared scope. The resulting commit no longer shows who
 changed what. Stage the paths the work actually changed, and confirm the staged
-set before committing. Leave another writer's uncommitted files unstaged,
-uncommitted and unreverted, and hand them back to that writer. Where a tool
-stages automatically, inspect the staged set and unstage what the item did not
-change.
+set before committing. Leave [existing changes](DATA_MODEL.md#existing-changes)
+that are not part of the item unstaged, uncommitted and unreverted, also inside
+a file the item changed. Where a tool stages automatically, inspect the staged
+set and unstage what the item did not change.
 
 ## Subagent delegation
 

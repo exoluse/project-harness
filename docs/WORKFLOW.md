@@ -530,7 +530,8 @@ progress from titles, labels or file counts alone.
    requirement. Default to the whole project as indexed by the root overview,
    and start it from the [goal items](DATA_MODEL.md#goal-items).
 2. Inspect Git status and record the baseline commit/snapshot, dirty work and
-   the date. Treat unknown dirty files as someone else's work.
+   the date. Do not state who made uncommitted changes without evidence. A
+   match with the plan is none.
 3. Start from the [project overview](DATA_MODEL.md#document-organization) and
    applicable [area overviews](DATA_MODEL.md#area-overviews), then read the
    owning requirement, design, plan, task, verification and open-item records

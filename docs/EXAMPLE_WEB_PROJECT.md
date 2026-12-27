@@ -49,9 +49,13 @@ marked IN_PROGRESS, with the markup step done. Its next
 action is to create `search.js`, then wire it into the page and run the
 linked browser check. The handoff notes identify the starting revision and
 the uncommitted edit to `index.html`. A new agent asked to continue
-checks the approval and actual files. The plan explains that edit, so the agent
-goes on from it. If a script it does not explain already exists, the agent
-shows it to the user before writing.
+checks the approval and actual files. It judges uncommitted work as
+[existing changes](DATA_MODEL.md#existing-changes). The markup meets the
+requirements and the next step builds on it, so the agent goes on without asking
+who wrote it. An uncommitted `search.js` that nothing mentions is treated the
+same way. If its matching follows the requirement, the agent completes it. If it
+shows zero for an empty query, the requirement says otherwise. The agent leaves
+it as it is and asks what was intended.
 
 ## 1. Recover the current specification
 

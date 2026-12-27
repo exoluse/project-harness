@@ -76,7 +76,8 @@ its documents:
    before modifying a file. Apply
    [starting in a checkout](docs/DATA_MODEL.md#starting-in-a-checkout)
    before a work item's first edit. Without Git, inspect targets and keep a
-   versioned copy before replacing them. Protect user and unknown work.
+   versioned copy before replacing them. Preserve
+   [existing changes](docs/DATA_MODEL.md#existing-changes), whoever made them.
 4. Before the affected action or completion claim, read the relevant project
    overview, owning items and the detailed rules routed below. Follow the
    linked definitions the work needs. Enter documented work from its
@@ -268,10 +269,10 @@ position.
 
 These stop affected work and its dependents: missing authority, unsafe actions,
 unresolved required inputs, unreliable decision provenance, contradictory
-current evidence and unresolved conflicts with another writer's changes. Stop
-globally only for a global condition; unrelated drafts or stale records do not
-stop valid work. Keep failures visible, and never hide a newer failure behind an
-older success.
+current evidence and unresolved conflicts with existing or concurrent changes.
+Stop globally only for a global condition; unrelated drafts or stale records do
+not stop valid work. Keep failures visible, and never hide a newer failure behind
+an older success.
 
 When documented work stops on a blocker, record it at the work's
 [position](docs/DATA_MODEL.md#resumption-state) before reporting, even if
@@ -292,8 +293,10 @@ leave it as requests in the areas that state it.
 
 Give each writer a separate worktree or clone. In one working tree, keep one
 writing participant active; read-only work may run alongside. Never take over
-someone's unfinished task or unknown dirty work silently. When changes meet,
-keep both sides and ask the user where two decisions disagree, under
+someone's unfinished task silently. Judge uncommitted changes already in the
+checkout by [their effect on the work](docs/DATA_MODEL.md#existing-changes), not
+by who made them. When changes meet, keep both sides and ask the user where two
+decisions disagree, under
 [concurrent writers](docs/COLLABORATION.md#concurrent-writers).
 
 Commit or push only under a matching request. Stage by explicit path so a

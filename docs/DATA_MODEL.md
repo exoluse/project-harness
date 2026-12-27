@@ -378,13 +378,9 @@ actual state of the checkout you are about to write in.
    for it. Otherwise update the checkout or state the gap before editing.
 2. Inspect uncommitted and staged changes.
 3. Compare them with the item's declared
-   [write scope](DEVELOPMENT_METHOD.md#what-each-task-declares).
-   - If the request covers the plan's current step and that step explains every
-     overlapping change, they are its interrupted work. Check how far it got
-     and continue.
-   - Otherwise do not edit the overlapping paths. Show the user the overlap and
-     ask.
-   - Existing changes outside the write scope do not block the item.
+   [write scope](DEVELOPMENT_METHOD.md#what-each-task-declares). Judge those the
+   work touches or relies on under [existing changes](#existing-changes). The
+   others do not block the item.
 4. Record the revision the work starts from, the uncommitted paths that were
    already there and the outcome for any overlap. A later session needs them to
    separate this item's diff from work it inherited.
@@ -402,14 +398,39 @@ This establishes the starting state and its limits. It grants no authority,
 covers no edit outside the scope and does not replace
 [readiness](APPROVALS.md#coverage-and-currentness).
 
+### Existing changes
+
+Judge uncommitted changes already in the checkout by their effect on the work,
+not by who made them. Check what they do, then ask:
+
+- Can the work go on without damaging them?
+- Do they agree with the requirements the user decided?
+- Are they free of conflict with the work still to be done?
+
+Continue without asking when the work can preserve them, in the same file too.
+Completing or extending a change preserves it when what it does stays.
+
+Ask the user what a change is meant to do in these cases:
+
+- it conflicts with the requirements;
+- the work must alter it and its intent is unclear;
+- the work cannot go on without undoing it.
+
+Leave that change as it is until the answer. Continue the work it does not
+affect.
+
+A change that matches the plan is not thereby your own earlier work. Do not
+assume so or report it as such.
+
 ### Taking over
 
 Enter from the position and read the records it links, in order. Tell the user
 about any requests from other areas. Then, before the next step:
 
 1. Compare the position with the owning records and the actual checkout,
-   including uncommitted changes and any effects an interrupted step may have
-   had. Correct a position that has fallen behind.
+   including any effects an interrupted step may have had. Judge uncommitted
+   changes there under [existing changes](#existing-changes). Correct a position
+   that has fallen behind.
 2. Apply the [conditions for comparing documents and code](DEVELOPMENT_METHOD.md#comparing-project-documents-and-code)
    to the next step.
 3. Resolve conflicting inputs under the
