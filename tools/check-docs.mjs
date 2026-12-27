@@ -650,12 +650,13 @@ function main() {
   console.log(
     `checked ${files.size} Markdown files: ${report.errors.length} errors, ${report.warnings.length} warnings`,
   );
-  process.exit(report.errors.length > 0 ? 1 : 0);
+  // Not process.exit(), which can cut off a long report that is still being written.
+  process.exitCode = report.errors.length > 0 ? 1 : 0;
 }
 
 try {
   main();
 } catch (error) {
   console.error(`check-docs: ${error.message}`);
-  process.exit(2);
+  process.exitCode = 2;
 }
