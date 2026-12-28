@@ -258,9 +258,15 @@ If your request also needs a change in another area, the agent tells you before 
 > This project has 〈3〉 people, each using a separate worktree on their own branch and merging through pull requests.
 > It is finished when 〈members can sign in and order products〉 and 〈operators can search users and export them as CSV〉.
 > The deliverables are 〈the mobile app (mobile/), the PC website (web/), the API server (api/)〉. The business functions are 〈authentication, user management, orders〉.
+> People are divided by deliverable: 〈the mobile app, the PC website, the API server〉. Each edits only the code and documents of their own deliverable.
+> Record a change needed in someone else's deliverable in your own plan, and wait until that person has made and merged it.
+> For each business function, finish 〈the API〉 before connecting 〈the screens〉.
+> The person working on 〈the API server〉 edits the overview and `shared/`.
 > Record the goal items, the areas, where their code lives, document path conventions and how changes land in the overview.
 
 Areas follow from the deliverables and the business functions. Orders in the mobile app and orders on the PC website are different areas, so each has its own documents. A rule both must follow, such as the cancellation period, goes in `shared/` and changes only if the user agrees.
+
+Keep the four lines about who edits what if a different person works on each deliverable. A mobile app session then records the API change it needs in its own plan and waits, instead of editing the API. You pass the need on to the person working on the API. If the app and the website need different APIs, both still belong to the API server's areas. Delete the four lines if one person builds both the screens and the API.
 
 The agent records these in the overview. Share it before the others start. Everyone uses the overview, so work inside one area does not edit it. The agent edits it only to change the goal, the list of areas or a shared convention, and asks you first. Everyone names their area when they start a session, so no assignment or owner table is needed. To keep task status in a tool such as GitHub Issues, say so; documents then link its keys as issued.
 
