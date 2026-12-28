@@ -81,10 +81,18 @@ Other records take their content from the rules that own them:
 Use a project overview for shared context and navigation, with independently
 scoped documents grouped by [area and purpose](#folders-by-area-and-purpose).
 The agent records the document root and folder mapping, reusing established
-project conventions. Business areas are the units the overview lists. A
-project with several areas must not keep one accumulating file per document
+project conventions.
+
+Areas are the units the overview lists. An area is one deliverable and one
+business function. Orders in the mobile app are one area, and orders on the PC
+website are another. A deliverable is built and delivered on its own, such as a
+mobile app, a PC website, an admin site, an API server or a batch job. A
+technical layer inside one deliverable, a feature or a screen is not an area.
+In a project with one deliverable, the areas are its business functions.
+
+A project with several areas must not keep one accumulating file per document
 type for the whole project; each area has its own.
-Each business area has one requirements document, one design document, one
+Each area has one requirements document, one design document, one
 plan and one verification document. Create each when the area's work reaches
 that stage, not as a placeholder for a later stage; the verification document
 starts when its checks are first planned. Features of the area are sections of
@@ -94,13 +102,14 @@ contract or check its own file only when it is planned, assigned or delivered
 separately, under [related work](#related-work-and-supporting-detail). For
 example, an area whose frontend and backend are planned separately has one
 plan file for each. Shared definitions or work keep one owning file linked by
-all covered areas.
+all covered areas. A cancellation period that both the mobile app and the PC
+website follow is one example.
 Only one bounded correction of established behavior follows the
 [compact documentation](#minimum-documentation-for-a-small-change) exception.
 
 The overview holds the objective with its [goal items](#goal-items), shared
 project context, links to shared requirements and architecture, the baseline
-and an index of business areas. It also records document paths, folder
+and an index of areas. It also records document paths, folder
 conventions and shared ownership boundaries. It records the
 [project conventions](#suggested-information) once they are decided or observed,
 and states an undecided convention as such. It links the project entry for the
@@ -561,10 +570,10 @@ Apply [item boundaries](#independent-items-and-supporting-detail), including
 
 ### Folders by area and purpose
 
-Group new documents by business area when no established layout exists.
-Record the document root, folder conventions and area folders in the project
-overview. Existing kind-based folders remain valid; do not migrate them
-automatically.
+Group new documents by [area](#document-organization) when no established
+layout exists. Record the document root, folder conventions and area folders in
+the project overview. Existing kind-based folders remain valid; do not migrate
+them automatically.
 
 | Purpose | Illustrative path beneath `project-docs/` |
 |---|---|
@@ -573,6 +582,7 @@ automatically.
 | Area requirements | `user/user-requirement.md` |
 | Area design | `user/user-design.md` |
 | Area plan | `user/user-plan.md` |
+| Area plans where the project has several deliverables | `mobile/order/order-plan.md`, `web/order/order-plan.md` |
 | Separately planned parts of an area | `user/user-frontend-plan.md`, `user/user-backend-plan.md` |
 | Area verification | `user/user-verification.md` |
 | API contract | `user/user-search-api.md` |
@@ -580,6 +590,7 @@ automatically.
 | Separately assigned tasks | `user/user-search-api-task.md`, `user/user-search-ui-task.md` |
 | Open question | `user/search-permission-question.md` |
 | Shared architecture | `shared/access-control-design.md` |
+| Rules that several deliverables follow | `shared/order-policy.md` |
 | Research, guides, reviews and reports | An enduring subject name in its owning area or a recorded purpose folder |
 
 The rows beyond the four [area documents](#document-organization) illustrate
@@ -589,18 +600,21 @@ needed. Name each by its own subject or output, not by an incremented suffix.
 Choose and record a new area or purpose folder within authorized work when needed.
 The agent makes routine placement choices without asking the user to classify each document.
 
-Make subfolders for the business areas the product serves, such as orders,
-payments or membership. Features within the same area share its folder.
+Make subfolders for the business functions the product serves, such as orders,
+payments or membership. Where the project has several deliverables, give each
+deliverable a folder and put its business functions below it, such as
+`mobile/order/` and `web/order/`. Features within the same area share its folder.
 Do not create separate folders for document kinds or stages, technical layers
-such as backend and frontend, or individual features and screens.
+inside one deliverable, such as its backend and frontend, or individual features
+and screens.
 
-When a module or product covers several business areas, give each its own folder.
-Documents shared by those areas stay at the module folder's top. For
-example, a shop module uses `shop/order/` and `shop/payment/`, with their
-shared design in `shop/`.
+When a module or deliverable covers several business functions, give each its own
+folder. Documents shared by those areas stay at the top of the module's or
+deliverable's folder. For example, a shop module uses `shop/order/` and
+`shop/payment/`, with their shared design in `shop/`.
 
 Create these folders when the overview first records folder conventions, from
-the business areas the scope already names. Moving documents later is a
+the areas the scope already names. Moving documents later is a
 reorganization that needs a matching request and link repair, so a flat start
 tends to stay flat.
 Do not create empty folders, placeholders or duplicate feature indexes.
@@ -648,7 +662,7 @@ Undecided content or ambiguous required references block affected integration.
 
 Requirements are the primary basis for separating product scope. Establish
 what must be satisfied, then organize the design, work and verification needed
-to satisfy it. Each requirement is a section of its business area's
+to satisfy it. Each requirement is a section of its area's
 requirements document, with its own anchor. A requirement owns a canonical
 file of its own only when it is assigned or delivered separately; other
 independently managed items retain their appropriate types and owning
@@ -724,7 +738,7 @@ separately managed items inside a single growing document.
 ### Minimum documentation for a small change
 
 Record a [compact](DEVELOPMENT_METHOD.md#choosing-planning-depth) correction
-as a section of the plan of the business area whose behavior it restores, and
+as a section of the plan of the area whose behavior it restores, and
 link the applicable requirements and contracts. That section is the
 correction's work note. Where the area has no plan yet, create the area's plan
 to hold it, in the area's folder. Do not create a folder or a file named after

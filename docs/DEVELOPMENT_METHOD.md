@@ -68,7 +68,7 @@ and tasks. Before starting, also confirm
 
 Use the detailed procedure by default. Work that adds or changes a
 requirement, such as a new feature or a changed behavior, always uses it. Each
-stage the work reaches then writes that stage's document for its business
+stage the work reaches then writes that stage's document for its
 area: requirements, design, plan and verification, under
 [document organization](DATA_MODEL.md#document-organization). The detailed
 procedure also applies to the affected scope when it introduces:

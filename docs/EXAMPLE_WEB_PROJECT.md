@@ -73,11 +73,12 @@ and product documents, then writes:
 | Remaining-work plan | Actual gaps, tasks, dependencies, alternatives, risks and links to planned checks. |
 | Verification | Scenarios, inputs, expected results, methods, environments and responsible work. |
 
-Each business area has its own requirements, design, plan and verification
-documents. The overview lists the areas and links those documents.
+Each area has its own requirements, design, plan and verification documents.
+The overview lists the areas and links those documents.
 When the project has no established layout, organize files under `project-docs/`
-by business area. In this example, sign-in belongs to account access (`auth/`)
-and user search belongs to user management (`user/`). See the
+by area. The web app is the only deliverable here, so its areas are its business
+functions: sign-in belongs to account access (`auth/`) and user search belongs
+to user management (`user/`). See the
 [path examples](DATA_MODEL.md#folders-by-area-and-purpose).
 
 An illustrative sign-in trace starts at the sign-in section of

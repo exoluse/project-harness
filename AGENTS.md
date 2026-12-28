@@ -141,10 +141,11 @@ current sources before relying on them.
 
 - Keep one project overview linking the independently managed items. It states
   the goal as [items](docs/DATA_MODEL.md#goal-items) the user sets.
-- Give each business area its own requirements, design, plan and verification
-  document, each written when the area's work reaches that stage. Features
-  are sections of them; split out only what is planned, assigned or
-  delivered separately.
+- Give each [area](docs/DATA_MODEL.md#document-organization) its own
+  requirements, design, plan and verification document, each written when the
+  area's work reaches that stage. An area is one deliverable and one business
+  function, such as orders in the mobile app. Features are sections of its
+  documents; split out only what is planned, assigned or delivered separately.
 - Identify new documents by their canonical paths, without sequential IDs.
   Keep those paths and the anchors other documents link to, or repair the links
   in the same authorized change.
@@ -162,7 +163,7 @@ product files, original evidence and tool-internal files keep their formats.
 Work moves through waterfall stages, revised as needed, under the
 [stage contract](docs/DEVELOPMENT_METHOD.md#stage-contract). Plan in detail
 by default, so each stage the work reaches produces its documents for that
-business area. Use compact planning only for one bounded correction of behavior
+area. Use compact planning only for one bounded correction of behavior
 that is already established, under
 [planning depth](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth).
 Never implement first and fill the documents in later. Check the written plan

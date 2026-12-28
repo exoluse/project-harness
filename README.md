@@ -19,7 +19,7 @@ This repository provides policies and guidance for agents. There is no separate 
 
 - **For a new project**, identify who will use it and what problem it should solve. Document the requirements, design, implementation sequence and verification criteria so another developer or agent can [build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch).
 - **For an existing project**, compare the documents with the code to see what is complete and what remains. Record current decisions and verification status so the next contributor can [pick up where work stopped](docs/DATA_MODEL.md#resumption-state) without the previous conversation.
-- **For a project with several people**, divide the business areas among yourselves and work on each with your own agent. Nobody sees another person's conversation, so [share the goal, decisions and progress](docs/COLLABORATION.md#between-areas) through the project documents.
+- **For a project with several people**, divide the areas among yourselves and work on each with your own agent. An area is a deliverable and a business function, such as orders in the mobile app. Nobody sees another person's conversation, so [share the goal, decisions and progress](docs/COLLABORATION.md#between-areas) through the project documents.
 
 | Principle | How it works in practice |
 |---|---|
@@ -61,7 +61,7 @@ You can start with either request below without choosing document names or paths
 
 If the goal is still unclear, start with discovery and requirements. The agent prepares evidence and options for decisions that need your input.
 
-**Starting with several people.** One person first has the agent write the overview with the goal items and the business areas, and shares it. The people then divide the areas among themselves, and each names their own when starting a session. See [Set up team work](#planning-stage-name-the-area).
+**Starting with several people.** One person first has the agent write the overview with the goal items and the areas, and shares it. The people then divide the areas among themselves, and each names their own when starting a session. See [Set up team work](#planning-stage-name-the-area).
 
 ### Applying it to another project
 
@@ -72,7 +72,7 @@ The [file list and ZIP command](docs/DATA_MODEL.md#files-in-the-copy) in the cho
    The project owns its root entry files. Use only those for the tools you run. A root `CLAUDE.md` imports the adapter with `@harness/CLAUDE.md`. A root `AGENTS.md` directs Codex to the policy and [Codex adapter](CODEX_START_PROMPT.md) in the copy. If both tools use the entry in `AGENTS.md`, import `@AGENTS.md` in the root `CLAUDE.md` too.
 
    Keep the stack, actual build and test commands, top-level code layout and otherwise unrecorded writer rules in one [project entry](docs/DATA_MODEL.md#project-instruction-files). Record the copy's folder and source commit there and link the overview. Route other entry files to it. Reconcile existing instructions and keep project rules in project files. [Path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files) can add detail for subtrees. Preserve project contracts and CI requirements.
-2. **Choose a document root and path conventions.** Organize folders beneath `project-docs/` by business area, such as user management (`user/`) and orders (`order/`). Put definitions shared across areas in `shared/`. Name each file for its subject and role. Do not split folders by document kind, backend and frontend, or individual feature. When a module covers several areas, give each its own folder from the start, because moving documents later needs a separate reorganization. Preserve established layouts and record the chosen conventions in the overview. See the [path examples](docs/DATA_MODEL.md#folders-by-area-and-purpose).
+2. **Choose a document root and path conventions.** Organize folders beneath `project-docs/` by area. An area is one deliverable and one business function. A deliverable is built and delivered on its own, such as a mobile app, a PC website, an API server or a batch job. Orders in the mobile app go in `mobile/order/` and orders on the PC website in `web/order/`. With only one deliverable, divide by business function alone, such as user management (`user/`) and orders (`order/`). Put definitions shared across areas in `shared/`. Name each file for its subject and role. Do not split folders by document kind, backend and frontend inside one deliverable, or individual feature. When a module covers several areas, give each its own folder from the start, because moving documents later needs a separate reorganization. Preserve established layouts and record the chosen conventions in the overview. See the [path examples](docs/DATA_MODEL.md#folders-by-area-and-purpose).
 3. **Establish the overview when document work starts.** Reuse an existing overview; otherwise follow [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change), which allows an eligible work document to also serve as the overview. A report-only request creates no files. Record the goal as [items](docs/DATA_MODEL.md#goal-items), the scope, the document root and path conventions, shared-document ownership boundaries, and the integration and quality conventions already decided. Build, test and check commands go in the root entry file from step 1. An undecided convention is recorded as undecided and settled during design and planning. Material that is not a development basis — customer communication documents, a superseded source, a legacy implementation being replaced — is designated in the overview as a [non-authoritative input](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs): it is not used as requirement, scope or evidence, and its divergence from the product is not raised as a defect or blocker.
 4. **An existing project starts from its actual state.** Record the intake commit, analysis scope, what is already implemented and the known verification and deployment status in the overview. Requirements recovered from code are marked as observed or inferred; only an actual decision or an authoritative source makes a requirement confirmed. Existing documents and IDs stay as they are and are referenced.
 5. **Add tool settings when the project has secrets, deployments or shared branches.** Policy text changes what the agent attempts; it does not stop execution. Configure blocked secret-file reads and prompts for risky commands from the [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls), and keep the actual boundary, such as refusing force pushes, in controls the agent cannot change, like branch protection.
@@ -81,7 +81,7 @@ The [file list and ZIP command](docs/DATA_MODEL.md#files-in-the-copy) in the cho
 
 Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview. The overview must reach each area's plan, which opens with the current position. Keep the project's own README. It introduces the product and links to its overview and to the usage guide in the harness source repository at the recorded revision. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files). To check actual behavior, try [discovery and resumption](docs/CONTEXT_EFFICIENCY.md#testing-discovery-and-resumption) in a fresh session without naming the files to read.
 
-In the example below, user search and CSV export both belong to user management, so they are sections of that area's four documents. Each of the four is written when the area's work reaches that stage. The files below them exist only when something is managed or assigned separately. Do not automatically change existing projects' folders, filenames or IDs.
+The example below is a project with one deliverable. User search and CSV export both belong to user management, so they are sections of that area's four documents. Each of the four is written when the area's work reaches that stage. The files below them exist only when something is managed or assigned separately. Do not automatically change existing projects' folders, filenames or IDs.
 
 ```text
 project-docs/
@@ -97,6 +97,18 @@ project-docs/
     csv-encoding-decision.md        # decision
   shared/
     search-storage-design.md        # shared architecture
+```
+
+With several deliverables, give each its own folder and divide it by business function. Each area has its own four documents. Write a rule they all follow once in `shared/` and link it from each area.
+
+```text
+project-docs/
+  overview.md
+  mobile/order/                     # orders in the mobile app
+  web/order/                        # orders on the PC website
+  api/order/                        # orders in the API server
+  shared/
+    order-policy.md                 # rules they all follow, such as the cancellation period
 ```
 
 Do not number new documents or items. Identify documents by their full project-root-relative paths, and referenced sections by paths with stable fragments. New ordinary filenames use lowercase English subject words joined by hyphens, with no fixed word count. Leave mutable versions, states and dates out of names, and put the full title in the body. Research, guides, reviews and reports follow the same [path rules](docs/DATA_MODEL.md#document-paths). Resolve name conflicts by making the subject or role more specific. Connect features through document links.
@@ -159,7 +171,7 @@ The agent handles routine choices as it goes. You decide which work to authorize
 
 **Before implementation.** A request to build a product lets the agent investigate, establish the project overview and write the stage documents. The agent checks for gaps, contradictions, dependencies, feasibility and test coverage. It presents the result with three lists: what you asked for, its proposal for each rule you have not decided, and each change needed in another area. A proposal missing from the list is not approved. A planning-only request ends there, with the plan and findings. For implementation, the agent then waits for [your explicit approval](docs/APPROVALS.md#implementation-plan-approval) unless you have already approved that scope.
 
-Detailed planning is the default for each business area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks as a section of that area's plan before the first product edit, even when one session finishes it. A [requested fix](docs/APPROVALS.md#requested-fixes) that only restores documented behavior needs no separate approval. Any other use of the [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still waits for it.
+Detailed planning is the default for each area. New features, new or changed requirements, public contracts, data lifecycle or access-policy changes, coordinated independent outputs and high-risk external effects require it. Only one bounded correction of established behavior qualifies for a compact plan. Write its expected result, paths, steps and checks as a section of that area's plan before the first product edit, even when one session finishes it. A [requested fix](docs/APPROVALS.md#requested-fixes) that only restores documented behavior needs no separate approval. Any other use of the [shorter procedure](docs/DEVELOPMENT_METHOD.md#choosing-planning-depth) still waits for it.
 
 **Could another agent build it?** Before calling a plan complete, the agent [walks through the build](docs/DEVELOPMENT_METHOD.md#building-from-scratch) using only the linked documents. A new project starts from an empty folder. Work on an existing product starts from its documented baseline. The agent documents how to rebuild an existing product from an empty folder only when you ask for that. The documents must explain how to set up the environment, create and connect the parts, run the product and check the results. If the only way to learn a required behavior is to read the old code, the plan is incomplete. See the [small web app example](docs/EXAMPLE_WEB_PROJECT.md#a-new-app-from-an-empty-folder).
 
@@ -204,7 +216,7 @@ Write documents around the decisions in force. State the decided outcome, scope 
 | Verification | What to check and how, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
-Each business area has its own requirements, design, plan and verification documents, and a feature is a section of them. A feature added later adds sections to the same documents. A separate file is made only for what is planned, assigned or delivered separately: for example, an area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. One bounded correction of established behavior is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change); no folder or file named after the correction is made. Its checks and any failure that still stands belong to the area's verification document, or stay in that section where the area has none. Once a commit holds the finished section, it is removed the next time the plan is edited, with no commit made only for that; Git keeps it. A check or expected behavior that only that section owns stays in the plan. Existing owners stay in place and are updated only when their facts change.
+Each area has its own requirements, design, plan and verification documents, and a feature is a section of them. A feature added later adds sections to the same documents. A separate file is made only for what is planned, assigned or delivered separately: for example, an area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. One bounded correction of established behavior is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change); no folder or file named after the correction is made. Its checks and any failure that still stands belong to the area's verification document, or stay in that section where the area has none. Once a commit holds the finished section, it is removed the next time the plan is edited, with no commit made only for that; Git keeps it. A check or expected behavior that only that section owns stays in the plan. Existing owners stay in place and are updated only when their facts change.
 
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
 
@@ -225,9 +237,9 @@ Use these optional details to refine the request.
 |---|---|---|
 | Stopping point | For product work, prepare and check the plan, then implement only approved, ready work | `plan only`, `define the task only` |
 | Exclusions | Production deployment, production data changes, destructive operations, protected credential access and final customer acceptance need separate approval even if unstated | `propose changes to the shared API contract, do not edit it` |
-| Area | The area you name is the edit scope for the whole session. If you name none, the agent finds it in the overview and tells you | `I am working in the authentication area` |
+| Area | The area you name is the edit scope for the whole session. If you name none, the agent finds it in the overview and tells you | `I am working on orders in the mobile app` |
 
-Divide the areas among yourselves first, then name yours when you start a session. For example: "I am working in the order area. Add a date filter to the order list. Plan only." You need not repeat it in later requests. Name it again in a new session or after clearing the conversation, and say so when you switch areas.
+Divide the areas among yourselves first, then name yours when you start a session. If the project has several deliverables, name the deliverable and the business function. For example: "I am working on orders in the mobile app. Add a date filter to the order list. Plan only." You need not repeat it in later requests. Name it again in a new session or after clearing the conversation, and say so when you switch areas.
 
 If your request also needs a change in another area, the agent tells you before making it. If you leave it to that area, the agent records [what waits for it](docs/COLLABORATION.md#while-work-waits) in your own area's plan, and you pass it on to the people there. One approval can cover the reviewed plans for several areas. The agent preserves uncommitted changes already there and keeps working where it can do so safely.
 
@@ -245,10 +257,10 @@ If your request also needs a change in another area, the agent tells you before 
 
 > This project has 〈3〉 people, each using a separate worktree on their own branch and merging through pull requests.
 > It is finished when 〈members can sign in and order products〉 and 〈operators can search users and export them as CSV〉.
-> The areas are 〈authentication (api/auth, web/auth), user management (api/user, web/user), orders (api/order, web/order)〉.
+> The deliverables are 〈the mobile app (mobile/), the PC website (web/), the API server (api/)〉. The business functions are 〈authentication, user management, orders〉.
 > Record the goal items, the areas, where their code lives, document path conventions and how changes land in the overview.
 
-Divide areas by business function, not by technical layer such as backend and screens. If an area's code lives in several folders, list them all.
+Areas follow from the deliverables and the business functions. Orders in the mobile app and orders on the PC website are different areas, so each has its own documents. A rule both must follow, such as the cancellation period, goes in `shared/` and changes only if the user agrees.
 
 The agent records these in the overview. Share it before the others start. Everyone names their area when they start a session, so no assignment or owner table is needed. To keep task status in a tool such as GitHub Issues, say so; documents then link its keys as issued.
 
@@ -256,7 +268,7 @@ Before integration, check for different items created at one path and duplicate 
 
 **Join and check the current state**
 
-> I am joining this project. The area I will work in is 〈authentication〉.
+> I am joining this project. The area I will work in is 〈orders in the mobile app〉.
 > Read the overview and my area's items, and tell me the current stage, tasks, open items and blockers.
 > Report only; do not edit documents.
 
