@@ -74,7 +74,7 @@ and product documents, then writes:
 | Verification | Scenarios, inputs, expected results, methods, environments and responsible work. |
 
 Each area has its own requirements, design, plan and verification documents.
-The overview lists the areas and links those documents.
+The overview lists the areas and their document folders.
 When the project has no established layout, organize files under `project-docs/`
 by area. The web app is the only deliverable here, so its areas are its business
 functions: sign-in belongs to account access (`auth/`) and user search belongs

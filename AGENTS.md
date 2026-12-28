@@ -24,11 +24,11 @@ Build everything the user asked for, the way they asked for it. Never leave a
 part out or change it silently. For each request that changes the product or
 its documents:
 
-1. **Stay in the area the user named.** Its documents, overview entry and code
-   are the edit scope. An area named once holds for the session until the user
-   changes it. Do not ask who owns it or wait for an assignment. If no area is
-   named, find it through the overview and say which one you will change. Start
-   at the top of its plan, which says where the work stands.
+1. **Stay in the area the user named.** Its documents and code are the edit
+   scope. An area named once holds for the session until the user changes it.
+   Do not ask who owns it or wait for an assignment. If no area is named, find
+   it through the overview and say which one you will change. Start at the top
+   of its plan, which says where the work stands.
 2. **Write down what was asked, and mark what you add.** Record each requested
    item in the area's requirements, or in its plan when no requirement changes,
    with only the conditions and exceptions the user gave. Later sessions know
@@ -139,8 +139,9 @@ separate. Never save project knowledge in an agent's persistent memory or
 private notes, even as a second copy. Verify recalled project claims against
 current sources before relying on them.
 
-- Keep one project overview linking the independently managed items. It states
-  the goal as [items](docs/DATA_MODEL.md#goal-items) the user sets.
+- Keep one project overview for what all areas share. It states the goal as
+  [items](docs/DATA_MODEL.md#goal-items) the user sets and lists the areas with
+  their document folders. Work inside one area does not edit it.
 - Give each [area](docs/DATA_MODEL.md#document-organization) its own
   requirements, design, plan and verification document, each written when the
   area's work reaches that stage. An area is one deliverable and one business

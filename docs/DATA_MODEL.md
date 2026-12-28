@@ -53,7 +53,7 @@ Examples in harness guidance illustrate paths; they do not create project items.
 
 | Information | Minimum useful content |
 |---|---|
-| Project overview | Objective with its [goal items](#goal-items), baseline, shared conventions and links to owning decisions and plans. |
+| Project overview | What all areas share: the objective with its [goal items](#goal-items), baseline, shared conventions, links to shared definitions and the list of areas. |
 | Project entry | Stack and runtime versions, build, test and static-check commands with where each runs (such as locally or in CI), the top-level code layout, writer rules no other record owns and any [model roster](CONTEXT_EFFICIENCY.md#project-model-roster). The project's [root instruction file](#project-instruction-files) owns these. |
 | Project conventions | Integration/branch model, quality criteria and shared verification environments, such as staging or a live-equivalent environment. The project overview owns these. |
 
@@ -107,15 +107,20 @@ website follow is one example.
 Only one bounded correction of established behavior follows the
 [compact documentation](#minimum-documentation-for-a-small-change) exception.
 
-The overview holds the objective with its [goal items](#goal-items), shared
-project context, links to shared requirements and architecture, the baseline
-and an index of areas. It also records document paths, folder
-conventions and shared ownership boundaries. It records the
-[project conventions](#suggested-information) once they are decided or observed,
-and states an undecided convention as such. It links the project entry for the
-stack and check commands. Each index entry states the area's scope, where its
-code lives and its material dependencies, and links its owning documents. Follow
-those links for current status under
+The overview holds what all areas share: the objective with its
+[goal items](#goal-items), shared project context, links to shared requirements
+and architecture, the baseline and an index of areas. It also records the
+document root, folder and file name conventions and shared ownership boundaries.
+It records the [project conventions](#suggested-information) once they are
+decided or observed, and states an undecided convention as such. It links the
+project entry for the stack and check commands.
+
+Write an area's index entry once, when the area is defined: its name, a one-line
+scope, the path of its document folder and where its code lives. Do not link the
+area's documents there or say which of them exist. The folder and the file name
+convention lead to them, such as `mobile/order/order-plan.md`. The area's plan
+links the files split out from the area and states what the area depends on in
+other areas. Follow the plan for current status under
 [summary ownership](#summary-ownership-and-updates).
 
 Use requirements as the primary basis for separating product scope under the
@@ -124,7 +129,7 @@ planned work and verification to the requirements they cover. Keep supporting
 detail within its owning document role and link the other roles' definitions.
 Length alone does not create a new item; use sections and navigation
 when accumulated supporting detail obscures scope, decisions or evidence.
-Record the chosen boundaries and rationale briefly in the overview or work note.
+Record the chosen boundaries and rationale briefly in the area's plan or work note.
 
 Write each document so its next reader can scan it:
 
@@ -141,23 +146,25 @@ work and planned checks. Use descriptive file or section links, optionally
 in a compact trace table.
 Links may be many-to-many: several plans can implement one requirement, and a
 shared design can support several features. State cross-area dependencies and
-the relevant input versions.
+the relevant input versions in the plan.
 
-When adding a new area, add its index entry and relevant dependency links.
-Otherwise update the overview only when something it owns changes:
+Edit the overview only when something all areas share changes:
 
 - a goal item;
-- an area's scope line;
-- a dependency between areas;
-- a shared contract or shared document;
-- document paths or navigation, including a separate plan added to an area;
+- the list of areas, or an area's scope line, folder or code location;
+- a shared contract or shared document that it links;
+- the document root or a folder or file name convention;
 - an ownership boundary between areas;
 - a project-wide decision or convention.
 
-A feature added to an area, a task state change or progress alone changes
-none of these.
-When scope changes, update the owning detail, affected links and overview
-summary, keeping the decisions and evidence that still apply. New work uses
+Such an edit changes a shared document and
+[needs the user's agreement](../AGENTS.md#carrying-out-a-request). None of
+these is a reason for it: an area's first document, a feature or a separate
+file added to an area, a dependency on another area, a task state change or
+progress. Where an existing overview links area documents, keep those links and
+add no new ones.
+When scope changes, update the owning detail and affected links, keeping the
+decisions and evidence that still apply. New work uses
 these boundaries even when earlier work lives in a large file; reference that
 baseline. Do not automatically split, move or rewrite existing records merely
 to adopt the layout. A requested stage still ends at its own outputs. Before
@@ -194,11 +201,12 @@ Keep each current fact in one owning location, within a file as well as across f
 [compact corrections](#minimum-documentation-for-a-small-change) state their own
 ownership.
 
-Use links for current navigation. Overviews and parent plans link the plans
-that hold each [position](#resumption-state); they do not repeat child statuses,
-execution modes, blocker explanations, next actions or pass counts. Update them
-when their own scope, dependency, navigation or decision changes, not for a
-child status change alone.
+The overview leads to each area's folder, and a parent plan links its child
+plans, which hold each [position](#resumption-state). Neither repeats child
+statuses, execution modes, blocker explanations, next actions or pass counts.
+Update a parent plan when its own scope, dependency, navigation or decision
+changes, not for a child status change alone. For the overview, apply
+[document organization](#document-organization).
 
 For a progress request, derive the answer from the owners at that time under
 [status reporting](WORKFLOW.md#status-and-trace-reporting). Refresh a required
@@ -227,8 +235,8 @@ path, links back to the root and follows the same organization rules for its are
 
 | Content | Owning overview |
 |---|---|
-| Objective and goal items, shared constraints and specifications (or links), document root and shared folder mapping, area index, cross-area dependencies | Project (root) overview |
-| Area unit index with links to its plans, area-specific folder conventions | Area overview |
+| Objective and goal items, shared constraints and specifications (or links), document root and shared folder mapping, area index | Project (root) overview |
+| Index of its units, with entries like those in the root overview, and area-specific folder conventions | Area overview |
 | Detailed definitions, decisions and evidence | Owning item documents, as without areas |
 
 Each area index entry links the area overview. Area folder extensions must not
@@ -239,8 +247,8 @@ lead downward to their owners; apply
 [summary ownership](#summary-ownership-and-updates). An area may nest further
 only when it meets the same split criterion.
 
-Work in an area may edit that area's own entry in the root overview. Any other
-root change is a change to a shared document, which
+Any change to the root overview, or to an area overview that covers several
+areas, is a change to a shared document, which
 [needs the user's agreement](../AGENTS.md#carrying-out-a-request). New areas can
 start with their own overview. Moving existing index entries out of an
 established overview is a reorganization. It needs a matching request and
@@ -309,13 +317,13 @@ Keep the position in one place, at the start of the plan that owns the work.
 - A standalone work item without a separate plan holds its own.
 - A parent plan holds the position of its own integration work and links its
   child plans for theirs.
-- Overviews and entry files link the plans and state no progress.
+- Overviews and entry files lead to the plans and state no progress.
 
 Say which existing item you take a request to mean. When the request names no
 item, read the start of the plan of the
-[area the user named](../AGENTS.md#carrying-out-a-request), or of each plan the
-overview links while none is named. Present the candidates before editing when
-several could match. Do not create a new item merely because no description
+[area the user named](../AGENTS.md#carrying-out-a-request), or of the plan in
+each area folder the overview lists while none is named. Present the candidates
+before editing when several could match. Do not create a new item merely because no description
 matched.
 
 ### What the position holds
@@ -597,7 +605,8 @@ The rows beyond the four [area documents](#document-organization) illustrate
 placement; create those files only when their independently managed outputs are
 needed. Name each by its own subject or output, not by an incremented suffix.
 
-Choose and record a new area or purpose folder within authorized work when needed.
+Choose a new purpose folder within authorized work when needed. A new area also
+changes the [overview](#document-organization).
 The agent makes routine placement choices without asking the user to classify each document.
 
 Make subfolders for the business functions the product serves, such as orders,
@@ -812,7 +821,8 @@ repository landing `README.md`. The actual path is the document's identity;
 no substitute ID or duplicate ordinary-name file is required.
 
 For a project deliverable outside ordinary naming or placement conventions,
-link its actual path and consumer/contract reason from the overview or index.
+link its actual path and consumer/contract reason from the area's plan, or from
+the overview where areas share it.
 Instruction files and harness guidance follow [identity scope](#identity-scope)
 and need no exception entry. Identity, trace, scope and verification still apply.
 
@@ -1029,7 +1039,7 @@ the affected scope and reusable evidence.
 
 | Check | Evidence to verify |
 |---|---|
-| Coverage and ownership | Each independently managed item has one owning document under the boundary rules. Supporting detail stays with its owner. Work links covered requirements or pre-requirement sources. Compact work keeps planned checks apart from standing failures. Overviews link owners. |
+| Coverage and ownership | Each independently managed item has one owning document under the boundary rules. Supporting detail stays with its owner. Work links covered requirements or pre-requirement sources. Compact work keeps planned checks apart from standing failures. The overview leads to each area's documents. |
 | Path identity | Canonical paths and referenced fragments resolve unambiguously. No case-only path collisions or duplicate owners exist. New paths do not repurpose unrelated retired items. Apply branch collision checks before integration. |
 | Project conventions | New ordinary names use semantic paths under the recorded root and area/purpose conventions. Check role distinctions, tracked case, stable anchors and repaired references after moves. New work has no sequential IDs, counters or reserved ranges. |
 | Existing and required-name files | Preserve established names, IDs and externally required identities. Index required-name deliverables by actual path and consumer constraint. Create no duplicate ordinary-name copies. |
@@ -1094,8 +1104,9 @@ states merely to fill fields.
 Once its answer is in the owning definitions, the item is closed and deleted
 under the [open-item lifecycle](WORKFLOW.md#open-item-lifecycle).
 These are content requirements, not a fixed schema or a separate registry.
-Compact sections/tables and links suffice. A project overview indexes shared
-or blocking items where needed for navigation; detailed tracking has one owner.
+Compact sections/tables and links suffice. A project overview indexes only items
+that areas share, where needed for navigation. An area's plan leads to its own.
+Detailed tracking has one owner.
 Do not create a parallel issue list, record for every checklist cell, or new
 file for each state transition. Follow the
 [open-item lifecycle](WORKFLOW.md#open-item-lifecycle) for handling and checks.
