@@ -10,7 +10,7 @@ Project Harness gives developers and AI agents a shared way to **start a new pro
 
 This repository provides policies and guidance for agents. There is no separate harness application to install; each product supplies its own build and test environment.
 
-[Getting started](#getting-started) · [Skills](#optional-skills) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Checking results](#verification-and-completion) · [Case study](#codex-and-claude-code-in-practice)
+[Getting started](#getting-started) · [Skills](#optional-skills) · [Development flow](#development-flow) · [Reading the documents](#what-documents-record) · [Example requests](#example-requests) · [Approvals and changes](#implementation-decisions-and-changes) · [Checking results](#verification-and-completion) · [Case study](#codex-and-claude-code-in-practice)
 
 <details>
 <summary><strong>Overview</strong> · Eight principles for faithful, continuous work</summary>
@@ -72,14 +72,32 @@ The [file list and ZIP command](docs/DATA_MODEL.md#files-in-the-copy) in the cho
    The project owns its root entry files. Use only those for the tools you run. A root `CLAUDE.md` imports the adapter with `@harness/CLAUDE.md`. A root `AGENTS.md` directs Codex to the policy and [Codex adapter](CODEX_START_PROMPT.md) in the copy. If both tools use the entry in `AGENTS.md`, import `@AGENTS.md` in the root `CLAUDE.md` too.
 
    Keep the stack, actual build and test commands, top-level code layout and otherwise unrecorded writer rules in one [project entry](docs/DATA_MODEL.md#project-instruction-files). Record the copy's folder and source commit there and link the overview. Route other entry files to it. Reconcile existing instructions and keep project rules in project files. [Path-scoped instructions](docs/DATA_MODEL.md#path-scoped-instruction-files) can add detail for subtrees. Preserve project contracts and CI requirements.
-2. **Choose a document root and path conventions.** Organize folders beneath `project-docs/` by area. An area is one deliverable and one business function. A deliverable is built and delivered on its own, such as a mobile app, a PC website, an API server or a batch job. Orders in the mobile app go in `mobile/order/` and orders on the PC website in `web/order/`. With only one deliverable, divide by business function alone, such as user management (`user/`) and orders (`order/`). Put definitions shared across areas in `shared/`. Name each file for its subject and role. Do not split folders by document kind, backend and frontend inside one deliverable, or individual feature. When a module covers several areas, give each its own folder from the start, because moving documents later needs a separate reorganization. Preserve established layouts and record the chosen conventions in the overview. See the [path examples](docs/DATA_MODEL.md#folders-by-area-and-purpose).
-3. **Establish the overview when document work starts.** Reuse an existing overview; otherwise follow [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change), which allows an eligible work document to also serve as the overview. A report-only request creates no files. Record the goal as [items](docs/DATA_MODEL.md#goal-items), the scope, the document root and path conventions, shared-document ownership boundaries, and the integration and quality conventions already decided. Write each area's name, one-line scope, document folder and code location once, without linking the area's documents. Build, test and check commands go in the root entry file from step 1. An undecided convention is recorded as undecided and settled during design and planning. Material that is not a development basis — customer communication documents, a superseded source, a legacy implementation being replaced — is designated in the overview as a [non-authoritative input](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs): it is not used as requirement, scope or evidence, and its divergence from the product is not raised as a defect or blocker.
-4. **An existing project starts from its actual state.** Record the intake commit, analysis scope, what is already implemented and the known verification and deployment status in the overview. Requirements recovered from code are marked as observed or inferred; only an actual decision or an authoritative source makes a requirement confirmed. Existing documents and IDs stay as they are and are referenced.
+2. **Choose a document root and path conventions.** Organize folders beneath `project-docs/` by area and record the chosen conventions in the overview. Preserve an established layout. See the [path examples](docs/DATA_MODEL.md#folders-by-area-and-purpose).
+   - An area is one deliverable and one business function. A deliverable is built and delivered on its own, such as a mobile app, a PC website, an API server or a batch job.
+   - Orders in the mobile app go in `mobile/order/` and orders on the PC website in `web/order/`. With only one deliverable, divide by business function alone, such as user management (`user/`) and orders (`order/`).
+   - Put definitions shared across areas in `shared/`.
+   - Do not split folders by document kind, backend and frontend inside one deliverable, or individual feature.
+   - When a module covers several areas, give each its own folder from the start. Moving documents later needs a separate reorganization.
+   - Name each file for its subject and role.
+3. **Establish the overview when document work starts.** Reuse an existing overview. Otherwise follow [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change), which allows an eligible work document to also serve as the overview. A report-only request creates no files. The overview records the following.
+   - **Goal and conventions:** the goal as [items](docs/DATA_MODEL.md#goal-items), the scope, the document root and path conventions, shared-document ownership boundaries, and the integration and quality conventions already decided. An undecided convention is recorded as undecided and settled during design and planning.
+   - **List of areas:** each area's name, one-line scope, document folder and code location, written once. Do not link the area's documents.
+   - **Material that is not a development basis:** such as customer communication documents, a superseded source or a legacy implementation being replaced. Designate it as a [non-authoritative input](docs/DEVELOPMENT_METHOD.md#non-authoritative-inputs). It is not used as requirement, scope or evidence, and its divergence from the product is not raised as a defect or blocker.
+
+   Build, test and check commands go in the root entry file from step 1.
+4. **An existing project starts from its actual state.** Add only the baseline commit and the analysis scope to the overview. Record what is already implemented and the known verification and deployment status in each area's plan. Requirements recovered from code are marked as observed or inferred; only an actual decision or an authoritative source makes a requirement confirmed. Existing documents and IDs stay as they are and are referenced.
 5. **Add tool settings when the project has secrets, deployments or shared branches.** Policy text changes what the agent attempts; it does not stop execution. Configure blocked secret-file reads and prompts for risky commands from the [tool-level supporting controls](docs/SECURITY.md#tool-level-supporting-controls), and keep the actual boundary, such as refusing force pushes, in controls the agent cannot change, like branch protection.
 6. **If the project uses a model roster, pin the main model.** In the root entry file, record which models each tier may use, the basis and the date checked. Test each listed model in the actual tool and account because access can differ from the tool's list. Pin the main session to a strongest-tier model using the tool's adapter. See the [project model roster](docs/CONTEXT_EFFICIENCY.md#project-model-roster).
 7. **Optionally set the delegation limits in the tool.** By default, keep at most three subagents active and delegate only one level deep, including where the tool cannot enforce these limits. See the [settings and exceptions for each tool](docs/CONTEXT_EFFICIENCY.md#delegation-limits-in-the-tools).
 
-Before completing adoption, check that each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview. The document folders listed in the overview must lead to each area's plan, which opens with the current position. Keep the project's own README. It introduces the product and links to its overview and to the usage guide in the harness source repository at the recorded revision. The actual stack, commands and paths must be discoverable. Also check that each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox; if it cannot run there, record where it runs and who runs it. See the [project entry rules](docs/DATA_MODEL.md#project-instruction-files). To check actual behavior, try [discovery and resumption](docs/CONTEXT_EFFICIENCY.md#testing-discovery-and-resumption) in a fresh session without naming the files to read.
+Before completing adoption, check the following under the [project entry rules](docs/DATA_MODEL.md#project-instruction-files).
+
+- **Routes:** Each tool's root entry file reaches the policy and its adapter in the harness copy, and the project overview. The document folders listed in the overview lead to each area's plan, which opens with the current position.
+- **Recorded facts:** The actual stack, commands and paths are discoverable.
+- **Check commands:** Each recorded check runs where the entry says it runs. For a check agents run, try it in the agent's sandbox. If it cannot run there, record where it runs and who runs it.
+- **Project README:** Keep the project's own README. It introduces the product and links to its overview and to the usage guide in the harness source repository at the recorded revision.
+
+To check actual behavior, try [discovery and resumption](docs/CONTEXT_EFFICIENCY.md#testing-discovery-and-resumption) in a fresh session without naming the files to read.
 
 The example below is a project with one deliverable. User search and CSV export both belong to user management, so they are sections of that area's four documents. Each of the four is written when the area's work reaches that stage. The files below them exist only when something is managed or assigned separately. Do not automatically change existing projects' folders, filenames or IDs.
 
@@ -200,25 +218,43 @@ Work that changes the cost of such a path requires a passing load test on the ac
 
 **Separate [personal preferences and project knowledge](docs/CONTEXT_EFFICIENCY.md#what-a-context-holds).** You may prefer replies in Korean while your project requires deliverables in English. Keep decisions, approvals and next steps in the documents or designated tracker that own them. A new writer must be able to find them without anyone's private notes or agent memory.
 
-**Start with the overview for the whole project, or the top of an area's plan for work there.** The overview states the goal as [items](docs/DATA_MODEL.md#goal-items) you set. An area's plan opens with where its work stands. A task lives in its area's plan as a section, or in its own file when it is planned, assigned or delivered separately. Work items own execution state, the current execution mode with a link to the decision behind it, immediate next action and prerequisites; verification records own planned checks, each marked planned, not run, failed or passed, and failures that still stand. Passing results go to the commit message, and stay in the handoff notes until that commit. Plans manage order, dependencies and the current position. A parent plan links its child plans, and the overview gives the areas and their document folders. Neither repeats task statuses or pass counts.
-
-**After a session reset**, follow the project entry to the [current position](docs/DATA_MODEL.md#resumption-state). Even a short task identifies the first unfinished step, any blocker and the checks that remain. Before continuing, the agent [compares the documents with the actual work](docs/DATA_MODEL.md#taking-over) and confirms that approval still applies. It judges [uncommitted changes already there](docs/DATA_MODEL.md#existing-changes) by their effect on the work, not by who made them. It continues without asking when it can preserve them. It asks what a change is for when the change conflicts with your requirements, when it must alter one whose intent is unclear, or when it would have to undo one. Work the change does not affect continues meanwhile. Work inside one area does not edit the overview. Progress reports describe the records at the time of the report.
-
-Write documents around the decisions in force. State the decided outcome, scope and constraints directly, with only the rationale needed to apply them. Do not narrate discussions or successive changes. Keep what a reader needs to know where the work stands now, and nothing that only records how it got there: the decisions in force (requirements, designs, contracts, plans and tasks), open questions that block work, failures that still stand and the current position of active work. See [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only). Checks run and their results, investigation results, the starting state and handoff notes go in the commit message instead. Until the commit, keep the starting state and handoff notes, including check results, at the current position. Without Git, keep them there. Overturned decisions and open questions whose answer is in its owner are deleted. Finished or cancelled tasks and plans are never deleted; they stay, marked with their state, so other writers can see what was done. A document does not grow only because time passes: once a commit holds the note of a finished small correction, the note leaves its plan the next time the plan is edited. Do not write change notes, dated history entries, session diaries, history files or snapshots; Git or the existing tracker's version history carries the past. Each fact lives in one document, and other places link to it. Keep an anchor that other documents link to, or repair those links in the same change.
+**Start with the overview for the whole project, or the top of an area's plan for work there.** Each document covers the following.
 
 | Document | What you can learn |
 |---|---|
-| Project overview | The goal as items, shared conventions, and the areas with their document folders |
+| Project overview | The goal as [items](docs/DATA_MODEL.md#goal-items) you set, shared conventions, and the areas with their document folders |
 | Requirements | Customer outcomes and the conditions for satisfying them |
 | Design | How screens, APIs and data behave and connect |
-| Plan | At the top, the current position. Then implementation order, dependencies between tasks and on other areas, verification methods and completion criteria. Finished work stays marked done. The design holds the contracts. |
-| Task | What the work may currently produce, the inputs it reads and the paths it shares with other work, concrete execution steps, declared stop conditions, completion checks written as actual commands, and progress; kept once done or cancelled, marked with that state |
-| Verification | What to check and how, and failures that still stand; passing results are in the commit message |
+| Plan | At the top, the current position, which says where the work stands. Then implementation order, dependencies between tasks and on other areas, verification methods and completion criteria. The design holds the contracts. |
+| Task | What the work may currently produce and the decision behind it, prerequisites and the inputs it reads, the paths it shares with other work, concrete execution steps and the immediate next action, declared stop conditions, completion checks written as actual commands, and progress |
+| Verification | What to check and how, whether each check is planned, not run, failed or passed, and failures that still stand; passing results are in the commit message |
 | Open items and decisions | Questions still to settle, their impact and next action (deleted once the answer is in its owner), and actual decisions |
 
-Each area has its own requirements, design, plan and verification documents, and a feature is a section of them. A feature added later adds sections to the same documents. A separate file is made only for what is planned, assigned or delivered separately: for example, an area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. One bounded correction of established behavior is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change); no folder or file named after the correction is made. Its checks and any failure that still stands belong to the area's verification document, or stay in that section where the area has none. Once a commit holds the finished section, it is removed the next time the plan is edited, with no commit made only for that; Git keeps it. A check or expected behavior that only that section owns stays in the plan. Existing owners stay in place and are updated only when their facts change.
+A parent plan links its child plans. Neither the overview nor a parent plan repeats task statuses or pass counts. Progress reports describe the records at the time of the report.
+
+**After a session reset**, follow the project entry to the [current position](docs/DATA_MODEL.md#resumption-state). Even a short task identifies the first unfinished step, any blocker and the checks that remain. Before continuing, the agent [compares the documents with the actual work](docs/DATA_MODEL.md#taking-over) and confirms that approval still applies.
+
+**[Uncommitted changes already there](docs/DATA_MODEL.md#existing-changes)** are judged by their effect on the work, not by who made them. The agent continues without asking when it can preserve them. It asks what a change is for when the change conflicts with your requirements, when it must alter one whose intent is unclear, or when it would have to undo one. Work the change does not affect continues meanwhile.
+
+**Documents hold the [current state only](docs/DEVELOPMENT_METHOD.md#current-state-only).** Keep what a reader needs to know where the work stands now, and nothing that only records how it got there. State the decided outcome, scope and constraints directly, with only the rationale needed to apply them. Do not narrate discussions or successive changes. A document does not grow only because time passes.
+
+- **What stays:** the decisions in force (requirements, designs, contracts, plans and tasks), open questions that block work, failures that still stand and the current position of active work. Finished or cancelled tasks and plans stay too. They are never deleted, only marked with their state, so other writers can see what was done.
+- **What goes in the commit message:** checks run and their results, investigation results, the starting state and handoff notes. Until the commit, keep the starting state and handoff notes, including check results, at the current position. Without Git, keep them there.
+- **What is deleted:** overturned decisions, open questions whose answer is in its owner, and the note of a finished small correction. The rule for that note is below.
+- **What is never created:** change notes, dated history entries, session diaries, history files or snapshots. Git or the existing tracker's version history carries the past.
+
+Each fact lives in one document, and other places link to it. Keep an anchor that other documents link to, or repair those links in the same change.
+
+**Each area has its own requirements, design, plan and verification documents.** A feature is a section of them, also when it is added later, and a task is a section of the plan. A separate file is made only for what is planned, assigned or delivered separately. An area whose frontend and backend are planned separately has one plan file for each. Shared designs or contracts have their own linked documents. Existing owners stay in place and are updated only when their facts change.
 
 For example, **user search** and **CSV export** are separate requirements. “Display zero when no results match” is a condition within the search requirement. Fixing a search defect continues to reference that requirement.
+
+**One bounded correction of established behavior** is recorded as a section of its area's plan under [compact documentation](docs/DATA_MODEL.md#minimum-documentation-for-a-small-change).
+
+- No folder or file named after the correction is made.
+- Its checks and any failure that still stands belong to the area's verification document. Where the area has none, they stay in that section.
+- Once a commit holds the finished section, it is removed the next time the plan is edited. No commit is made only for that, and Git keeps the removed text.
+- A check or expected behavior that only that section owns stays in the plan.
 
 Documents use project-root-relative paths such as `project-docs/user/user-requirement.md` as identity, without separate numbering. Preserve paths when titles change; repair incoming links during authorized moves or renames. Relationships come from actual links, not similar names. Identify reviewed or tested versions by their commit/version and path. See [item identity](docs/DATA_MODEL.md#item-identity).
 
@@ -381,21 +417,38 @@ You decide the goals, priorities and constraints. You may approve all or part of
 
 When you delegate judgment, the agent records the [subject and limits](docs/APPROVALS.md#decision-requests-and-delegated-judgment), then records its choice and rationale within them. Delegated choices and routine implementation decisions need no repeated approval. A new specification version or plan prompts a coverage check against the actual delegation.
 
+### When the agent stops and asks
+
+In these situations the agent stops the affected work and asks for a decision or input. Unaffected work continues.
+
+- **Implementation needs approval.** The checked plan or the part about to start lacks clear user approval.
+- **The request alone cannot fix the outcome.** "Improve this" with no target, where the agent would have to choose the result for you.
+- **A material commitment exceeds existing authority.** Behavior or acceptance criteria, interfaces other systems rely on, data collection, retention or deletion, security or permission boundaries, cost, external services or delivery promises, or the assumptions behind an earlier decision. The agent presents the before and after and asks for a decision.
+- **Another area must change.** Completing the request needs a change in another area or in something areas share. The agent says what and why.
+- **A high-risk boundary is reached.** Production deployment, production data changes, destructive operations, secret access and final customer acceptance. Ordinary implementation approval is not enough; a human decision naming the subject, version and effect is needed.
+- **Essential input is missing.** An uncommitted change already there conflicts with your requirements, would have to be undone, or must be altered while its intent is unclear; the intended item is unclear among several candidates; or a scope/behavior choice cannot be resolved from available sources.
+- **The basis is unreliable.** Uncertain authority provenance, conflicting changes or contradictory current evidence.
+
+The agent finds filenames and test commands when possible. Within the approved scope it chooses technical details, splits or reorders tasks, starts the next ready task, fixes ordinary defects and runs planned checks without asking again.
+
+### Applying decisions and changes
+
 When an instruction, a specification, a contract, the running code and provisional material disagree, the agent follows the precedence the project records, or else a fixed [input precedence](docs/DEVELOPMENT_METHOD.md#input-precedence). A lower basis does not win by being newer or more detailed, and the conflict itself is recorded where it belongs.
 
 When a material commitment changes, such as behavior, cost, data handling or use of an external service, the agent presents the reason and impact and obtains any needed decision. Production deployment, production data changes, destructive actions, protected-credential access and final customer acceptance need specific authorization and safeguards for the subject and effect. Sending external messages also needs explicit authority. See [decisions](docs/APPROVALS.md) and [security](docs/SECURITY.md) for the boundaries.
 
-Before editing a file, we recommend investigating its related definitions, references, dependencies and affected checks. Scale the investigation to the expected impact and reuse current findings. For a correction, reuse applicable content and update affected owners. Changes to shared functions or APIs require checking consumers, tests and requirements. [Corrections across tasks](docs/COLLABORATION.md#corrections-in-another-task) link to owning work; deferred corrections record where they belong, a next action and a needed-by point. Update the overview only when the goal, the list of areas or a shared convention changes, with your agreement.
+Before editing a file, we recommend investigating its related definitions, references, dependencies and affected checks. Scale the investigation to the expected impact and reuse current findings. For a correction, reuse applicable content and update affected owners. Changes to shared functions or APIs require checking consumers, tests and requirements. [Corrections across tasks](docs/COLLABORATION.md#corrections-in-another-task) link to owning work; deferred corrections record where they belong, a next action and a needed-by point.
 
 Do not copy or quote user prompts or replies into documents or commit messages. Routine decisions need no request-origin note or account of the conversation behind them. Record the decided content, scope and constraints, keeping technical rationale only when needed for application or verification. Separately required approval and acceptance evidence follows its owning rules. See [decision recording](docs/APPROVALS.md#preparing-and-recording-one-decision).
 
 When a decision is settled in conversation, the agent first records it and replaces the instruction it supersedes. Only then does it take the next action that depends on it. The agent also searches the project documents for sentences that still state the old decision and corrects them in the requested area. It reports the rest. The next session should not need to recover the conversation to discover the current decision. For a report-only request, report the needed amendments without editing files.
 
-Concurrent agents use a separate worktree or clone for each writer, and a single working tree runs one writing agent at a time; see [collaboration](docs/COLLABORATION.md#concurrent-writers). Work that needs an unresolved contract or input waits; independent work with ready prerequisites can continue.
+</details>
 
-For long-running or memory-intensive work, the agent checks the execution host's available memory before starting and monitors it throughout the run. It reduces concurrency or batch size if memory runs low. [Memory monitoring](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory)
+<details>
+<summary><strong>Context and subagents</strong> · Dividing and continuing the work</summary>
 
-### Context and subagents
+## Context and subagents
 
 Each agent's context holds what its current step needs. Requirements, decisions and the current position live in the project documents, which outlive any agent. The main agent keeps the request, decisions, integration and completion checks.
 
@@ -432,6 +485,10 @@ sequenceDiagram
     Note over S: Ends. Unrelated work goes to a new subagent.
 ```
 
+Concurrent agents use a separate worktree or clone for each writer, and a single working tree runs one writing agent at a time; see [collaboration](docs/COLLABORATION.md#concurrent-writers). Work that needs an unresolved contract or input waits; independent work with ready prerequisites can continue.
+
+For long-running or memory-intensive work, the agent checks the execution host's available memory before starting and monitors it throughout the run. It reduces concurrency or batch size if memory runs low. [Memory monitoring](docs/CONTEXT_EFFICIENCY.md#monitoring-available-memory)
+
 The tool can compact the context at any time, so the agent updates the current position at each step boundary instead of waiting for a usage level. A replacement then picks up from the documents rather than the conversation. A failure that keeps repeating, or drift from the requirements, calls for a fresh context. Where the agent cannot start one itself, it recommends one to the user and keeps working in small steps.
 
 ```mermaid
@@ -446,20 +503,6 @@ flowchart LR
 ```
 
 The position sits at the start of the area's plan, even for a single task. [Working context](docs/CONTEXT_EFFICIENCY.md#working-context) · [Subagent delegation](docs/COLLABORATION.md#subagent-delegation)
-
-### When the agent stops and asks
-
-In these situations the agent stops the affected work and asks for a decision or input. Unaffected work continues.
-
-- **Implementation needs approval.** The checked plan or the part about to start lacks clear user approval.
-- **The request alone cannot fix the outcome.** "Improve this" with no target, where the agent would have to choose the result for you.
-- **A material commitment exceeds existing authority.** Behavior or acceptance criteria, interfaces other systems rely on, data collection, retention or deletion, security or permission boundaries, cost, external services or delivery promises, or the assumptions behind an earlier decision. The agent presents the before and after and asks for a decision.
-- **Another area must change.** Completing the request needs a change in another area or in something areas share. The agent says what and why.
-- **A high-risk boundary is reached.** Production deployment, production data changes, destructive operations, secret access and final customer acceptance. Ordinary implementation approval is not enough; a human decision naming the subject, version and effect is needed.
-- **Essential input is missing.** An uncommitted change already there conflicts with your requirements, would have to be undone, or must be altered while its intent is unclear; the intended item is unclear among several candidates; or a scope/behavior choice cannot be resolved from available sources.
-- **The basis is unreliable.** Uncertain authority provenance, conflicting changes or contradictory current evidence.
-
-The agent finds filenames and test commands when possible. Within the approved scope it chooses technical details, splits or reorders tasks, starts the next ready task, fixes ordinary defects and runs planned checks without asking again.
 
 </details>
 
@@ -488,7 +531,7 @@ You can check document links and heading anchors yourself with `node tools/check
 
 The policy requires these to be kept distinct. A report or commit message carries the actual method, environment, subject version, result and limits alongside each label, so the label alone is never the judgment. The definitions are in [task states](docs/WORKFLOW.md#task-states) and [verification and completion](docs/WORKFLOW.md#verification-and-completion).
 
-**Task states.** A task is PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED (changes made, completion checks not all run), DONE (its own completion checks passed, committed or not) or CANCELLED. DONE does not mean acceptance or closure. A done or cancelled task stays where it is recorded, marked with that state. A cancelled task never counts as done: the requirement it served is unmet until another task delivers it, unless you also cancelled that requirement or removed it from scope. A plan whose tasks are all done is complete only once its own completion criteria pass, integration checks included.
+**Task states.** A task is PLANNED, IN_PROGRESS, BLOCKED, IMPLEMENTED (changes made, completion checks not all run), DONE (its own completion checks passed, committed or not) or CANCELLED. DONE does not mean acceptance or closure. A cancelled task never counts as done: the requirement it served is unmet until another task delivers it, unless you also cancelled that requirement or removed it from scope. A plan whose tasks are all done is complete only once its own completion criteria pass, integration checks included.
 
 **Verification kinds.** These are separate kinds, not steps on one scale. A browser check does not imply an integration check.
 

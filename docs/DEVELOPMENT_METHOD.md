@@ -485,10 +485,18 @@ cannot fill a missing step in that check. A report confined to recorded
 ## Existing project intake and reverse engineering
 
 Record the intake commit, or keep a versioned copy without Git, and identify
-dirty/unknown work before editing. Record analysis boundaries, available
-sources, actual progress, known verification/deployment status and the
-observed stack and build, test and check commands under the
-[project entry and conventions](DATA_MODEL.md#suggested-information).
+dirty/unknown work before editing. Record each finding where it is owned:
+
+- in the [project overview](DATA_MODEL.md#document-organization), the intake
+  commit and the analysis boundaries with the available sources;
+- in the [project entry](DATA_MODEL.md#suggested-information), the observed
+  stack and build, test and check commands;
+- in each area's plan, at its [position](DATA_MODEL.md#resumption-state),
+  actual progress and known verification and deployment status.
+
+The overview states no progress. Leave the deployed version and undeployed
+commits out of it.
+
 Existing documents and tools remain inputs; resolve conflicting project rules
 explicitly. Some material is kept for communication, superseded by a later
 decision or scheduled for replacement. Such material is designated under
