@@ -6,7 +6,7 @@
 
 **Agents evolve. Projects continue.**
 
-Project Harness gives developers and AI agents a shared way to **start a new project or continue an existing one**. As models, tools and people change, the project documents retain the requirements, design decisions, implementation plans and verification criteria.
+Project Harness gives developers and AI agents a shared way to **start a new project or continue an existing one**. As models, tools and people change, the project documents retain the requirements, design decisions, implementation plans and verification criteria. When several people each work with their own agent, they rely on the same documents.
 
 This repository provides policies and guidance for agents. There is no separate harness application to install; each product supplies its own build and test environment.
 
@@ -19,6 +19,7 @@ This repository provides policies and guidance for agents. There is no separate 
 
 - **For a new project**, identify who will use it and what problem it should solve. Document the requirements, design, implementation sequence and verification criteria so another developer or agent can [build the planned scope from scratch](docs/DEVELOPMENT_METHOD.md#building-from-scratch).
 - **For an existing project**, compare the documents with the code to see what is complete and what remains. Record current decisions and verification status so the next contributor can [pick up where work stopped](docs/DATA_MODEL.md#resumption-state) without the previous conversation.
+- **For a project with several people**, divide the business areas among yourselves and work on each with your own agent. Nobody sees another person's conversation, so [share the goal, decisions and progress](docs/COLLABORATION.md#between-areas) through the project documents.
 
 | Principle | How it works in practice |
 |---|---|
@@ -60,7 +61,7 @@ You can start with either request below without choosing document names or paths
 
 If the goal is still unclear, start with discovery and requirements. The agent prepares evidence and options for decisions that need your input.
 
-**Starting with several people.** One person first has the agent write the overview with the goal items and the areas, and shares it. The people then divide the areas among themselves, and each names their own when starting a session. See [Set up team work](#planning-stage-name-the-area).
+**Starting with several people.** One person first has the agent write the overview with the goal items and the business areas, and shares it. The people then divide the areas among themselves, and each names their own when starting a session. See [Set up team work](#planning-stage-name-the-area).
 
 ### Applying it to another project
 
@@ -164,7 +165,7 @@ Detailed planning is the default for each business area. New features, new or ch
 
 [Implementation starts](docs/WORKFLOW.md#when-implementation-starts) with the first action that creates or changes the product: its code, data, environment or assets. Calling a tool or assigning a subagent to do so counts, even outside the checkout. For example, researching game art styles is preparation. Commissioning a character or stage background for the game must wait. This is an instruction to agents. The harness cannot block a tool call.
 
-**Models suited to the work.** Definition, analysis, design, planning, decisions and verification judgments use the strongest suitable model currently available. Implementation models vary with difficulty and failure impact; analysis or design judgments discovered during development return to a strong model. Concrete models are selected from the execution environment using current evidence, respecting explicit model pins and usage constraints. Where a project designates the models each tier may use, selection stays within that roster. See [model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation).
+**Models suited to the work.** Definition, analysis, design, planning, decisions and verification judgments use the strongest suitable model currently available. Implementation models vary with difficulty and failure impact; analysis or design judgments discovered during development return to a strong model. Reasoning effort is chosen together with the model. At low effort, an agent can start work without reading the detailed rules. Concrete models are selected from the execution environment using current evidence, respecting explicit model pins and usage constraints. Where a project designates the models each tier may use, selection stays within that roster. See [model selection](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation).
 
 **Performance during implementation.** Apply the performance rules only when response time, throughput or resource use affects a deliverable's requirements or intended use. A document copy edit can go straight to its document checks without a performance test or an exclusion note. Keep the planned goal, requirements, contracts and checks fixed when improving performance. For a loaded path such as an API or a job, compare realistic approaches against the computation, I/O and memory the result requires. Choose the one that keeps costs lowest as the expected workload grows, preferring the simpler one when costs are similar. Add complexity such as a cache only where measurement shows the need.
 
@@ -243,9 +244,11 @@ If your request also needs a change in another area, the agent tells you before 
 **Set up team work**
 
 > This project has 〈3〉 people, each using a separate worktree on their own branch and merging through pull requests.
-> It is finished when 〈members can sign in on any device〉 and 〈operators can see failed sign-ins〉.
-> The areas are 〈authentication (src/auth), backend API (src/api), screens (web)〉.
+> It is finished when 〈members can sign in and order products〉 and 〈operators can search users and export them as CSV〉.
+> The areas are 〈authentication (api/auth, web/auth), user management (api/user, web/user), orders (api/order, web/order)〉.
 > Record the goal items, the areas, where their code lives, document path conventions and how changes land in the overview.
+
+Divide areas by business function, not by technical layer such as backend and screens. If an area's code lives in several folders, list them all.
 
 The agent records these in the overview. Share it before the others start. Everyone names their area when they start a session, so no assignment or owner table is needed. To keep task status in a tool such as GitHub Issues, say so; documents then link its keys as issued.
 
@@ -271,7 +274,7 @@ In a small project with a single area, the first line can simply be "tell me the
 > Add it as a task section in that area's plan.
 > Define the task only; do not implement it.
 
-If the behavior is not in any requirement, the agent reports that a requirement change comes first.
+If the behavior is not in any requirement, the agent first adds it to that area's requirements. It shows you each rule you have not decided as a proposal.
 
 <a id="after-planning-name-only-the-feature"></a>
 
@@ -313,6 +316,8 @@ Resolve technical questions through authorized investigation or a bounded experi
 > The 〈sign-in API〉 response needs 〈a lock-status field〉.
 > Do not edit it; leave a proposal with the change, reason and impact.
 > Mark work that depends on this input as waiting until the proposal is applied, and continue independent work.
+
+The agent records the proposal and the waiting work in [your own area's plan](docs/COLLABORATION.md#while-work-waits). Pass it on to the person working on that document yourself.
 
 **Check progress and requirement trace**
 
@@ -486,9 +491,9 @@ After taking the "lock the account after five failed sign-ins" task through veri
 
 > **What you asked for** (`project-docs/auth/auth-requirement.md#account-lock`): lock after five failed sign-ins, done. Lock notice on the sign-in screen, done. Lock status in the API response, not done because `project-docs/auth/account-lock-api.md` does not define the field. Other tasks in `project-docs/auth/auth-plan.md` untouched.
 >
-> **Actually verified**: commit 9f3e21a, local Node 20 environment. `npm test`: 47 passed. Before-lock, at-lock and after-unlock scenarios confirmed by integration tests: INTEGRATION_VERIFIED. No browser check performed. Task state: IMPLEMENTED, because contract test `project-docs/auth/auth-verification.md#lock-response` cannot run yet.
+> **Actually verified**: commit 9f3e21a, local Node 20 environment. `npm test`: 47 passed. Before-lock, at-lock and after-unlock scenarios confirmed by integration tests: INTEGRATION_VERIFIED. No browser check performed. Contract test `project-docs/auth/auth-verification.md#lock-response` cannot run yet. Task state: BLOCKED until the response field is defined.
 >
-> **Remaining**: the missing response field is recorded as `project-docs/auth/lock-response-question.md`, needed before the next integration; minsu can answer it. Unlock notification is out of scope. The lock counter adds a write on each failed sign-in, so the sign-in load test runs at the integration item in `project-docs/auth/auth-plan.md`. Next action: run contract test `project-docs/auth/auth-verification.md#lock-response` once `project-docs/auth/account-lock-api.md` is updated.
+> **Remaining**: the missing response field is recorded as `project-docs/auth/lock-response-question.md`, needed before the next integration; minsu can answer it. Unlock notification is out of scope. The lock counter adds a write on each failed sign-in, so the sign-in load test runs at the integration item in `project-docs/auth/auth-plan.md`. Next action: once `project-docs/auth/account-lock-api.md` defines the field, add it to the response and run contract test `project-docs/auth/auth-verification.md#lock-response`.
 
 Three things to check in such a report: whether every item you asked for is there, whether each check names its command and environment with no unrun check hidden, and whether each blocker has a next action.
 
@@ -507,130 +512,21 @@ Each tool wrote requirements for six business areas. During implementation, they
 
 ### Documents from the trial
 
-Of the **79 Markdown files** in `project-docs/`, **48** cover requirements, design, planning and verification for 12 business areas. The other **31** include the project overview, shared rules, assignments, reviews and handoffs.
+Each of the 12 business areas has one requirements, design, plan and verification document, **48** in all.
 
 ```text
 project-docs/
-├── overview.md  # Where to resume
-├── shared/      # Rules and examples (6)
-├── order/       # Orders (4)
+├── overview.md  # Overview
+├── shared/      # Rules and examples
+├── order/       # Orders
 │   ├── order-requirement.md
 │   ├── order-design.md
 │   ├── order-plan.md
 │   └── order-verification.md
-├── …            # 11 more areas
-├── work/        # Trial assignments (7)
-├── review/      # Review findings (5)
-└── direct/      # Build & tests (4 of 12)
-    ├── commerce-handoff.md  # Codex
-    ├── claims-handoff.md    # Claude Code
-    ├── cross-review.md      # Codex
-    └── result.md            # Integration
+└── …            # 11 more areas
 ```
 
-<details>
-<summary>View the full tree · 16 folders, 79 files</summary>
-
-```text
-project-docs/
-├── overview.md
-├── shared/
-│   ├── business.md
-│   ├── basket.md
-│   ├── commerce-source.md
-│   ├── service-source.md
-│   ├── advance.md
-│   └── incident.md
-├── seller/
-│   ├── seller-requirement.md
-│   ├── seller-design.md
-│   ├── seller-plan.md
-│   └── seller-verification.md
-├── catalog/
-│   ├── catalog-requirement.md
-│   ├── catalog-design.md
-│   ├── catalog-plan.md
-│   └── catalog-verification.md
-├── inventory/
-│   ├── inventory-requirement.md
-│   ├── inventory-design.md
-│   ├── inventory-plan.md
-│   └── inventory-verification.md
-├── order/
-│   ├── order-requirement.md
-│   ├── order-design.md
-│   ├── order-plan.md
-│   └── order-verification.md
-├── payment/
-│   ├── payment-requirement.md
-│   ├── payment-design.md
-│   ├── payment-plan.md
-│   └── payment-verification.md
-├── dispatch/
-│   ├── dispatch-requirement.md
-│   ├── dispatch-design.md
-│   ├── dispatch-plan.md
-│   └── dispatch-verification.md
-├── delivery/
-│   ├── delivery-requirement.md
-│   ├── delivery-design.md
-│   ├── delivery-plan.md
-│   └── delivery-verification.md
-├── returns/
-│   ├── returns-requirement.md
-│   ├── returns-design.md
-│   ├── returns-plan.md
-│   └── returns-verification.md
-├── refund/
-│   ├── refund-requirement.md
-│   ├── refund-design.md
-│   ├── refund-plan.md
-│   └── refund-verification.md
-├── settlement/
-│   ├── settlement-requirement.md
-│   ├── settlement-design.md
-│   ├── settlement-plan.md
-│   └── settlement-verification.md
-├── payout/
-│   ├── payout-requirement.md
-│   ├── payout-design.md
-│   ├── payout-plan.md
-│   └── payout-verification.md
-├── operations/
-│   ├── operations-requirement.md
-│   ├── operations-design.md
-│   ├── operations-plan.md
-│   └── operations-verification.md
-├── work/
-│   ├── protocol.md
-│   ├── commerce.md
-│   ├── service.md
-│   ├── impact.md
-│   ├── revise.md
-│   ├── correction.md
-│   └── recover.md
-├── review/
-│   ├── withheld.md
-│   ├── impact.md
-│   ├── revision.md
-│   ├── resumption.md
-│   └── report.md
-└── direct/
-    ├── scope.md
-    ├── areas.md
-    ├── contracts.md
-    ├── design.md
-    ├── plan.md
-    ├── verification.md
-    ├── claim-cases.md
-    ├── plan-review.md
-    ├── commerce-handoff.md
-    ├── claims-handoff.md
-    ├── cross-review.md
-    └── result.md
-```
-
-</details>
+The trial used the harness as of December 17, 2026. It also kept separate assignment, review and handoff documents, which the harness no longer creates.
 
 ### How we rated this trial
 

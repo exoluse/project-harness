@@ -6,7 +6,7 @@
 
 **에이전트는 진화하고, 프로젝트는 계속됩니다.**
 
-Project Harness는 개발자와 AI 에이전트가 **새 프로젝트를 시작하거나 기존 프로젝트를 이어 갈 때** 함께 쓰는 개발 기준입니다. 모델과 도구, 담당자가 바뀌어도 요구사항과 설계 결정, 구현 계획, 검증 기준은 프로젝트 문서에 남습니다.
+Project Harness는 개발자와 AI 에이전트가 **새 프로젝트를 시작하거나 기존 프로젝트를 이어 갈 때** 함께 쓰는 개발 기준입니다. 모델과 도구, 담당자가 바뀌어도 요구사항과 설계 결정, 구현 계획, 검증 기준은 프로젝트 문서에 남습니다. 여러 사람이 각자의 에이전트와 함께 일할 때도 같은 문서를 기준으로 삼습니다.
 
 이 저장소에는 에이전트가 따를 정책과 사용 안내가 들어 있습니다. 별도의 하네스 프로그램을 설치할 필요는 없으며, 제품을 빌드하고 테스트할 환경은 해당 프로젝트에서 준비합니다.
 
@@ -19,6 +19,7 @@ Project Harness는 개발자와 AI 에이전트가 **새 프로젝트를 시작�
 
 - **새 프로젝트**는 누구의 어떤 문제를 해결할지 정하는 데서 시작합니다. 요구사항, 설계, 구현 순서와 검증 기준을 문서에 담아 다른 개발자나 에이전트도 [계획한 범위를 처음부터 구현](docs/DEVELOPMENT_METHOD.md#building-from-scratch)할 수 있게 합니다.
 - **기존 프로젝트**는 문서와 코드를 대조해 현재 상태와 남은 작업을 확인합니다. 새 담당자가 이전 대화 없이도 [멈춘 지점에서 작업을 재개](docs/DATA_MODEL.md#resumption-state)할 수 있도록 결정 사항과 검증 상태를 정리합니다.
+- **여러 명이 함께하는 프로젝트**는 업무 영역을 나눠 맡고 각자 자기 에이전트와 작업합니다. 서로의 대화는 볼 수 없으므로 목표와 결정, 진행 상황을 [프로젝트 문서로 공유](docs/COLLABORATION.md#between-areas)합니다.
 
 | 원칙 | 프로젝트에 적용하는 방법 |
 |---|---|
@@ -60,7 +61,7 @@ Project Harness는 개발자와 AI 에이전트가 **새 프로젝트를 시작�
 
 목표가 아직 모호하다면 조사와 요구사항 정리부터 요청할 수 있습니다. 결정이 필요한 부분은 에이전트가 근거와 선택지를 정리합니다.
 
-**여러 명이 함께 시작할 때.** 먼저 한 사람이 에이전트에게 목표 항목과 영역을 개요에 적게 하고 공유합니다. 그다음에는 사람끼리 영역을 나누고, 각자 세션을 시작할 때 맡은 영역을 말합니다. [팀 작업 준비](#계획-단계-영역을-말합니다) 예시를 참고하세요.
+**여러 명이 함께 시작할 때.** 먼저 한 사람이 에이전트에게 목표 항목과 업무 영역을 개요에 적게 하고 공유합니다. 그다음에는 사람끼리 영역을 나누고, 각자 세션을 시작할 때 맡은 영역을 말합니다. [팀 작업 준비](#계획-단계-영역을-말합니다) 예시를 참고하세요.
 
 ### 다른 프로젝트에 적용하기
 
@@ -164,7 +165,7 @@ flowchart LR
 
 제품의 코드·데이터·실행 환경·에셋을 만들거나 바꾸는 첫 행동부터 [구현이 시작됩니다](docs/WORKFLOW.md#when-implementation-starts). 그 일을 하려고 도구를 호출하거나 서브에이전트에 맡기는 것도 포함하며, 프로젝트 폴더 밖이라도 같습니다. 예를 들어 게임의 미술 스타일은 미리 조사할 수 있지만, 게임에 쓸 캐릭터나 스테이지 배경 제작은 승인까지 기다립니다. 이는 에이전트의 행동 규칙입니다. 하네스가 도구 호출을 기술적으로 차단하지는 않습니다.
 
-**작업에 맞는 모델.** 정의·분석·설계·계획·의사결정과 검증 결과 판단에는 현재 사용할 수 있는 적합한 모델 중 가장 강력한 모델을 사용합니다. 개발 구현은 난이도와 실패 영향에 따라 모델을 조절하고, 도중에 분석이나 설계 판단이 필요해지면 그 부분은 다시 강력한 모델이 맡습니다. 구체적인 모델명은 실행 환경과 최신 근거로 선택하며, 명시적으로 고정한 모델과 사용 제약을 존중합니다. 프로젝트가 등급별로 쓸 모델을 지정해 두면 그 안에서만 고릅니다. 세부 기준은 [모델 선택](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation)을 따릅니다.
+**작업에 맞는 모델.** 정의·분석·설계·계획·의사결정과 검증 결과 판단에는 현재 사용할 수 있는 적합한 모델 중 가장 강력한 모델을 사용합니다. 개발 구현은 난이도와 실패 영향에 따라 모델을 조절하고, 도중에 분석이나 설계 판단이 필요해지면 그 부분은 다시 강력한 모델이 맡습니다. 모델과 함께 추론 강도도 정합니다. 강도가 낮으면 에이전트가 상세 규칙을 읽지 않고 작업할 수 있습니다. 구체적인 모델명은 실행 환경과 최신 근거로 선택하며, 명시적으로 고정한 모델과 사용 제약을 존중합니다. 프로젝트가 등급별로 쓸 모델을 지정해 두면 그 안에서만 고릅니다. 세부 기준은 [모델 선택](docs/CONTEXT_EFFICIENCY.md#model-selection-and-delegation)을 따릅니다.
 
 **구현 중의 성능.** 응답 시간, 처리량, 자원 사용량이 결과물의 요구사항 충족이나 실제 사용에 영향을 줄 때만 성능 규칙을 적용합니다. 문서 오탈자 교정은 성능 테스트나 제외 사유 기록 없이 문서 기준으로 확인합니다. 성능을 개선할 때도 계획한 목표와 요구사항, 계약, 검사 기준을 지킵니다. API나 배치 작업처럼 부하를 받는 경로에서는 결과를 내는 데 필요한 연산, 입출력, 메모리를 기준으로 현실적인 구현 방법을 비교합니다. 예상 부하가 커질 때 비용이 가장 적게 드는 방법을 고르고, 비용이 비슷하면 더 간결한 쪽을 택합니다. 캐시 같은 복잡도는 측정으로 필요가 확인된 곳에만 더합니다.
 
@@ -243,9 +244,11 @@ flowchart LR
 **팀 작업 준비**
 
 > 이 프로젝트는 〈3〉명이 각자 별도 작업 트리와 브랜치에서 작업하고 PR로 합친다.
-> 〈회원이 어느 기기에서나 로그인한다〉와 〈운영자가 로그인 실패를 본다〉가 되면 끝난다.
-> 영역은 〈인증(src/auth), 백엔드 API(src/api), 화면(web)〉으로 나눈다.
+> 〈회원이 로그인해 상품을 주문한다〉와 〈운영자가 사용자를 검색해 CSV로 내려받는다〉가 되면 끝난다.
+> 영역은 〈인증(api/auth, web/auth), 사용자 관리(api/user, web/user), 주문(api/order, web/order)〉으로 나눈다.
 > 개요에 목표 항목, 영역, 영역별 코드 위치, 문서 경로 규약, 변경 방식을 기록해 줘.
+
+영역은 백엔드·화면 같은 기술 계층이 아니라 업무로 나눕니다. 한 영역의 코드가 여러 폴더에 있으면 모두 적습니다.
 
 에이전트가 이 내용을 개요에 적습니다. 다른 사람이 시작하기 전에 공유하세요. 각자 세션을 시작할 때 영역을 말하므로 배정표나 소유자 표는 필요 없습니다. 작업 상태를 GitHub Issues 같은 도구에 두고 싶으면 그렇게 말해 주세요. 문서는 그 도구의 이슈 키를 그대로 링크합니다.
 
@@ -271,7 +274,7 @@ flowchart LR
 > 그 영역의 계획 문서에 작업 절로 추가해 줘.
 > 작업 정의까지만 하고 구현은 하지 마.
 
-요구사항에 없는 동작이면 에이전트가 요구사항 변경이 먼저라고 알립니다.
+요구사항에 없는 동작이면 에이전트가 그 영역의 요구사항에 먼저 적습니다. 사용자가 정하지 않은 규칙은 제안으로 보여 줍니다.
 
 <a id="계획-이후-기능만-말합니다"></a>
 
@@ -313,6 +316,8 @@ flowchart LR
 > 〈로그인 API〉 응답에 〈잠금 상태 필드〉 추가가 필요해.
 > 직접 고치지 말고, 변경 내용·이유·영향을 정리한 제안만 남겨 줘.
 > 제안이 반영될 때까지 이 입력에 의존하는 작업은 대기로 표시하고, 독립적인 작업은 계속해.
+
+에이전트는 이 제안과 기다리는 작업을 [맡은 영역의 계획](docs/COLLABORATION.md#while-work-waits)에 적습니다. 그 문서를 맡은 사람에게는 직접 전하세요.
 
 **진행 현황과 요구사항 추적 확인**
 
@@ -486,9 +491,9 @@ flowchart LR
 
 > **요청한 것** (`project-docs/auth/auth-requirement.md#account-lock`): 로그인 5회 실패 시 잠금, 됨. 로그인 화면의 잠금 안내, 됨. API 응답의 잠금 상태, 안 됨. `project-docs/auth/account-lock-api.md`에 그 필드가 정의돼 있지 않기 때문. `project-docs/auth/auth-plan.md`의 다른 작업은 손대지 않음.
 >
-> **실제로 확인한 결과**: 커밋 9f3e21a, 로컬 Node 20 환경. `npm test` 47개 통과. 잠금 전·잠금 시·잠금 해제 후 시나리오를 통합 테스트로 확인: INTEGRATION_VERIFIED. 브라우저 확인은 하지 않음. 작업 상태: 계약 테스트 `project-docs/auth/auth-verification.md#lock-response`를 아직 돌릴 수 없어 IMPLEMENTED.
+> **실제로 확인한 결과**: 커밋 9f3e21a, 로컬 Node 20 환경. `npm test` 47개 통과. 잠금 전·잠금 시·잠금 해제 후 시나리오를 통합 테스트로 확인: INTEGRATION_VERIFIED. 브라우저 확인은 하지 않음. 계약 테스트 `project-docs/auth/auth-verification.md#lock-response`는 아직 돌릴 수 없음. 작업 상태: 응답 필드가 정해져야 마칠 수 있어 BLOCKED.
 >
-> **남은 일**: 빠진 응답 필드는 `project-docs/auth/lock-response-question.md`로 등록. 다음 통합 전까지 필요하고 minsu가 답할 수 있음. 잠금 해제 알림은 범위 밖. 잠금 카운터가 로그인 실패마다 쓰기를 더하므로 로그인 부하 테스트는 `project-docs/auth/auth-plan.md`의 통합 항목에서 실행. 다음 행동: `project-docs/auth/account-lock-api.md` 반영 후 계약 테스트 `project-docs/auth/auth-verification.md#lock-response` 실행.
+> **남은 일**: 빠진 응답 필드는 `project-docs/auth/lock-response-question.md`로 등록. 다음 통합 전까지 필요하고 minsu가 답할 수 있음. 잠금 해제 알림은 범위 밖. 잠금 카운터가 로그인 실패마다 쓰기를 더하므로 로그인 부하 테스트는 `project-docs/auth/auth-plan.md`의 통합 항목에서 실행. 다음 행동: `project-docs/auth/account-lock-api.md`에 필드가 정해지면 응답에 추가하고 계약 테스트 `project-docs/auth/auth-verification.md#lock-response` 실행.
 
 이 보고에서 확인할 점은 세 가지입니다. 요청한 항목이 모두 있는가, 검사마다 명령과 환경이 적혀 있고 하지 않은 검사가 숨겨지지 않았는가, 막힌 것마다 다음 행동이 있는가.
 
@@ -507,130 +512,21 @@ Codex와 Claude Code가 **마켓플레이스 웹앱**을 함께 개발했습니�
 
 ### 프로젝트에 남긴 문서
 
-`project-docs/`에 남긴 Markdown 문서 **79개** 중 **48개**는 12개 업무별로 작성한 요구사항·설계·계획·검증 문서입니다. 나머지 **31개**에는 프로젝트 개요, 공통 규칙, 업무 배정과 인계, 검토 결과 등을 담았습니다.
+12개 업무마다 요구사항·설계·계획·검증 문서를 하나씩, 모두 **48개**를 작성했습니다.
 
 ```text
 project-docs/
-├── overview.md  # 개요와 재개 위치
-├── shared/      # 공통 규칙·예시 (6개)
-├── order/       # 주문 (4개)
+├── overview.md  # 개요
+├── shared/      # 공통 규칙·예시
+├── order/       # 주문
 │   ├── order-requirement.md
 │   ├── order-design.md
 │   ├── order-plan.md
 │   └── order-verification.md
-├── …            # 같은 구조의 11개 업무
-├── work/        # 실험 절차·배정 (7개)
-├── review/      # 검토 결과 (5개)
-└── direct/      # 구현·검증 (12개 중 4개)
-    ├── commerce-handoff.md  # Codex
-    ├── claims-handoff.md    # Claude Code
-    ├── cross-review.md      # Codex
-    └── result.md            # 통합 결과
+└── …            # 같은 구조의 11개 업무
 ```
 
-<details>
-<summary>전체 트리 보기 · 폴더 16개, 문서 79개</summary>
-
-```text
-project-docs/
-├── overview.md
-├── shared/
-│   ├── business.md
-│   ├── basket.md
-│   ├── commerce-source.md
-│   ├── service-source.md
-│   ├── advance.md
-│   └── incident.md
-├── seller/
-│   ├── seller-requirement.md
-│   ├── seller-design.md
-│   ├── seller-plan.md
-│   └── seller-verification.md
-├── catalog/
-│   ├── catalog-requirement.md
-│   ├── catalog-design.md
-│   ├── catalog-plan.md
-│   └── catalog-verification.md
-├── inventory/
-│   ├── inventory-requirement.md
-│   ├── inventory-design.md
-│   ├── inventory-plan.md
-│   └── inventory-verification.md
-├── order/
-│   ├── order-requirement.md
-│   ├── order-design.md
-│   ├── order-plan.md
-│   └── order-verification.md
-├── payment/
-│   ├── payment-requirement.md
-│   ├── payment-design.md
-│   ├── payment-plan.md
-│   └── payment-verification.md
-├── dispatch/
-│   ├── dispatch-requirement.md
-│   ├── dispatch-design.md
-│   ├── dispatch-plan.md
-│   └── dispatch-verification.md
-├── delivery/
-│   ├── delivery-requirement.md
-│   ├── delivery-design.md
-│   ├── delivery-plan.md
-│   └── delivery-verification.md
-├── returns/
-│   ├── returns-requirement.md
-│   ├── returns-design.md
-│   ├── returns-plan.md
-│   └── returns-verification.md
-├── refund/
-│   ├── refund-requirement.md
-│   ├── refund-design.md
-│   ├── refund-plan.md
-│   └── refund-verification.md
-├── settlement/
-│   ├── settlement-requirement.md
-│   ├── settlement-design.md
-│   ├── settlement-plan.md
-│   └── settlement-verification.md
-├── payout/
-│   ├── payout-requirement.md
-│   ├── payout-design.md
-│   ├── payout-plan.md
-│   └── payout-verification.md
-├── operations/
-│   ├── operations-requirement.md
-│   ├── operations-design.md
-│   ├── operations-plan.md
-│   └── operations-verification.md
-├── work/
-│   ├── protocol.md
-│   ├── commerce.md
-│   ├── service.md
-│   ├── impact.md
-│   ├── revise.md
-│   ├── correction.md
-│   └── recover.md
-├── review/
-│   ├── withheld.md
-│   ├── impact.md
-│   ├── revision.md
-│   ├── resumption.md
-│   └── report.md
-└── direct/
-    ├── scope.md
-    ├── areas.md
-    ├── contracts.md
-    ├── design.md
-    ├── plan.md
-    ├── verification.md
-    ├── claim-cases.md
-    ├── plan-review.md
-    ├── commerce-handoff.md
-    ├── claims-handoff.md
-    ├── cross-review.md
-    └── result.md
-```
-
-</details>
+2026년 12월 17일의 하네스로 진행했습니다. 당시에는 배정·검토·인계 문서도 따로 두었지만, 지금은 만들지 않습니다.
 
 ### 이번 실험의 평가
 
