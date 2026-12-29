@@ -633,6 +633,7 @@ This README explains the harness for people using it. Agents apply the relevant 
 | Work between areas, concurrent work and subagents | [Collaboration](docs/COLLABORATION.md) |
 | Working context, reuse and verification | [Context efficiency](docs/CONTEXT_EFFICIENCY.md) |
 | A worked project flow | [Web project example](docs/EXAMPLE_WEB_PROJECT.md) · [Detailed planning](docs/EXAMPLE_WEB_PROJECT.md#detailed-planning-example) · [Open-item lifecycle](docs/EXAMPLE_WEB_PROJECT.md#open-item-lifecycle-example) |
+| Evaluation scores, trial results and known weaknesses | [Harness evaluation (in Korean)](docs/EVALUATION.ko.md) |
 
 </details>
 

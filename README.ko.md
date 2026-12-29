@@ -633,6 +633,7 @@ Codex는 문서에 근거가 부족한 부분만 판단을 보류하고 나머�
 | 영역 사이의 일, 병렬 작업, 서브에이전트 | [협업](docs/COLLABORATION.md) |
 | 작업 컨텍스트, 기존 내용과 검증의 재사용 | [효율 지침](docs/CONTEXT_EFFICIENCY.md) |
 | 프로젝트 적용 흐름 | [웹 프로젝트 예시](docs/EXAMPLE_WEB_PROJECT.md) · [상세 계획](docs/EXAMPLE_WEB_PROJECT.md#detailed-planning-example) · [미결사항 처리](docs/EXAMPLE_WEB_PROJECT.md#open-item-lifecycle-example) |
+| 평가 점수, 시험 결과와 남은 약점 | [하네스 평가](docs/EVALUATION.ko.md) |
 
 </details>
 
